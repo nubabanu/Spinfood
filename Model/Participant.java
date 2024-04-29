@@ -4,12 +4,12 @@ public class Participant {
     private FoodPreference foodPreference;
     private int age;
     private Gender gender;
-    private boolean hasKitchen;
+    private HasKitchen hasKitchen;
     private String kitchenStory;
     private double kitchenLongitude;
     private double kitchenLatitude;
 
-    public Participant(String id, String name, FoodPreference foodPreference, int age, Gender gender, boolean hasKitchen, String kitchenStory, double kitchenLongitude, double kitchenLatitude) {
+    public Participant(String id, String name, FoodPreference foodPreference, int age, Gender gender, HasKitchen hasKitchen, String kitchenStory, double kitchenLongitude, double kitchenLatitude) {
         this.id = id;
         this.name = name;
         this.foodPreference = foodPreference;
@@ -77,11 +77,11 @@ public class Participant {
         this.foodPreference = foodPreference;
     }
 
-    public boolean isHasKitchen() {
+    public HasKitchen isHasKitchen() {
         return hasKitchen;
     }
 
-    public void setHasKitchen(boolean hasKitchen) {
+    public void setHasKitchen(HasKitchen hasKitchen) {
         this.hasKitchen = hasKitchen;
     }
 

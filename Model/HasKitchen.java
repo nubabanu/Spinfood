@@ -1,3 +1,3 @@
 public enum HasKitchen {
-    Yes,NO,Maybe;
+    YES,NO,MAYBE;
 }

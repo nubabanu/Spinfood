@@ -1,9 +1,17 @@
+import java.util.List;
+
 public class Pair {
-    private Participant participant1;
-    private Participant participant2;
- // list
-    public Pair(Participant participant1, Participant participant2) {
-        this.participant1 = participant1;
-        this.participant2 = participant2;
+    private List<Participant> participants;
+
+    public Pair(List<Participant> participants) {
+        this.participants = participants;
+    }
+
+    public void setParticipants(List<Participant> participants) {
+        this.participants = participants;
+    }
+
+    public List<Participant> getParticipants() {
+        return participants;
     }
 }
