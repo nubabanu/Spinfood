@@ -95,7 +95,7 @@ public class SpinfoodEvent {
     }
 
     // Methode to Create Pairs
-    /** das brauchen wir nicht, einfach Konstruktur nutzen*/
+    // das brauchen wir nicht, einfach Konstruktur nutzen
 //    public void createPairs() {
 //        for (int i = 0; i < participants.size(); i++) {
 //            Participant participant1 = participants.get(i);
