@@ -2,55 +2,27 @@ public class Participant {
     private String id;
     private String name;
     private FoodPreference foodPreference;
-    private int age;
+    private Integer age;
     private Gender gender;
-    private HasKitchen hasKitchen;
-    private String kitchenStory;
-    private double kitchenLongitude;
-    private double kitchenLatitude;
 
-    public Participant(String id, String name, FoodPreference foodPreference, int age, Gender gender, HasKitchen hasKitchen, String kitchenStory, double kitchenLongitude, double kitchenLatitude) {
+    //Klasse "Kitchen" erstellen?
+    private KitchenExists kitchenExists;
+    private Integer kitchenStory;
+    private Double kitchenLongitude; //Klasse "Location" erstellen?
+    private Double kitchenLatitude;
+
+
+    public Participant(String id, String name, FoodPreference foodPreference, Integer age, Gender gender,
+                       KitchenExists kitchenExists, Integer kitchenStory, Double kitchenLongitude, Double kitchenLatitude) {
         this.id = id;
         this.name = name;
         this.foodPreference = foodPreference;
         this.age = age;
         this.gender = gender;
-        this.hasKitchen = hasKitchen;
+        this.kitchenExists = kitchenExists;
         this.kitchenStory = kitchenStory;
         this.kitchenLongitude = kitchenLongitude;
         this.kitchenLatitude = kitchenLatitude;
-    }
-
-    public double getKitchenLatitude() {
-        return kitchenLatitude;
-    }
-
-    public void setKitchenLatitude(double kitchenLatitude) {
-        this.kitchenLatitude = kitchenLatitude;
-    }
-
-    public String getKitchenStory() {
-        return kitchenStory;
-    }
-
-    public void setKitchenStory(String kitchenStory) {
-        this.kitchenStory = kitchenStory;
-    }
-
-    public Gender getGender() {
-        return gender;
-    }
-
-    public void setGender(Gender gender) {
-        this.gender = gender;
-    }
-
-    public int getAge() {
-        return age;
-    }
-
-    public void setAge(int age) {
-        this.age = age;
     }
 
     public String getId() {
@@ -77,22 +49,53 @@ public class Participant {
         this.foodPreference = foodPreference;
     }
 
-    public HasKitchen isHasKitchen() {
-        return hasKitchen;
+    public Integer getAge() {
+        return age;
     }
 
-    public void setHasKitchen(HasKitchen hasKitchen) {
-        this.hasKitchen = hasKitchen;
+    public void setAge(Integer age) {
+        this.age = age;
     }
 
-    public double getKitchenLongitude() {
+    public Gender getGender() {
+        return gender;
+    }
+
+    public void setGender(Gender gender) {
+        this.gender = gender;
+    }
+
+    public KitchenExists getKitchenExists() {
+        return kitchenExists;
+    }
+
+    public void setKitchenExists(KitchenExists kitchenExists) {
+        this.kitchenExists = kitchenExists;
+    }
+
+    public Integer getKitchenStory() {
+        return kitchenStory;
+    }
+
+    public void setKitchenStory(Integer kitchenStory) {
+        this.kitchenStory = kitchenStory;
+    }
+
+    public Double getKitchenLongitude() {
         return kitchenLongitude;
     }
 
-    public void setKitchenLongitude(double kitchenLongitude) {
+    public void setKitchenLongitude(Double kitchenLongitude) {
         this.kitchenLongitude = kitchenLongitude;
     }
 
+    public Double getKitchenLatitude() {
+        return kitchenLatitude;
+    }
+
+    public void setKitchenLatitude(Double kitchenLatitude) {
+        this.kitchenLatitude = kitchenLatitude;
+    }
 
 
 }
