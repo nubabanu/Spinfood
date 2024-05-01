@@ -3,9 +3,18 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * The entry point for the SpinFood event application.
+ * This class handles reading participant data from a CSV file, initializing SpinFood event,
+ * and printing summary information about participants and pairs.
+ */
 public class Main {
 
-
+    /**
+     * Reads a CSV file from the specified file path and returns the data as a list of lists of strings.
+     * @param filepath the path to the CSV file.
+     * @return a list of lists of strings containing the data from the CSV file.
+     */
     public static List<List<String>> readCsv(String filepath) {
         List<List<String>> output = new ArrayList<>();
         try {
@@ -22,9 +31,11 @@ public class Main {
         }
         return output;
     }
+/**
+ * The main method initializes the SpinFood event by reading participant data from a CSV file.
+ */
 
-
-    public static void main(String[] args) {
+ public static void main(String[] args) {
         // read the input file of participants list
         String filepath_inputList = "Daten/teilnehmerliste.csv";
         List<List<String>> inputList = readCsv(filepath_inputList);

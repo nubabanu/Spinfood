@@ -1,5 +1,7 @@
 import java.util.List;
-
+/**
+ * Represents a pair of participants.
+ */
 public class Pair {
     private List<Participant> participants;
 

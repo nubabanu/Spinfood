@@ -1,3 +1,15 @@
+
+/**
+ * Represents a participant with various attributes such as
+ * name the name of the participant
+ * foodPreference the food preference of the participant
+ * age the age of the participant
+ * gender the gender of the participant
+ * kitchenExists whether the participant has a kitchen available
+ * kitchenStory the floor of the kitchen, if available
+ * kitchenLongitude the longitude coordinate of the kitchen location, if available
+ * kitchenLatitude the latitude coordinate of the kitchen location, if available
+ */
 public class Participant {
     private String id;
     private String name;

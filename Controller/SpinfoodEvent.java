@@ -2,6 +2,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Represents the SpinFood Event where participants can be registered and organized into pairs and groups.
+ * This class can read input data, process it to create Participant objects,
+ * and organize them into pairs and groups.
+ */
+
 public class SpinfoodEvent {
     private List<Participant> participants;
     private List<Pair> pairs;

@@ -1,5 +1,8 @@
 import java.util.List;
 
+/**
+ * Represents a group of participants, which consists of three pairs.
+ */
 public class Group {
     private List<Pair> pairs;
 
