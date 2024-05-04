@@ -5,10 +5,7 @@
  * foodPreference the food preference of the participant
  * age the age of the participant
  * gender the gender of the participant
- * kitchenExists whether the participant has a kitchen available
- * kitchenStory the floor of the kitchen, if available
- * kitchenLongitude the longitude coordinate of the kitchen location, if available
- * kitchenLatitude the latitude coordinate of the kitchen location, if available
+ * kitchen the kitchen of the participant
  */
 public class Participant {
     private String id;
@@ -16,25 +13,17 @@ public class Participant {
     private FoodPreference foodPreference;
     private Integer age;
     private Gender gender;
-
-    //Klasse "Kitchen" erstellen?
-    private KitchenExists kitchenExists;
-    private Integer kitchenStory;
-    private Double kitchenLongitude; //Klasse "Location" erstellen?
-    private Double kitchenLatitude;
+    private Kitchen kitchen;
 
 
-    public Participant(String id, String name, FoodPreference foodPreference, Integer age, Gender gender,
-                       KitchenExists kitchenExists, Integer kitchenStory, Double kitchenLongitude, Double kitchenLatitude) {
+
+    public Participant(String id, String name, FoodPreference foodPreference, Integer age, Gender gender, Kitchen kitchen) {
         this.id = id;
         this.name = name;
         this.foodPreference = foodPreference;
         this.age = age;
         this.gender = gender;
-        this.kitchenExists = kitchenExists;
-        this.kitchenStory = kitchenStory;
-        this.kitchenLongitude = kitchenLongitude;
-        this.kitchenLatitude = kitchenLatitude;
+        this.kitchen = kitchen;
     }
 
     public String getId() {
@@ -77,37 +66,11 @@ public class Participant {
         this.gender = gender;
     }
 
-    public KitchenExists getKitchenExists() {
-        return kitchenExists;
+    public void setKitchen(Kitchen kitchen) {
+        this.kitchen = kitchen;
     }
 
-    public void setKitchenExists(KitchenExists kitchenExists) {
-        this.kitchenExists = kitchenExists;
+    public Kitchen getKitchen() {
+        return kitchen;
     }
-
-    public Integer getKitchenStory() {
-        return kitchenStory;
-    }
-
-    public void setKitchenStory(Integer kitchenStory) {
-        this.kitchenStory = kitchenStory;
-    }
-
-    public Double getKitchenLongitude() {
-        return kitchenLongitude;
-    }
-
-    public void setKitchenLongitude(Double kitchenLongitude) {
-        this.kitchenLongitude = kitchenLongitude;
-    }
-
-    public Double getKitchenLatitude() {
-        return kitchenLatitude;
-    }
-
-    public void setKitchenLatitude(Double kitchenLatitude) {
-        this.kitchenLatitude = kitchenLatitude;
-    }
-
-
 }
