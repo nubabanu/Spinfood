@@ -23,8 +23,4 @@ public class Location {
         this.latitude = latitude;
     }
 
-    public boolean isSameLocation(Location location) {
-        return (this.longitude == location.longitude) && (this.latitude == location.latitude);
-    }
-
 }

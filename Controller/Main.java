@@ -64,10 +64,10 @@ public class Main {
          System.out.println("Number of participants: " + event1.getParticipants().size());
          System.out.println("Number of pairs: " + event1.getPairs().size());
          System.out.println("Number of kitchens: " + event1.getKitchens().size());
-         Integer notUsed = 0;
-         Integer usedOnce = 0;
-         Integer usedTwice = 0;
-         Integer usedThreeTimes = 0;
+         int notUsed = 0;
+         int usedOnce = 0;
+         int usedTwice = 0;
+         int usedThreeTimes = 0;
          System.out.print("Kitchen used more than 3 times: ");
          for (Kitchen kitchen : event1.getKitchens()) {
              if (event1.getKitchenUsage(kitchen) == 0)
