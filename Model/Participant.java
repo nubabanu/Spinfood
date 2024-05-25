@@ -73,4 +73,34 @@ public class Participant {
     public Kitchen getKitchen() {
         return kitchen;
     }
+
+    public int getAgeGroup() {
+        if (this.age <= 17)
+            return 0;
+        else if (this.age <= 23)
+            return 1;
+        else if (this.age <= 27)
+            return 2;
+        else if (this.age <= 30)
+            return 3;
+        else if (this.age <= 35)
+            return 4;
+        else if (this.age <= 41)
+            return 5;
+        else if (this.age <= 46)
+            return 6;
+        else if (this.age <= 56)
+            return 7;
+        else return 8;
+    }
+
+    public int getFoodPreferenceValue() {
+        if (this.foodPreference == FoodPreference.NONE)
+            return -1;
+        else if (this.foodPreference == FoodPreference.MEAT)
+            return 0;
+        else if (this.foodPreference == FoodPreference.VEGGIE)
+            return 1;
+        else return 2; // VEGAN
+    }
 }

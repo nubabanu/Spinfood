@@ -42,20 +42,6 @@ public class Main {
          List<List<String>> inputList = readCsv(filepath_inputList);
          List<String> partyLocationList = readCsv(filepath_partyLocation).get(0);
 
-    //        String[] test_arr_1 = {"3", "01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", "veggie", "23", "male", "yes", "1.0",
-    //                "8.683278559866123", "50.58156255986612", "ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", "24.0", "female"};
-    //        String[] test_arr_2 = {"4", "033d5f60-5853-4931-8b38-1d3da9910e6d", "Person5", "meat", "28", "male", "yes", "2.0", "8.681891196038887", "50.576791396038885"};
-    //        String[] test_arr_3 = {"5", "03ec42b3-de71-424d-a51d-f8a3977dac38", "Person6", "none", "24", "male", "no", "2.0"};
-    //        List<List<String>> test_list = new ArrayList<>();
-    //        test_list.add(Arrays.asList(test_arr_1));
-    //        test_list.add(Arrays.asList(test_arr_2));
-    //        test_list.add(Arrays.asList(test_arr_3));
-    //        List<List<String>> inputList = List.copyOf(test_list);
-    //
-    //        for (List<String> sublist:inputList) {
-    //            System.out.println(sublist);
-    //        }
-
         // initialize SpinfoodEvent with the given input list
          Location partyLocation = new Location(
                  Double.parseDouble(partyLocationList.get(0)),
@@ -66,6 +52,45 @@ public class Main {
          System.out.println("Number of pairs: " + event1.getPairs().size());
          System.out.println("Number of kitchens: " + event1.getKitchens().size());
 
+         // there are 3 criteria which the user can determine their importance:
+         // criteria 6.6: minimal food preference deviation
+         // criteria 6.7: minimal age difference
+         // criteria 6.8: maximal gender diversity
+         // 1 = most important, 2 = next important, 3 = least important; no repetitions allowed (must be 1x 1, 1x 2 & 1x 3)
+         int foodPreference = 1;
+         int ageDifference = 2;
+         int genderDiversity = 3;
+         event1.createPairs(foodPreference, ageDifference, genderDiversity);
+         System.out.println("Number of participants: " + event1.getParticipants().size());
+         System.out.println("Number of pairs: " + event1.getPairs().size());
+         System.out.println("Number of kitchens: " + event1.getKitchens().size());
+         Integer notUsed = 0;
+         Integer usedOnce = 0;
+         Integer usedTwice = 0;
+         Integer usedThreeTimes = 0;
+         System.out.print("Kitchen used more than 3 times: ");
+         for (Kitchen kitchen : event1.getKitchens()) {
+             if (event1.getKitchenUsage(kitchen) == 0)
+                 notUsed++;
+             else if (event1.getKitchenUsage(kitchen) == 1) {
+                 usedOnce++;
+             } else if (event1.getKitchenUsage(kitchen) == 2) {
+                 usedTwice++;
+             } else if (event1.getKitchenUsage(kitchen) == 3) {
+                 usedThreeTimes++;
+             } else {
+                 System.out.print(kitchen + " is assigned " + event1.getKitchenUsage(kitchen) + " times   ");
+             }
+         }
+         System.out.println();
+         System.out.println("Kitchen not assigned: " + notUsed + ";   assigned once: " + usedOnce + ";   assigned twice: " + usedTwice + ";   assigned 3 times: " + usedThreeTimes);
+
+         event1.showMetricsOfPairs();
+         event1.numberThePairs();
+
+         // TODO: Gruppenbildung
+
+         event1.writeCsvMilestone2("Daten/output.csv");
     }
 
 
