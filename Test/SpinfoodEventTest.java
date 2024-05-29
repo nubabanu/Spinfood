@@ -395,4 +395,100 @@ class SpinfoodEventTest {
             assertEquals(i + 1, spinfoodEvent.getPairs().get(i).getNumber());
         }
     }
+    /**
+     * Test to ensure when foodPreference is given higher priority, pairs are created based on same food preference and
+     * participants with different food preferences are not paired.
+     */
+    @Test
+    public void shouldTestCreatePairs_FoodPreferencePriority2() {
+        SpinfoodEvent event = new SpinfoodEvent(new Location(0.0, 0.0));
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "MEAT", "26", "male", "yes", "3.0", "8.673368271555807", "50.5941282715558"));
+        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "MEAT", "29", "male", "no", "1.0", "8.718914539788807", "50.590899839788804"));
+        inputList.add(Arrays.asList("2", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person3", "VEGAN", "26", "male", "no", "1.0", "8.718914539788807", "50.590899839788804"));
+        event.createInitialParticipantsAndPairs(inputList);
+
+        event.createPairs(1, 2, 3); // Food preference has higher priority
+
+        assertEquals(1, event.getPairs().size());
+        assertEquals("Person1", event.getPairs().get(0).getParticipant1().getName());
+        assertEquals("Person2", event.getPairs().get(0).getParticipant2().getName());
+
+
+        // Check that "Person1" and "Person3" are not paired
+        boolean isPerson1AndPerson3Paired = event.getPairs().stream()
+                .anyMatch(pair -> (pair.getParticipant1().getName().equals("Person1") && pair.getParticipant2().getName().equals("Person3"))
+                        || (pair.getParticipant1().getName().equals("Person3") && pair.getParticipant2().getName().equals("Person1")));
+
+        assertFalse(isPerson1AndPerson3Paired, "Person1 and Person3 should not be paired");
+
+    }
+
+    /**
+     * Test to ensure when age difference is given higher priority, pairs are created based on same age group and
+     * participants with different age groups are not paired.
+     */
+    @Test
+    public void shouldTestCreatePairs_AgeDifferencePriority2() {
+        SpinfoodEvent event = new SpinfoodEvent(new Location(0.0, 0.0));
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558"));
+        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "VEGGIE", "26", "male", "yes", "1.0", "8.718914539788807", "50.590899839788804"));
+        inputList.add(Arrays.asList("2", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person3", "VEGAN", "26", "male", "no", "1.0", "8.718914539788807", "50.590899839788804"));
+        event.createInitialParticipantsAndPairs(inputList);
+
+        event.createPairs(2, 1, 3); // Age difference has higher priority
+
+        assertEquals(1, event.getPairs().size());
+        assertEquals("Person2", event.getPairs().get(0).getParticipant1().getName());
+        assertEquals("Person3", event.getPairs().get(0).getParticipant2().getName());
+
+        boolean isPerson12Paired = event.getPairs().stream()
+                .anyMatch(pair -> pair.getParticipant1().getName().equals("Person1") || pair.getParticipant2().getName().equals("Person2"));
+
+        assertFalse(isPerson12Paired, "Person1 and 2 should not be paired");
+
+    }
+
+    /**
+     * Test to ensure when gender diversity is given higher priority, pairs are created based
+     * on diversity and participants with the same gender are not paired.
+     */
+    @Test
+    public void shouldTestCreatePairs_GenderDiversityPriority2() {
+        SpinfoodEvent event = new SpinfoodEvent(new Location(0.0, 0.0));
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558"));
+        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "VEGGIE", "26", "female", "yes", "1.0", "8.718914539788807", "50.590899839788804"));
+        inputList.add(Arrays.asList("2", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person3", "VEGAN", "26", "male", "no", "1.0", "8.718914539788807", "50.590899839788804"));
+        event.createInitialParticipantsAndPairs(inputList);
+
+        event.createPairs(3, 2, 1); // Gender diversity has higher priority
+
+        assertEquals(1, event.getPairs().size());
+        assertEquals("Person2", event.getPairs().get(0).getParticipant1().getName());
+        assertEquals("Person3", event.getPairs().get(0).getParticipant2().getName());
+
+        boolean isPerson1AndPerson3Paired = event.getPairs().stream()
+                .anyMatch(pair -> (pair.getParticipant1().getName().equals("Person1") && pair.getParticipant2().getName().equals("Person3"))
+                        || (pair.getParticipant1().getName().equals("Person3") && pair.getParticipant2().getName().equals("Person1")));
+
+        assertFalse(isPerson1AndPerson3Paired, "Person1 and Person3 should not be paired");
+    }
+
+    /**
+     * Test to ensure when food,age,gender is same for all participants, pairs are created based on any priority.
+     */
+    @Test
+    public void shouldTestCreatePairs_SameFoodPreferenceAgeGender() {
+        SpinfoodEvent event = new SpinfoodEvent(new Location(0.0, 0.0));
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGAN", "26", "male", "yes", "3.0", "8.673368271555807", "50.5941282715558"));
+        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "VEGAN", "26", "male", "yes", "1.0", "8.718914539788807", "50.590899839788804"));
+        inputList.add(Arrays.asList("2", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person3", "VEGAN", "26", "male", "yes", "1.0", "8.718914539788807", "50.590899839788804"));
+        event.createInitialParticipantsAndPairs(inputList);
+
+        event.createPairs(1, 2, 3); // Any priority
+        assertEquals(1, event.getPairs().size());
+    }
 }
