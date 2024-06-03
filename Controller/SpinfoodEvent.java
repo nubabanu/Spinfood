@@ -667,14 +667,7 @@ public class SpinfoodEvent {
     }
 
     // TODO: consider the number of kitchen usage when building groups (criteria 6.3: Eine Küche darf letztlich nie von mehr als 3 Pärchen genutzt werden.)
-    public Integer getKitchenUsage(Kitchen kitchen) {
-        Integer result = 0;
-        for (Pair pair : this.pairs) {
-            if (kitchen.equals(pair.getKitchen()))
-                result = result + 1;
-        }
-        return result;
-    }
+
 
     // TODO: match pairs into groups
 
