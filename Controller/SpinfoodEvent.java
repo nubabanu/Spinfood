@@ -665,8 +665,6 @@ public class SpinfoodEvent {
             throw new RuntimeException("IO Exception.");
         }
     }
-
-    // TODO: consider the number of kitchen usage when building groups (criteria 6.3: Eine Küche darf letztlich nie von mehr als 3 Pärchen genutzt werden.)
     public Integer getKitchenUsage(Kitchen kitchen) {
         Integer result = 0;
         for (Pair pair : this.pairs) {
@@ -676,7 +674,322 @@ public class SpinfoodEvent {
         return result;
     }
 
-    // TODO: match pairs into groups
+    public List<Pair> findPairsWithGroupsForAppetizer() {
+        List<Pair> pairsWithGroupsForAppetizer = new ArrayList<>();
+        for (Pair pair : this.pairs) {
+            boolean found = false;
+            for (Group group : this.groups) {
+                if(group.getCourse() == Course.APPETIZER){
+                    if ((group.getPairs().get(0).equals(pair))
+                        || (group.getPairs().get(1).equals(pair))
+                            || (group.getPairs().get(2).equals(pair))) {
+                        found = true;
+                        continue;
+                    }
+                }
+            }
+            if (found) pairsWithGroupsForAppetizer.add(pair);
+        }
+        return pairsWithGroupsForAppetizer;
+    }
+    public List<Pair> findPairsWithGroupsForMainCourse() {
+        List<Pair> pairsWithGroupsForMainCourse = new ArrayList<>();
+        for (Pair pair : this.pairs) {
+            boolean found = false;
+            for (Group group : this.groups) {
+                if(group.getCourse() == Course.MAIN){
+                    if ((group.getPairs().get(0).equals(pair))
+                            || (group.getPairs().get(1).equals(pair))
+                                || (group.getPairs().get(2).equals(pair))) {
+                        found = true;
+                        continue;
+                    }
+                }
+            }
+            if (found) pairsWithGroupsForMainCourse.add(pair);
+        }
+        return pairsWithGroupsForMainCourse;
+    }
+    public List<Pair> findPairsWithGroupsForDessert() {
+        List<Pair> pairsWithGroupsForDessert = new ArrayList<>();
+        for (Pair pair : this.pairs) {
+            boolean found = false;
+            for (Group group : this.groups) {
+                if(group.getCourse() == Course.DESSERT){
+                    if ((group.getPairs().get(0).equals(pair))
+                            || (group.getPairs().get(1).equals(pair))
+                                || (group.getPairs().get(2).equals(pair))) {
+                        found = true;
+                        continue;
+                    }
+                }
+            }
+            if (found) pairsWithGroupsForDessert.add(pair);
+        }
+        return pairsWithGroupsForDessert;
+    }
+    public List<Pair> findPairsWithoutGroupsForAppetizer() {
+        List<Pair> pairsWithoutGroupsForAppetizer = new ArrayList<>();
+        for (Pair pair : this.pairs) {
+            boolean found = false;
+            for (Group group : this.groups) {
+                if(group.getCourse() == Course.APPETIZER){
+                    if ((group.getPairs().get(0).equals(pair))
+                            || (group.getPairs().get(1).equals(pair))
+                                || (group.getPairs().get(2).equals(pair))) {
+                        found = true;
+                        continue;
+                    }
+                }
+            }
+            if (!found) pairsWithoutGroupsForAppetizer.add(pair);
+        }
+        return pairsWithoutGroupsForAppetizer;
+    }
+    public List<Pair> findPairsWithoutGroupsForMainCourse() {
+        List<Pair> pairsWithoutGroupsForMainCourse = new ArrayList<>();
+        for (Pair pair : this.pairs) {
+            boolean found = false;
+            for (Group group : this.groups) {
+                if(group.getCourse() == Course.MAIN){
+                    if ((group.getPairs().get(0).equals(pair))
+                            || (group.getPairs().get(1).equals(pair))
+                                || (group.getPairs().get(2).equals(pair))) {
+                        found = true;
+                        continue;
+                    }
+                }
+            }
+            if (!found) pairsWithoutGroupsForMainCourse.add(pair);
+        }
+        return pairsWithoutGroupsForMainCourse;
+    }
+    public List<Pair> findPairsWithoutGroupsForDessert() {
+        List<Pair> pairsWithoutGroupsForDessert = new ArrayList<>();
+        for (Pair pair : this.pairs) {
+            boolean found = false;
+            for (Group group : this.groups) {
+                if(group.getCourse() == Course.DESSERT) {
+                    if (group.getPairs().contains(pair)) {
+                        found = true;
+                        continue;
+                    }
+                }
+            }
+            if (!found) pairsWithoutGroupsForDessert.add(pair);
+        }
+        return pairsWithoutGroupsForDessert;
+    }
+
+    public List<Pair> alreadySaw(Pair pair) {
+        List<Pair> alreadySaw = new ArrayList<>();
+        for (Group group : this.groups) {
+            if(group.getPair1().equals(pair)){
+                alreadySaw.add(group.getPair2());
+                alreadySaw.add(group.getPair3());
+            }
+            if(group.getPair2().equals(pair)){
+                alreadySaw.add(group.getPair3());
+                alreadySaw.add(group.getPair1());
+            }
+            if(group.getPair3().equals(pair)){
+                alreadySaw.add(group.getPair1());
+                alreadySaw.add(group.getPair2());
+            }
+        }
+        return alreadySaw;
+    }
+    private List<Pair> findValidCandidatesForGroups(Pair pair, List<Pair> listOfPairs) {
+        List<Pair> result = new ArrayList<>();
+        for (Pair p : listOfPairs) {
+            if (pair.equals(p))
+                continue;
+            boolean valid = true;
+            if (((pair.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
+                    && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
+                    || ((p.getFoodPreference().equals(FoodPreference.MEAT))
+                    && ((pair.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair.getFoodPreference().equals(FoodPreference.VEGGIE)))))
+                valid = false;
+            if(alreadySaw(pair).contains(p)) {
+                valid = false;
+            }
+            if(getKitchenUsage(pair.getKitchen()) >= 3) {
+                valid = false;
+            }
+            if (valid)
+                result.add(p);
+        }
+        return result;
+    }
+    private List<Pair> findPairsWithSameFoodPreference(List<Pair> pairs, FoodPreference foodPreference) {
+        List<Pair> result = new ArrayList<>();
+        for (Pair p : pairs) {
+            if (p.getFoodPreference() == foodPreference)
+                result.add(p);
+        }
+        return result;
+    }
+    private List<Pair> sortPairsBySameFoodPreferenceFirst(Pair pair, List<Pair> candidates) {
+        FoodPreference pairFoodPreference = pair.getFoodPreference();
+        Comparator<Pair> comparator = (p1, p2) -> {
+            int priority1 = getFoodPreferencePriority(pairFoodPreference, p1.getFoodPreference());
+            int priority2 = getFoodPreferencePriority(pairFoodPreference, p2.getFoodPreference());
+            return Integer.compare(priority1, priority2);
+        };
+        return candidates.stream()
+                .sorted(comparator)
+                .collect(Collectors.toList());
+    }
+    private FoodPreference findGroupFoodPreference(Pair pair1, Pair pair2, Pair pair3) {
+        if (pair1.getFoodPreference().equals(pair2.getFoodPreference()) && pair2.getFoodPreference().equals(pair3.getFoodPreference()))
+            return pair1.getFoodPreference();
+        else if ((pair1.getFoodPreference().equals(FoodPreference.MEAT)) || (pair2.getFoodPreference().equals(FoodPreference.MEAT)) || (pair3.getFoodPreference().equals(FoodPreference.MEAT))) {
+            return FoodPreference.MEAT;
+        } else if ((pair1.getFoodPreference().equals(FoodPreference.NONE)) || (pair2.getFoodPreference().equals(FoodPreference.NONE)) || (pair3.getFoodPreference().equals(FoodPreference.NONE)))  {
+            return FoodPreference.NONE;
+        } else
+            return FoodPreference.VEGAN;
+    }
+
+    private List<Pair> createVeganPairsList() {
+        List<Pair> veganPairs = new ArrayList<>();
+        for(Pair pair : this.pairs) {
+            if(pair.getFoodPreference().equals(FoodPreference.VEGAN)) {
+                    veganPairs.add(pair);
+            }
+        }
+        return veganPairs;
+    }
+    private List<Pair> createVeggiePairsList() {
+        List<Pair> veggiePairs = new ArrayList<>();
+        for(Pair pair : this.pairs) {
+            if(pair.getFoodPreference().equals(FoodPreference.VEGGIE)) {
+                veggiePairs.add(pair);
+            }
+        }
+        return veggiePairs;
+    }
+    private List<Pair> createMeatPairsList() {
+        List<Pair> meatPairs = new ArrayList<>();
+        for(Pair pair : this.pairs) {
+            if(pair.getFoodPreference().equals(FoodPreference.MEAT)) {
+                meatPairs.add(pair);
+            }
+        }
+        return meatPairs;
+    }
+    private List<Pair> createNonePairsList() {
+        List<Pair> nonePairs = new ArrayList<>();
+        for(Pair pair : this.pairs) {
+            if(pair.getFoodPreference().equals(FoodPreference.NONE)) {
+                nonePairs.add(pair);
+            }
+        }
+        return nonePairs;
+    }
+    private List<List<Pair>> createVeganClusters() {
+        List<List<Pair>> veganClusters = new ArrayList<>();
+        int chunkSize = 9;
+        for (int i = 0; i < createVeganPairsList().size(); i += chunkSize) {
+            veganClusters.add(createVeganPairsList().subList(i, Math.min(i + chunkSize, createVeganPairsList().size())));
+        }
+        return veganClusters;
+    }
+    private List<List<Pair>> createVeggieClusters() {
+        List<List<Pair>> veggieClusters = new ArrayList<>();
+        int chunkSize = 9;
+        for (int i = 0; i < createVeggiePairsList().size(); i += chunkSize) {
+            veggieClusters.add(createVeggiePairsList().subList(i, Math.min(i + chunkSize, createVeggiePairsList().size())));
+        }
+        return veggieClusters;
+    }
+    private List<List<Pair>> createMeatClusters() {
+        List<List<Pair>> meatClusters = new ArrayList<>();
+        int chunkSize = 9;
+        for (int i = 0; i < createMeatPairsList().size(); i += chunkSize) {
+            meatClusters.add(createMeatPairsList().subList(i, Math.min(i + chunkSize, createMeatPairsList().size())));
+        }
+        return meatClusters;
+    }
+    public List<Group> createGroupsForAppetizer(List<Pair> pairs) {
+        List<Group> appetizerGroups = new ArrayList<>();
+        List<Pair> availablePairs = findPairsWithoutGroupsForAppetizer();
+        while (!availablePairs.isEmpty()) {
+            Group group = new Group(null, null, null, null, Course.APPETIZER);
+            Pair firstPair = availablePairs.remove(0);
+            group.getPairs().add(firstPair);
+
+
+            List<Pair> validCandidates = findValidCandidatesForGroups(firstPair, availablePairs);
+
+            for (Pair nextPair : new ArrayList<>(validCandidates)) {
+                if (group.getPairs().size() < 3) {
+                    group.getPairs().add(nextPair);
+                    availablePairs.remove(nextPair);
+                    validCandidates = findValidCandidatesForGroups(nextPair, validCandidates);
+                }
+            }
+            if (group.getPairs().size() == 3) {
+                groups.add(group);
+                appetizerGroups.add(group);
+            }
+
+        }
+        return appetizerGroups;
+    }
+    public List<Group> createGroupsForMainCourse(List<Pair> pairs) {
+        List<Group> mainCourseGroups = new ArrayList<>();
+        List<Pair> availablePairs = findPairsWithoutGroupsForMainCourse();
+        while (!availablePairs.isEmpty()) {
+            Group group = new Group(null, null, null, null, Course.MAIN);
+            Pair firstPair = availablePairs.remove(0);
+            group.getPairs().add(firstPair);
+
+
+            List<Pair> validCandidates = findValidCandidatesForGroups(firstPair, availablePairs);
+
+            for (Pair nextPair : new ArrayList<>(validCandidates)) {
+                if (group.getPairs().size() < 3) {
+                    group.getPairs().add(nextPair);
+                    availablePairs.remove(nextPair);
+                    validCandidates = findValidCandidatesForGroups(nextPair, validCandidates);
+                }
+            }
+            if (group.getPairs().size() == 3) {
+                groups.add(group);
+                mainCourseGroups.add(group);
+            }
+
+        }
+        return mainCourseGroups;
+    }
+    public List<Group> createGroupsForDessert(List<Pair> pairs) {
+        List<Group> dessertGroups = new ArrayList<>();
+        List<Pair> availablePairs = findPairsWithoutGroupsForDessert();
+        while (!availablePairs.isEmpty()) {
+            Group group = new Group(null, null, null, null, Course.DESSERT);
+            Pair firstPair = availablePairs.remove(0);
+            group.getPairs().add(firstPair);
+
+
+            List<Pair> validCandidates = findValidCandidatesForGroups(firstPair, availablePairs);
+
+            for (Pair nextPair : new ArrayList<>(validCandidates)) {
+                if (group.getPairs().size() < 3) {
+                    group.getPairs().add(nextPair);
+                    availablePairs.remove(nextPair);
+                    validCandidates = findValidCandidatesForGroups(nextPair, validCandidates);
+                }
+            }
+            if (group.getPairs().size() == 3) {
+                groups.add(group);
+                dessertGroups.add(group);
+            }
+
+        }
+        return dessertGroups;
+    }
+
 
 
 }
