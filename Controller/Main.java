@@ -1,6 +1,7 @@
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -66,8 +67,23 @@ public class Main {
          event1.showMetricsOfPairs();
          event1.numberThePairs();
 
-         // TODO: Gruppenbildung
-
+         List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER);
+         System.out.println("Number of groups for appetizer:" + groupList1.size());
+         for (Group group : groupList1) {
+             System.out.println("Groups for Appetizer:" + group.getGroupPairs());
+         }
+         List<Group> groupList2 = event1.createMealGroups(Course.MAIN);
+         System.out.println("Number of groups for main:" + groupList2.size());
+         for (Group group : groupList2) {
+             System.out.println("Groups for Main:" + group.getGroupPairs());
+         }
+         List<Group> groupList3 = event1.createMealGroups(Course.DESSERT);
+         System.out.println("Number of groups for dessert:" + groupList3.size());
+         for (Group group : groupList3) {
+             System.out.println("Groups for Dessert:" + group.getGroupPairs());
+         }
+         System.out.println("Number of groups: " + event1.getGroups().size());
+         //System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.APPETIZER).size());
          event1.writeCsvMilestone2("Daten/output.csv");
     }
 
