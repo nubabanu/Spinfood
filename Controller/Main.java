@@ -82,8 +82,13 @@ public class Main {
          for (Group group : groupList3) {
              System.out.println("Groups for Dessert:" + group.getGroupPairs());
          }
+         event1.addMealGroupsToGroups();
+         event1.removeUnmatchedGroups();
+         event1.numberTheGroups();
+
          System.out.println("Number of groups: " + event1.getGroups().size());
-         //System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.APPETIZER).size());
+         System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());
+
          event1.writeCsvMilestone2("Daten/output.csv");
     }
 
