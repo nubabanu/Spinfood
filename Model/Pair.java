@@ -10,6 +10,7 @@ public class Pair {
     private boolean registeredAsPair = false;
     private FoodPreference foodPreference;
     private boolean pariticipant2IsKitchenOwner; //false: participant1 is kitchen owner;  true: participant2 is kitchen owner
+    private boolean hasCooked = false;
     private Integer number;
 
     public Pair(Participant participant1, Participant participant2, FoodPreference foodPreference, boolean pariticipant2IsKitchenOwner) {
@@ -74,6 +75,9 @@ public class Pair {
             return participant1.getKitchen().getLocation();
         else return participant2.getKitchen().getLocation();
     }
+
+    public boolean hasCooked() { return hasCooked; }
+    public void setHasCooked(boolean hasCooked) { this.hasCooked = hasCooked; }
 
     public Integer getNumber() {
         return number;

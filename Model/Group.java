@@ -10,6 +10,7 @@ public class Group {
     private FoodPreference foodPreference;// 6.1 "Für die Wahl des Gerichts einer Gruppe ist die Hauptessensvorliebe der Gruppe entscheidend."
     private List<Pair> groupPairs;
     private Integer number;
+    private Pair kitchenOwner;
 
     public Group(List<Pair> groupPairs, FoodPreference foodPreference, Course course) {
         this.groupPairs = new ArrayList<>(3);
@@ -36,6 +37,9 @@ public class Group {
 
     public Course getCourse() {return course;}
     public void setCourse(Course course) {this.course = course;}
+
+    public Pair getKitchenOwner() { return kitchenOwner; }
+    public void setKitchenOwner(Pair pair){ pair = kitchenOwner; }
 
 
 

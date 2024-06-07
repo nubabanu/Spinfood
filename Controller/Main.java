@@ -83,7 +83,7 @@ public class Main {
              System.out.println("Groups for Dessert:" + group.getGroupPairs());
          }
          event1.addMealGroupsToGroups();
-         event1.removeUnmatchedGroups();
+         event1.removeUnfinishedGroups();
          event1.numberTheGroups();
 
          System.out.println("Number of groups: " + event1.getGroups().size());

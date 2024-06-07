@@ -659,6 +659,7 @@ public class SpinfoodEvent {
                 content.append(pair.getKitchenOwner()).append("\n");
             }
             for (Group group : groups) {
+                content.append(group.getNumber()).append(",");
                 content.append(group.getGroupPairs()) ;
                 content.append(group.getGroupPairs().get(0).getParticipant1().getName()).append(",");
                 content.append(group.getGroupPairs().get(0).getParticipant2().getName()).append(",");
@@ -668,7 +669,7 @@ public class SpinfoodEvent {
                 content.append(group.getGroupPairs().get(2).getParticipant2().getName()).append(",");
                 content.append(group.getFoodPreference()).append(",");
                 content.append(group.getCourse()).append(",");
-                content.append(group.getNumber()).append("\n");
+                content.append(findKitchenOwnerPairInGroup(group)).append("\n");
             }
 
             bw.write(content.toString());
@@ -687,9 +688,10 @@ public class SpinfoodEvent {
      */
     public Integer getKitchenUsage(Kitchen kitchen) {
         Integer result = 0;
-        for (Pair pair : this.pairs) {
-            if (kitchen.equals(pair.getKitchen()))
-                result = result + 1;
+        for(Pair pair : pairs) {
+            if(pair.hasCooked() && pair.getKitchen() == kitchen) {
+                result++;
+            }
         }
         return result;
     }
@@ -774,7 +776,7 @@ public class SpinfoodEvent {
             if(getKitchenUsage(pair.getKitchen()) >= 3) {
                 valid = false;
             }
-            if(pair.getKitchenLocation() == p.getKitchenLocation()) {
+            if(pair.getKitchen().equals(p.getKitchen())) {
                 valid = false;
             }
             if (valid)
@@ -809,7 +811,9 @@ public class SpinfoodEvent {
                 }
             }
 
-                if ((group.getGroupPairs().size() == 3) && !(group.getGroupPairs().contains(null))) {
+                if (group.getGroupPairs().size() == 3
+                        && minOnePairDidntCookYet(group.getGroupPairs())
+                            && checkIfAvailableKitchenExists(course)) {
                     Pair pair1 = group.getGroupPairs().get(0);
                     Pair pair2 = group.getGroupPairs().get(1);
                     Pair pair3 = group.getGroupPairs().get(2);
@@ -856,7 +860,7 @@ public class SpinfoodEvent {
      * contain exactly three pairs, effectively removing any groups that do not meet
      * this criterion.
      */
-    public void removeUnmatchedGroups() {
+    public void removeUnfinishedGroups() {
         groups = groups.stream()
                 .filter(group -> group.getGroupPairs().size() == 3)
                 .collect(Collectors.toList());
@@ -882,6 +886,109 @@ public class SpinfoodEvent {
             return FoodPreference.VEGGIE;
         } else
             return FoodPreference.MEAT;
+    }
+
+    /**
+     * Determines which pair owns the kitchen for cooking based on proximity to the after-dinner party location
+     * and whether the pair has already cooked or not.
+     *
+     * This method evaluates each pair in a given group to find the most suitable kitchen for hosting the meal.
+     * If only one pair hasn't cooked yet, that pair is selected. For specific courses like DESSERT or APPETIZER,
+     * the closest or farthest kitchen, respectively, is selected among those who haven't cooked yet.
+     *
+     * @param group The group containing the pairs to evaluate.
+     * @return The pair that owns the kitchen for this meal, modified to reflect that they have now cooked.
+     */
+    private Pair findKitchenOwnerPairInGroup(Group group) {
+        Pair pair1 = group.getGroupPairs().get(0);
+        Pair pair2 = group.getGroupPairs().get(1);
+        Pair pair3 = group.getGroupPairs().get(2);
+
+        Location loc1 = pair1.getKitchenLocation();
+        Location loc2 = pair2.getKitchenLocation();
+        Location loc3 = pair3.getKitchenLocation();
+
+        Double distance1 = findDistance(loc1, afterDinnerPartyLocation );
+        Double distance2 = findDistance(loc2, afterDinnerPartyLocation );
+        Double distance3 = findDistance(loc3, afterDinnerPartyLocation );
+
+        List<Double> listDistance = new ArrayList<>();
+        List<Pair> listPair = new ArrayList<>();
+
+        if(!pair1.hasCooked()) {
+            listDistance.add(distance1);
+            listPair.add(pair1);
+        }
+        if(!pair2.hasCooked()) {
+            listDistance.add(distance2);
+            listPair.add(pair2);
+        }
+        if(!pair3.hasCooked()) {
+            listDistance.add(distance3);
+            listPair.add(pair3);
+        }
+
+        if(listPair.size() == 1) {
+            group.setKitchenOwner(listPair.get(0));
+            listPair.get(0).setHasCooked(true);
+            return listPair.get(0);
+        }else if(group.getCourse().equals(Course.DESSERT)) {
+            double min = Collections.min(listDistance);
+            int minIndex = listDistance.indexOf(min);
+            group.setKitchenOwner(listPair.get(minIndex));
+            listPair.get(minIndex).setHasCooked(true);
+            return listPair.get(minIndex);
+        }else if(group.getCourse().equals(Course.APPETIZER)) {
+            double max = Collections.max(listDistance);
+            int maxIndex = listDistance.indexOf(max);
+            group.setKitchenOwner(listPair.get(maxIndex));
+            listPair.get(maxIndex).setHasCooked(true);
+            return listPair.get(maxIndex);
+        }else {
+            group.setKitchenOwner(listPair.get(0));
+            listPair.get(0).setHasCooked(true);
+            return listPair.getFirst();
+        }
+    }
+
+    /**
+     * Checks if at least one pair in the provided list of pairs has not cooked yet.
+     *
+     * This method iterates through a list of pairs and returns true if it finds at least one pair
+     * that hasn't cooked yet. This is useful for determining if a group still has potential kitchen owners
+     * available for cooking.
+     *
+     * @param pairs The list of pairs to check.
+     * @return true if at least one pair in the list has not cooked yet, otherwise false.
+     */
+    private boolean minOnePairDidntCookYet(List<Pair> pairs) {
+        for (Pair pair : pairs) {
+            if (!pair.hasCooked()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks if there is a kitchen available for a specific course among all pairs and groups.
+     *
+     * This method checks across all groups to determine if there is a pair whose kitchen is
+     * available for use in a specific course. It ensures that the kitchen has not already been
+     * used for the specified course.
+     *
+     * @param course The course (e.g., APPETIZER, MAIN, DESSERT) for which to check kitchen availability.
+     * @return true if an available kitchen is found for the specified course, otherwise false.
+     */
+    private boolean checkIfAvailableKitchenExists(Course course) {
+        for(Pair pair : pairs) {
+            for(Group group : groups) {
+                if(findKitchenOwnerPairInGroup(group).equals(pair) && group.getCourse() == course) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
 
