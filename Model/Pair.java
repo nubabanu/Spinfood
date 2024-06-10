@@ -13,12 +13,15 @@ public class Pair {
     private boolean hasCooked = false;
     private Integer number;
 
+
+
     public Pair(Participant participant1, Participant participant2, FoodPreference foodPreference, boolean pariticipant2IsKitchenOwner) {
         this.participant1 = participant1;
         this.participant2 = participant2;
         this.foodPreference = foodPreference;
         this.pariticipant2IsKitchenOwner = pariticipant2IsKitchenOwner;
     }
+
 
     public Participant getParticipant1() {
         return participant1;
@@ -86,4 +89,5 @@ public class Pair {
     public void setNumber(Integer number) {
         this.number = number;
     }
+
 }

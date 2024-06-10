@@ -990,7 +990,4 @@ public class SpinfoodEvent {
         }
         return true;
     }
-
-
-
 }
