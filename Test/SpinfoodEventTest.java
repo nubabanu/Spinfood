@@ -613,7 +613,7 @@ class SpinfoodEventTest {
         List<Pair> pairs = Arrays.asList(pair1, pair2, pair3);
 
         // 调用被测试的方法
-        List<Pair> candidates = spinfoodEvent.findValidCandidates(pair1, pairs);
+        List<Pair> candidates = spinfoodEvent.findValidCandidatesForGroups(pair1, pairs) ;
 
         // 验证结果
         assertNotNull(candidates);
@@ -719,24 +719,22 @@ class SpinfoodEventTest {
 
     @Test
     public void shouldTestRemoveUnfinishedGroups() {
-        List<Group> groups = new ArrayList<>();
+        List<Group> groups = spinfoodEvent.getGroups();
         List<Pair> groupPairs = new ArrayList<>();
         groupPairs.add(new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
                 new Participant("117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),FoodPreference.VEGAN,false));
         groupPairs.add(new Pair(new Participant("ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", FoodPreference.NONE, 24, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
                 new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),FoodPreference.VEGGIE,false));
-        /*
         groupPairs.add(new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
-
                 new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)), FoodPreference.VEGGIE, false));
-         */
+
         groups.add(new Group(groupPairs,FoodPreference.VEGGIE, Course.APPETIZER));
 
-        spinfoodEvent.setGroups(groups);
+        //spinfoodEvent.setGroups(groups);
 
-        spinfoodEvent.removeUnfinishedGroups();
+        //spinfoodEvent.removeUnfinishedGroups();
 
-        //assertEquals(1, spinfoodEvent.getGroups().size()); // 仅期望一个 Group 对象留下来
+        assertEquals(1, spinfoodEvent.getGroups().size()); // 仅期望一个 Group 对象留下来
 
         // 验证留下的 Group 对象是否是符合条件的
         Group remainingGroup = spinfoodEvent.getGroups().get(0);

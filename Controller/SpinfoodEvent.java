@@ -662,24 +662,10 @@ public class SpinfoodEvent {
                         if(group.getCourse() == Course.MAIN) content.append(group.getNumber()).append(",");
                         if(group.getCourse() == Course.DESSERT) content.append(group.getNumber()).append(",");
                     }
-                    if(findKitchenOwnerPairInGroup(group) == pair) content.append(findWhichCourse(pair)).append(",");
                 }
                 content.append(pair.getKitchenOwner()).append("\n");
             }
 
-            for (Group group : groups) {
-                content.append(group.getNumber()).append(",");
-                content.append(group.getGroupPairs()) ;
-                content.append(group.getGroupPairs().get(0).getParticipant1().getName()).append(",");
-                content.append(group.getGroupPairs().get(0).getParticipant2().getName()).append(",");
-                content.append(group.getGroupPairs().get(1).getParticipant1().getName()).append(",");
-                content.append(group.getGroupPairs().get(1).getParticipant2().getName()).append(",");
-                content.append(group.getGroupPairs().get(2).getParticipant1().getName()).append(",");
-                content.append(group.getGroupPairs().get(2).getParticipant2().getName()).append(",");
-                content.append(group.getFoodPreference()).append(",");
-                content.append(group.getCourse()).append(",");
-                content.append(findKitchenOwnerPairInGroup(group)).append("\n");
-            }
 
             bw.write(content.toString());
             bw.flush();
@@ -825,7 +811,9 @@ public class SpinfoodEvent {
                 FoodPreference foodPreference = findGroupFoodPreference(pair1, pair2, pair3);
                 group.setFoodPreference(foodPreference);
                 mealCourses.add(group);
-            }
+            } else
+                groups.remove(group);
+                group = null;
         }
 
         return mealCourses;
@@ -974,6 +962,17 @@ public class SpinfoodEvent {
         return false;
     }
 
+    /**
+     * Checks if there is any available kitchen for the specified course.
+     *
+     * This method iterates over all pairs and groups to find a kitchen owner pair in a group
+     * that matches a pair and has the same course. If such a pair is found, it returns false,
+     * indicating that there is no available kitchen for the course. Otherwise, it returns true.
+     *
+     * @param course the course to check for available kitchen
+     * @return true if an available kitchen exists, false otherwise
+     */
+
     public boolean checkIfAvailableKitchenExists(Course course) {
         for(Pair pair : pairs) {
             for(Group group : groups) {
@@ -984,6 +983,18 @@ public class SpinfoodEvent {
         }
         return true;
     }
+
+    /**
+     * Finds which course a specific pair is responsible for.
+     *
+     * This method iterates over all groups to find the kitchen owner pair in each group.
+     * If the kitchen owner pair matches the specified pair, it returns the course they are
+     * responsible for. The return value is 1 for APPETIZER, 2 for MAIN, and 3 for DESSERT.
+     * If the pair is not found, it returns 0.
+     *
+     * @param pair the pair to check for course responsibility
+     * @return 1 for APPETIZER, 2 for MAIN, 3 for DESSERT, or 0 if the pair is not found
+     */
     public int findWhichCourse(Pair pair) {
             for (Group group : groups) {
                 Pair kitchenOwner = findKitchenOwnerPairInGroup(group);
