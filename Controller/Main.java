@@ -71,20 +71,30 @@ public class Main {
          System.out.println("Number of groups for appetizer:" + groupList1.size());
          for (Group group : groupList1) {
              System.out.println("Groups for Appetizer:" + group.getGroupPairs());
+             for(Pair pair : group.getGroupPairs()) {
+                 //System.out.println(pair.getCourseNumber());
+             }
          }
          List<Group> groupList2 = event1.createMealGroups(Course.MAIN);
          System.out.println("Number of groups for main:" + groupList2.size());
          for (Group group : groupList2) {
              System.out.println("Groups for Main:" + group.getGroupPairs());
+             for(Pair pair : group.getGroupPairs()) {
+                 //System.out.println(pair.getCourseNumber());
+             }
          }
          List<Group> groupList3 = event1.createMealGroups(Course.DESSERT);
          System.out.println("Number of groups for dessert:" + groupList3.size());
          for (Group group : groupList3) {
              System.out.println("Groups for Dessert:" + group.getGroupPairs());
+             for(Pair pair : group.getGroupPairs()) {
+                 //System.out.println(pair.getCourseNumber());
+             }
          }
          event1.addMealGroupsToGroups();
          event1.removeUnfinishedGroups();
          event1.numberTheGroups();
+
 
          System.out.println("Number of groups: " + event1.getGroups().size());
          System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());
