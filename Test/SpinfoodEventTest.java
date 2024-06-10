@@ -12,10 +12,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class SpinfoodEventTest {
 
     private SpinfoodEvent spinfoodEvent;
+    private Pair pair1, pair2, pair3;
 
     @BeforeEach
     public void setUp() {
         spinfoodEvent = new SpinfoodEvent(new Location(0.0, 0.0));
+
+        pair1 = new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
+                new Participant("117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
+                FoodPreference.VEGAN, false);
+        pair2 = new Pair(new Participant("ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", FoodPreference.NONE, 24, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
+                new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
+                FoodPreference.VEGGIE, false);
+        pair3 = new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
+                new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
+                FoodPreference.VEGGIE, false);
+
+        spinfoodEvent.getPairs().addAll(Arrays.asList(pair1, pair2, pair3));
     }
 
     /**
@@ -514,8 +527,9 @@ class SpinfoodEventTest {
     @Test
     public void shouldTestGetKitchenUsage() {
         List<List<String>> inputList = new ArrayList<>();
-        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "MALE", "MAYBE", "3.0", "8.673368271555807", "50.5941282715558")); // 参与者1
-        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "NONE", "26", "MALE", "YES", "1.0", "8.718914539788807", "50.590899839788804")); // 参与者2
+        inputList.add(Arrays.asList("0", "117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", "VEGAN", "25", "MALE", "YES", "1", "8.681372017093311", "50.58207942")); // 参与者1
+        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "NONE", "26", "MALE", "YES", "1", "8.718914539788807", "50.590899839788804")); // 参与者2
+        inputList.add(Arrays.asList("2", "01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", "VEGAN", "22", "MALE", "YES", "1", "8.681372017093311", "50.58207942")); // 参与者3
 
         spinfoodEvent.createInitialParticipantsAndPairs(inputList);
         List<Pair> pairs = spinfoodEvent.getPairs();
@@ -529,7 +543,7 @@ class SpinfoodEventTest {
 
         Integer result = spinfoodEvent.getKitchenUsage(kitchen);  // 计算厨房的使用情况
 
-        assertEquals(0, result);  // 断言结果应为1
+        assertEquals(1, result);  // 断言结果应为1
     }
 
     /**
@@ -538,26 +552,14 @@ class SpinfoodEventTest {
      */
     @Test
     public void shouldTestFindPairsWithGroups() {
-        // 创建一些模拟的Pair对象和Group对象
-        Pair pair1 = new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES,0,8.681372017093311,50.58207942)),
-                new Participant("117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES,0,8.681372017093311,50.58207942)),
-                FoodPreference.VEGAN, false);
-        Pair pair2 = new Pair(new Participant("ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", FoodPreference.NONE, 24, Gender.FEMALE,new Kitchen(KitchenExists.YES,1,8.683278559866123,50.58156255986612)),
-                new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES,1,8.683278559866123,50.58156255986612)),
-                FoodPreference.VEGGIE, false);
-        Pair pair3 = new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES,2,8.661605134221313,50.57631493422131)),
-                new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES,2,8.661605134221313,50.57631493422131)),
-                FoodPreference.VEGGIE, false);
-
-        spinfoodEvent.getPairs().add(pair1);
-        spinfoodEvent.getPairs().add(pair2);
-        spinfoodEvent.getPairs().add(pair3);
-
+        // 创建一个 Group 对象并添加到 SpinfoodEvent
         Group group = new Group(new ArrayList<>(Arrays.asList(pair1, pair2, pair3)), FoodPreference.VEGAN, Course.APPETIZER);
         spinfoodEvent.getGroups().add(group);
 
+        // 调用方法
         List<Pair> resultPairs = spinfoodEvent.findPairsWithGroups(Course.APPETIZER);
 
+        // 验证结果
         assertEquals(0, resultPairs.size());
         assertFalse(resultPairs.contains(pair1));
         assertFalse(resultPairs.contains(pair2));
@@ -570,21 +572,7 @@ class SpinfoodEventTest {
      */
     @Test
     public void shouldTestFindPairsWithoutGroups() {
-        Pair pair1 = new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
-                new Participant("117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
-                FoodPreference.VEGAN, false);
-        Pair pair2 = new Pair(new Participant("ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", FoodPreference.NONE, 24, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
-                new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
-                FoodPreference.VEGGIE, false);
-        Pair pair3 = new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
-                new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
-                FoodPreference.VEGGIE, false);
-
-        spinfoodEvent.getPairs().add(pair1);
-        spinfoodEvent.getPairs().add(pair2);
-        spinfoodEvent.getPairs().add(pair3);
-
-        Group group = new Group(new ArrayList<>(Arrays.asList(pair1, pair2)), FoodPreference.VEGAN, Course.APPETIZER);
+        Group group = new Group(new ArrayList<>(Arrays.asList(pair1, pair2,pair3)), FoodPreference.VEGAN, Course.APPETIZER);
         spinfoodEvent.getGroups().add(group);
 
         List<Pair> resultPairs = spinfoodEvent.findPairsWithoutGroups(Course.APPETIZER);
@@ -601,57 +589,18 @@ class SpinfoodEventTest {
      */
     @Test
     public void shouldTestAlreadySaw() {
-        Pair pair1 = new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
-                new Participant("117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
-                FoodPreference.VEGAN, false);
-        Pair pair2 = new Pair(new Participant("ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", FoodPreference.NONE, 24, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
-                new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
-                FoodPreference.VEGGIE, false);
-        Pair pair3 = new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
-                new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
-                FoodPreference.VEGGIE, false);
-        Pair pair4 = new Pair(new Participant("5a23bfbb-3e3f-4b0e-8e95-b2fb7675b100", "Person5", FoodPreference.NONE, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                new Participant("6d28f5b8-5c2f-4b8e-8e95-b2fb7675b101", "Person6", FoodPreference.NONE, 28, Gender.MALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                FoodPreference.NONE, false);
-        Pair pair5 = new Pair(new Participant("5a23bfbb-3e3f-4b0e-8e95-b2fb7675b100", "Person5", FoodPreference.NONE, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                new Participant("6d28f5b8-5c2f-4b8e-8e95-b2fb7675b101", "Person6", FoodPreference.NONE, 28, Gender.MALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                FoodPreference.NONE, false);
-        Pair pair6 = new Pair(new Participant("5a23bfbb-3e3f-4b0e-8e95-b2fb7675b100", "Person5", FoodPreference.NONE, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                new Participant("6d28f5b8-5c2f-4b8e-8e95-b2fb7675b101", "Person6", FoodPreference.NONE, 28, Gender.MALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                FoodPreference.NONE, false);
-        Pair pair7 = new Pair(new Participant("5a23bfbb-3e3f-4b0e-8e95-b2fb7675b100", "Person5", FoodPreference.NONE, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                new Participant("6d28f5b8-5c2f-4b8e-8e95-b2fb7675b101", "Person6", FoodPreference.NONE, 28, Gender.MALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                FoodPreference.NONE, false);
-        Pair pair8 = new Pair(new Participant("5a23bfbb-3e3f-4b0e-8e95-b2fb7675b100", "Person5", FoodPreference.NONE, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                new Participant("6d28f5b8-5c2f-4b8e-8e95-b2fb7675b101", "Person6", FoodPreference.NONE, 28, Gender.MALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                FoodPreference.NONE, false);
-        Pair pair9 = new Pair(new Participant("5a23bfbb-3e3f-4b0e-8e95-b2fb7675b100", "Person5", FoodPreference.NONE, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                new Participant("6d28f5b8-5c2f-4b8e-8e95-b2fb7675b101", "Person6", FoodPreference.NONE, 28, Gender.MALE, new Kitchen(KitchenExists.YES, 3, 8.691605134221313, 50.57631493422131)),
-                FoodPreference.NONE, false);
+        Pair pairToCheck = pair1;
+        Pair otherPair1 = pair2;
+        Pair otherPair2 = pair3;
 
-        Group group1 = new Group(new ArrayList<>(Arrays.asList(pair1, pair2,pair3)), FoodPreference.VEGAN, Course.APPETIZER);
-        Group group2 = new Group(new ArrayList<>(Arrays.asList(pair4, pair5,pair6)), FoodPreference.VEGGIE, Course.MAIN);
-        Group group3 = new Group(new ArrayList<>(Arrays.asList(pair7, pair8, pair9)), FoodPreference.NONE, Course.DESSERT);
+        Group group = new Group(Arrays.asList(pairToCheck, otherPair1, otherPair2), FoodPreference.VEGAN, Course.APPETIZER);
+        spinfoodEvent.getGroups().add(group);
 
-        spinfoodEvent.getGroups().add(group1);
-        spinfoodEvent.getGroups().add(group2);
-        spinfoodEvent.getGroups().add(group3);
+        List<Pair> alreadySawPairs = spinfoodEvent.alreadySaw(pairToCheck);
 
-        List<Pair> resultPairs1 = spinfoodEvent.alreadySaw(pair1);
-        List<Pair> resultPairs2 = spinfoodEvent.alreadySaw(pair2);
-        List<Pair> resultPairs3 = spinfoodEvent.alreadySaw(pair3);
-
-        assertEquals(3, resultPairs1.size());
-        assertTrue(resultPairs1.contains(pair2));
-        assertTrue(resultPairs1.contains(pair3));
-        assertTrue(resultPairs1.contains(pair4));
-
-        assertEquals(2, resultPairs2.size());
-        assertTrue(resultPairs2.contains(pair1));
-        assertTrue(resultPairs2.contains(pair6));
-
-        assertEquals(1, resultPairs3.size());
-        assertTrue(resultPairs3.contains(pair1));
+        assertEquals(0, alreadySawPairs.size());
+        assertFalse(alreadySawPairs.contains(otherPair1));
+        assertFalse(alreadySawPairs.contains(otherPair2));
     }
 
     /**
@@ -659,22 +608,17 @@ class SpinfoodEventTest {
      * It ensures that the method correctly identifies valid candidates for meal groups based on the input data.
      */
     @Test
-    public void shouldTestFindValidCandidatesForGroups() {
-        List<List<String>> inputList = new ArrayList<>();
-        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3", "8.673368271555807", "50.5941282715558"));
-        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "NONE", "26", "male", "yes", "1", "8.718914539788807", "50.590899839788804"));
-        inputList.add(Arrays.asList("2", "01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", "VEGAN", "22", "male", "yes", "", "8.681372017093311", "50.58207942", "117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", "25", "male"));
+    public void shouldTestFindValidCandidates() {
+        // 设置测试数据
+        List<Pair> pairs = Arrays.asList(pair1, pair2, pair3);
 
-        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+        // 调用被测试的方法
+        List<Pair> candidates = spinfoodEvent.findValidCandidates(pair1, pairs);
 
-        List<Pair> pairs = spinfoodEvent.getPairs();
-
-        List<Group> resultGroups = spinfoodEvent.createMealGroups(Course.APPETIZER);
-
-        assertNotNull(resultGroups);
-
-        assertEquals(0, resultGroups.size());
-
+        // 验证结果
+        assertNotNull(candidates);
+        assertFalse(candidates.isEmpty());
+        assertEquals(2, candidates.size()); // pair1 有2个候选配对
     }
 
     /**

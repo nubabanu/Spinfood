@@ -689,7 +689,7 @@ public class SpinfoodEvent {
     public Integer getKitchenUsage(Kitchen kitchen) {
         Integer result = 0;
         for(Pair pair : pairs) {
-            if(pair.hasCooked() && pair.getKitchen() == kitchen) {
+            if(pair.hasCooked() && pair.getKitchen().equals(kitchen)) {
                 result++;
             }
         }
