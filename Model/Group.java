@@ -16,6 +16,7 @@ public class Group {
         this.groupPairs = new ArrayList<>(3);
         this.foodPreference = foodPreference;
         this.course = course;
+        //this.kitchenOwner = kitchenOwner;
     }
 
     public List<Pair> getGroupPairs() {return groupPairs;}

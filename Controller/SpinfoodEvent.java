@@ -656,8 +656,17 @@ public class SpinfoodEvent {
                 content.append(pair.getKitchenLocation().getLatitude()).append(",");
                 content.append(pair.getFoodPreference()).append(",");
                 content.append(pair.getNumber()).append(",");
+                for(Group group : this.groups) {
+                    if(group.getGroupPairs().contains(pair)) {
+                        if(group.getCourse() == Course.APPETIZER) content.append(group.getNumber()).append(",");
+                        if(group.getCourse() == Course.MAIN) content.append(group.getNumber()).append(",");
+                        if(group.getCourse() == Course.DESSERT) content.append(group.getNumber()).append(",");
+                    }
+                    if(findKitchenOwnerPairInGroup(group) == pair) content.append(findWhichCourse(pair)).append(",");
+                }
                 content.append(pair.getKitchenOwner()).append("\n");
             }
+
             for (Group group : groups) {
                 content.append(group.getNumber()).append(",");
                 content.append(group.getGroupPairs()) ;
@@ -744,13 +753,14 @@ public class SpinfoodEvent {
         List<Pair> alreadySaw = new ArrayList<>();
         for (Group group : this.groups) {
             if(group.getGroupPairs().contains(pair)){
-                List<Pair> temp = group.getGroupPairs();
+                List<Pair> temp = new ArrayList<>(group.getGroupPairs());
                 temp.remove(pair);
                 alreadySaw.addAll(temp);
             }
         }
         return alreadySaw;
     }
+
     /**
      * Finds valid candidates for forming groups based on several criteria, including food preferences and kitchen usage.
      *
@@ -758,7 +768,7 @@ public class SpinfoodEvent {
      * @param listOfPairs A list of other pairs to consider as candidates.
      * @return A list of pairs that are valid candidates to form a group with the specified pair.
      */
-    private List<Pair> findValidCandidatesForGroups(Pair pair, List<Pair> listOfPairs) {
+    public List<Pair> findValidCandidatesForGroups(Pair pair, List<Pair> listOfPairs) {
         List<Pair> result = new ArrayList<>();
         for (Pair p : listOfPairs) {
             if (pair.equals(p))
@@ -792,18 +802,15 @@ public class SpinfoodEvent {
      */
 
     public List<Group> createMealGroups(Course course) {
-        List<Pair> pairsWithoutGroup = new ArrayList<>();
         List<Group> mealCourses = new ArrayList<>();
-
         List<Pair> availablePairs = findPairsWithoutGroups(course);
 
         while (!availablePairs.isEmpty()) {
-            Group group = new Group(null,null,course);
+            Group group = new Group(null, null, course);
             Pair firstPair = availablePairs.remove(0);
             group.getGroupPairs().add(firstPair);
 
             List<Pair> validCandidates = findValidCandidatesForGroups(firstPair, availablePairs);
-
             for (Pair nextPair : new ArrayList<>(validCandidates)) {
                 if (group.getGroupPairs().size() < 3) {
                     group.getGroupPairs().add(nextPair);
@@ -811,22 +818,19 @@ public class SpinfoodEvent {
                 }
             }
 
-                if (group.getGroupPairs().size() == 3
-                        && minOnePairDidntCookYet(group.getGroupPairs())
-                            && checkIfAvailableKitchenExists(course)) {
-                    Pair pair1 = group.getGroupPairs().get(0);
-                    Pair pair2 = group.getGroupPairs().get(1);
-                    Pair pair3 = group.getGroupPairs().get(2);
-                    FoodPreference foodPreference = findGroupFoodPreference(pair1, pair2, pair3);
-                    group.setFoodPreference(foodPreference);
-                    mealCourses.add(group);
-                } else {
-                    group.getGroupPairs().addAll(pairsWithoutGroup);
-                }
+            if (group.getGroupPairs().size() == 3 && minOnePairDidntCookYet(group.getGroupPairs()) && checkIfAvailableKitchenExists(course)) {
+                Pair pair1 = group.getGroupPairs().get(0);
+                Pair pair2 = group.getGroupPairs().get(1);
+                Pair pair3 = group.getGroupPairs().get(2);
+                FoodPreference foodPreference = findGroupFoodPreference(pair1, pair2, pair3);
+                group.setFoodPreference(foodPreference);
+                mealCourses.add(group);
             }
+        }
 
         return mealCourses;
     }
+
 
     /**
      * Adds meal groups for each course to the main group list.
@@ -879,7 +883,7 @@ public class SpinfoodEvent {
      * @param pair3 The third pair in the group.
      * @return The determined food preference for the group (VEGAN, VEGGIE, or MEAT).
      */
-    private FoodPreference findGroupFoodPreference(Pair pair1, Pair pair2, Pair pair3) {
+    public FoodPreference findGroupFoodPreference(Pair pair1, Pair pair2, Pair pair3) {
         if ((pair1.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair2.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair3.getFoodPreference().equals(FoodPreference.VEGAN))) {
             return FoodPreference.VEGAN;
         } else if ((pair1.getFoodPreference().equals(FoodPreference.VEGGIE)) || (pair2.getFoodPreference().equals(FoodPreference.VEGGIE)) || (pair3.getFoodPreference().equals(FoodPreference.VEGGIE)))  {
@@ -899,7 +903,7 @@ public class SpinfoodEvent {
      * @param group The group containing the pairs to evaluate.
      * @return The pair that owns the kitchen for this meal, modified to reflect that they have now cooked.
      */
-    private Pair findKitchenOwnerPairInGroup(Group group) {
+    public Pair findKitchenOwnerPairInGroup(Group group) {
         Pair pair1 = group.getGroupPairs().get(0);
         Pair pair2 = group.getGroupPairs().get(1);
         Pair pair3 = group.getGroupPairs().get(2);
@@ -927,7 +931,7 @@ public class SpinfoodEvent {
             listDistance.add(distance3);
             listPair.add(pair3);
         }
-
+        if(listPair.size() == 0) return null;
         if(listPair.size() == 1) {
             group.setKitchenOwner(listPair.get(0));
             listPair.get(0).setHasCooked(true);
@@ -961,7 +965,7 @@ public class SpinfoodEvent {
      * @param pairs The list of pairs to check.
      * @return true if at least one pair in the list has not cooked yet, otherwise false.
      */
-    private boolean minOnePairDidntCookYet(List<Pair> pairs) {
+    public boolean minOnePairDidntCookYet(List<Pair> pairs) {
         for (Pair pair : pairs) {
             if (!pair.hasCooked()) {
                 return true;
@@ -970,17 +974,7 @@ public class SpinfoodEvent {
         return false;
     }
 
-    /**
-     * Checks if there is a kitchen available for a specific course among all pairs and groups.
-     *
-     * This method checks across all groups to determine if there is a pair whose kitchen is
-     * available for use in a specific course. It ensures that the kitchen has not already been
-     * used for the specified course.
-     *
-     * @param course The course (e.g., APPETIZER, MAIN, DESSERT) for which to check kitchen availability.
-     * @return true if an available kitchen is found for the specified course, otherwise false.
-     */
-    private boolean checkIfAvailableKitchenExists(Course course) {
+    public boolean checkIfAvailableKitchenExists(Course course) {
         for(Pair pair : pairs) {
             for(Group group : groups) {
                 if(findKitchenOwnerPairInGroup(group).equals(pair) && group.getCourse() == course) {
@@ -990,4 +984,22 @@ public class SpinfoodEvent {
         }
         return true;
     }
+    public int findWhichCourse(Pair pair) {
+            for (Group group : groups) {
+                Pair kitchenOwner = findKitchenOwnerPairInGroup(group);
+                if (kitchenOwner != null && kitchenOwner.equals(pair)) {
+                    Course course = group.getCourse();
+                    switch(course) {
+                        case APPETIZER: return 1;
+                        case MAIN: return 2;
+                        case DESSERT: return 3;
+                    }
+                }
+            }
+        return 0;
+    }
+
+
+
+
 }
