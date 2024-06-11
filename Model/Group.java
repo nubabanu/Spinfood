@@ -12,14 +12,15 @@ public class Group {
     private Integer number;
     private Pair kitchenOwner;
 
-    public Group(List<Pair> groupPairs, FoodPreference foodPreference, Course course) {
+    public Group(List<Pair> groupPairs, FoodPreference foodPreference, Course course, Pair kitchenOwner) {
         this.groupPairs = new ArrayList<>(3);
         this.foodPreference = foodPreference;
         this.course = course;
-        //this.kitchenOwner = kitchenOwner;
+        this.kitchenOwner = kitchenOwner;
     }
 
     public List<Pair> getGroupPairs() {return groupPairs;}
+    public void setGroupPairs(List<Pair> groupPairs) {this.groupPairs = groupPairs;}
 
     public Integer getNumber() {
         return number;
@@ -40,7 +41,8 @@ public class Group {
     public void setCourse(Course course) {this.course = course;}
 
     public Pair getKitchenOwner() { return kitchenOwner; }
-    public void setKitchenOwner(Pair pair){ pair = kitchenOwner; }
+    public void setKitchenOwner(Pair kitchenOwner) { this.kitchenOwner = kitchenOwner; }
+
 
 
 
