@@ -970,7 +970,6 @@ public class SpinfoodEvent {
         }
         return false;
     }
-
     /**
      * Checks if there is any available kitchen for the specified course.
      *
@@ -1005,17 +1004,18 @@ public class SpinfoodEvent {
      * @return 1 for APPETIZER, 2 for MAIN, 3 for DESSERT, or 0 if the pair is not found
      */
     public int findWhichCourse(Pair pair) {
-            for (Group group : groups) {
-                Pair kitchenOwner = group.getKitchenOwner();
-                if (kitchenOwner != null && kitchenOwner.equals(pair)) {
-                    Course course = group.getCourse();
-                    switch(course) {
-                        case APPETIZER: return 1;
-                        case MAIN: return 2;
-                        case DESSERT: return 3;
-                    }
+        for (Group group : groups) {
+            Pair kitchenOwner = group.getKitchenOwner();
+            if (kitchenOwner != null && kitchenOwner.equals(pair)) {
+                Course course = group.getCourse();
+                switch(course) {
+                    case APPETIZER: return 1;
+                    case MAIN: return 2;
+                    case DESSERT: return 3;
                 }
             }
+        }
         return 0;
     }
 }
+
