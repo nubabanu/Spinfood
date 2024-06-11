@@ -86,6 +86,10 @@ public class Main {
          event1.removeUnfinishedGroups();
          event1.numberTheGroups();
 
+         for(Group group : event1.getGroups()) {
+             event1.findKitchenOwnerPairInGroup(group);
+         }
+
 
          System.out.println("Number of groups: " + event1.getGroups().size());
          System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());

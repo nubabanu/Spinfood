@@ -662,8 +662,13 @@ public class SpinfoodEvent {
                         if(group.getCourse() == Course.MAIN) content.append(group.getNumber()).append(",");
                         if(group.getCourse() == Course.DESSERT) content.append(group.getNumber()).append(",");
                     }
+
                 }
-                content.append(pair.getKitchenOwner()).append("\n");
+                content.append(pair.getKitchenOwner()).append(",");
+                for(Group group : groups) {
+                    if(group.getKitchenOwner().equals(pair)) content.append(findWhichCourse(pair));
+                }
+                content.append("\n");
             }
 
 
@@ -792,7 +797,7 @@ public class SpinfoodEvent {
         List<Pair> availablePairs = findPairsWithoutGroups(course);
 
         while (!availablePairs.isEmpty()) {
-            Group group = new Group(null, null, course);
+            Group group = new Group(null, null, course,null);
             Pair firstPair = availablePairs.remove(0);
             group.getGroupPairs().add(firstPair);
 
@@ -919,6 +924,7 @@ public class SpinfoodEvent {
             listDistance.add(distance3);
             listPair.add(pair3);
         }
+
         if(listPair.size() == 0) return null;
         if(listPair.size() == 1) {
             group.setKitchenOwner(listPair.get(0));
@@ -997,7 +1003,7 @@ public class SpinfoodEvent {
      */
     public int findWhichCourse(Pair pair) {
             for (Group group : groups) {
-                Pair kitchenOwner = findKitchenOwnerPairInGroup(group);
+                Pair kitchenOwner = group.getKitchenOwner();
                 if (kitchenOwner != null && kitchenOwner.equals(pair)) {
                     Course course = group.getCourse();
                     switch(course) {
@@ -1009,8 +1015,4 @@ public class SpinfoodEvent {
             }
         return 0;
     }
-
-
-
-
 }

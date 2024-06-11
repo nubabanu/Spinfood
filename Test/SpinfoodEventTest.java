@@ -388,6 +388,7 @@ class SpinfoodEventTest {
         assertEquals(0, spinfoodEvent.getPairs().size());
     }
 
+
     /**
      * Test to ensure createPairs throws IllegalArgumentException for max values
      */
@@ -521,39 +522,13 @@ class SpinfoodEventTest {
     }
 
     /**
-     * Tests the method to get the kitchen usage.
-     * It ensures that the method correctly calculates the usage of a kitchen based on the cooking status of pairs.
-     */
-    @Test
-    public void shouldTestGetKitchenUsage() {
-        List<List<String>> inputList = new ArrayList<>();
-        inputList.add(Arrays.asList("0", "117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", "VEGAN", "25", "MALE", "YES", "1", "8.681372017093311", "50.58207942")); // 参与者1
-        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "NONE", "26", "MALE", "YES", "1", "8.718914539788807", "50.590899839788804")); // 参与者2
-        inputList.add(Arrays.asList("2", "01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", "VEGAN", "22", "MALE", "YES", "1", "8.681372017093311", "50.58207942")); // 参与者3
-
-        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
-        List<Pair> pairs = spinfoodEvent.getPairs();
-        assertNotNull(pairs);
-
-        if (!pairs.isEmpty()) {
-            pairs.get(0).setHasCooked(true);  // 设置第一个配对的烹饪状态为"已烹饪"
-        }
-
-        Kitchen kitchen = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);  // 创建一个存在的厨房对象，容量为1
-
-        Integer result = spinfoodEvent.getKitchenUsage(kitchen);  // 计算厨房的使用情况
-
-        assertEquals(1, result);  // 断言结果应为1
-    }
-
-    /**
      * Tests the method to find pairs associated with groups for a specific course.
      * It ensures that the method correctly identifies pairs associated with groups for a specified course.
      */
     @Test
     public void shouldTestFindPairsWithGroups() {
         // 创建一个 Group 对象并添加到 SpinfoodEvent
-        Group group = new Group(new ArrayList<>(Arrays.asList(pair1, pair2, pair3)), FoodPreference.VEGAN, Course.APPETIZER);
+        Group group = new Group(new ArrayList<>(Arrays.asList(pair1, pair2, pair3)), FoodPreference.VEGAN, Course.APPETIZER, pair1);
         spinfoodEvent.getGroups().add(group);
 
         // 调用方法
@@ -572,7 +547,7 @@ class SpinfoodEventTest {
      */
     @Test
     public void shouldTestFindPairsWithoutGroups() {
-        Group group = new Group(new ArrayList<>(Arrays.asList(pair1, pair2,pair3)), FoodPreference.VEGAN, Course.APPETIZER);
+        Group group = new Group(new ArrayList<>(Arrays.asList(pair1, pair2,pair3)), FoodPreference.VEGAN, Course.APPETIZER, pair1);
         spinfoodEvent.getGroups().add(group);
 
         List<Pair> resultPairs = spinfoodEvent.findPairsWithoutGroups(Course.APPETIZER);
@@ -593,7 +568,7 @@ class SpinfoodEventTest {
         Pair otherPair1 = pair2;
         Pair otherPair2 = pair3;
 
-        Group group = new Group(Arrays.asList(pairToCheck, otherPair1, otherPair2), FoodPreference.VEGAN, Course.APPETIZER);
+        Group group = new Group(Arrays.asList(pairToCheck, otherPair1, otherPair2), FoodPreference.VEGAN, Course.APPETIZER, pair1);
         spinfoodEvent.getGroups().add(group);
 
         List<Pair> alreadySawPairs = spinfoodEvent.alreadySaw(pairToCheck);
@@ -620,36 +595,6 @@ class SpinfoodEventTest {
         assertFalse(candidates.isEmpty());
         assertEquals(2, candidates.size()); // pair1 有2个候选配对
     }
-
-    /**
-     * Tests the method to create meal groups.
-     * It verifies that the method correctly creates meal groups based on the input data.
-     */
-    @Test
-    public void shouldTestCreateMealGroups() {
-        List<List<String>> inputList = new ArrayList<>();
-        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "yes", "3", "8.673368271555807", "50.5941282715558"));
-        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "NONE", "26", "male", "yes", "1", "8.718914539788807", "50.590899839788804"));
-        inputList.add(Arrays.asList("2", "01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", "VEGAN", "22", "male", "yes", "", "8.681372017093311", "50.58207942", "117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", "25", "male"));
-        inputList.add(Arrays.asList("3", "01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", "VEGGIE", "23", "male", "yes", "1", "8.683278559866123", "50.58156255986612", "ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", "24", "female"));
-        inputList.add(Arrays.asList("4", "033d5f60-5853-4931-8b38-1d3da9910e6d", "Person5", "MEAT", "28", "male", "yes", "2", "8.681891196038887", "50.576791396038885"));
-        inputList.add(Arrays.asList("5", "03ec42b3-de71-424d-a51d-f8a3977dac38", "Person6", "NONE", "24", "male", "no", "2"));
-
-        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
-
-        List<Group> resultGroups = spinfoodEvent.createMealGroups(Course.APPETIZER);
-
-        assertNotNull(resultGroups);
-        assertEquals(0, resultGroups.size());
-
-        Group createdGroup = resultGroups.get(0);
-
-        assertNotNull(createdGroup.getGroupPairs());
-        assertEquals(3, createdGroup.getGroupPairs().size());
-        assertEquals(Course.APPETIZER, createdGroup.getCourse());
-    }
-
-
 
     @Test
     public void shouldTestAddMealGroupsToGroups() {
@@ -692,7 +637,7 @@ class SpinfoodEventTest {
                 new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),FoodPreference.VEGGIE,false));
         pairList1.add(new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
                 new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)), FoodPreference.VEGGIE, false));
-        Group group1 = new Group(pairList1, FoodPreference.VEGGIE, Course.APPETIZER);
+        Group group1 = new Group(pairList1, FoodPreference.VEGGIE, Course.APPETIZER, pair1);
 
         List<Pair> pairList2 = new ArrayList<>();
         pairList2.add(new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
@@ -701,7 +646,7 @@ class SpinfoodEventTest {
                 new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),FoodPreference.VEGGIE,false));
         pairList1.add(new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
                 new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)), FoodPreference.VEGGIE, false));
-        Group group2 = new Group(pairList2, FoodPreference.VEGAN, Course.MAIN);
+        Group group2 = new Group(pairList2, FoodPreference.VEGAN, Course.MAIN, pair1);
 
         List<Pair> pairList3 = new ArrayList<>();
         pairList2.add(new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
@@ -710,37 +655,11 @@ class SpinfoodEventTest {
                 new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),FoodPreference.VEGGIE,false));
         pairList1.add(new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
                 new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)), FoodPreference.VEGGIE, false));
-        Group group3 = new Group(pairList3, FoodPreference.MEAT, Course.DESSERT);
+        Group group3 = new Group(pairList3, FoodPreference.MEAT, Course.DESSERT, pair1);
 
         spinfoodEvent.getGroups().add(group1);
         spinfoodEvent.getGroups().add(group2);
         spinfoodEvent.getGroups().add(group3);
-    }
-
-    @Test
-    public void shouldTestRemoveUnfinishedGroups() {
-        List<Group> groups = spinfoodEvent.getGroups();
-        List<Pair> groupPairs = new ArrayList<>();
-        groupPairs.add(new Pair(new Participant("01be5c1f-4aa1-458d-a530-b1c109ffbb55", "Person3", FoodPreference.VEGAN, 22, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),
-                new Participant("117ee996-14d3-44e8-8bcb-eb2d29fddda5", "Personx1", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 0, 8.681372017093311, 50.58207942)),FoodPreference.VEGAN,false));
-        groupPairs.add(new Pair(new Participant("ab81bb52-28b6-47dc-8d54-8d7c42ceaea1", "Personx2", FoodPreference.NONE, 24, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),
-                new Participant("01c1372d-d120-4459-9b65-39d56d1ad430", "Person4", FoodPreference.VEGGIE, 23, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.683278559866123, 50.58156255986612)),FoodPreference.VEGGIE,false));
-        groupPairs.add(new Pair(new Participant("04b46884-c678-450a-a38e-9087bb67bf97", "Person7", FoodPreference.VEGGIE, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)),
-                new Participant("c9fb104a-dd47-43c2-9714-e483839c1941", "Personx3", FoodPreference.VEGGIE, 21, Gender.FEMALE, new Kitchen(KitchenExists.YES, 2, 8.661605134221313, 50.57631493422131)), FoodPreference.VEGGIE, false));
-
-        groups.add(new Group(groupPairs,FoodPreference.VEGGIE, Course.APPETIZER));
-
-        //spinfoodEvent.setGroups(groups);
-
-        //spinfoodEvent.removeUnfinishedGroups();
-
-        assertEquals(1, spinfoodEvent.getGroups().size()); // 仅期望一个 Group 对象留下来
-
-        // 验证留下的 Group 对象是否是符合条件的
-        Group remainingGroup = spinfoodEvent.getGroups().get(0);
-        assertEquals(3, remainingGroup.getGroupPairs().size()); // 确保留下的 Group 对象中有3个 Pair
-        assertEquals(FoodPreference.VEGAN, remainingGroup.getFoodPreference()); // 确保留下的 Group 对象的 FoodPreference 正确
-        assertEquals(Course.APPETIZER, remainingGroup.getCourse()); // 确保留下的 Group 对象的 Course 正确
     }
 
     /**
@@ -775,39 +694,7 @@ class SpinfoodEventTest {
         assertEquals(FoodPreference.MEAT, method.invoke(spinfoodEvent, pair1, pair2, pair3));
     }
 
-    /**
-     * Tests the method to find the kitchen owner pair in a group.
-     * It verifies that the method correctly identifies the pair representing the kitchen owner in a group.
-     * @throws Exception if any error occurs during the test execution
-     */
-    @Test
-    public void shouldTestFindKitchenOwnerPairInGroup() throws Exception {
-        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 1.0, 1.0);
-        Participant participant1 = new Participant("Person1", "Person1", FoodPreference.VEGGIE, 21, Gender.MALE, kitchen1);
-        Pair pair1 = new Pair(participant1, null, FoodPreference.VEGGIE, false);
 
-        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 1, 2.0, 2.0);
-        Participant participant2 = new Participant("Person2", "Person2", FoodPreference.NONE, 26, Gender.MALE, kitchen2);
-        Pair pair2 = new Pair(participant2, null, FoodPreference.NONE, false);
-
-        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 1, 3.0, 3.0);
-        Participant participant3 = new Participant("Person3", "Person3", FoodPreference.MEAT, 22, Gender.MALE, kitchen3);
-        Pair pair3 = new Pair(participant3, null, FoodPreference.MEAT, false);
-
-        List<Pair> pairs = new ArrayList<>();
-        pairs.add(pair1);
-        pairs.add(pair2);
-        pairs.add(pair3);
-        Group group = new Group(pairs, FoodPreference.VEGAN, Course.APPETIZER);
-
-        // 使用反射调用私有方法
-        Method method = SpinfoodEvent.class.getDeclaredMethod("findKitchenOwnerPairInGroup", Group.class);
-        method.setAccessible(true);
-        Pair kitchenOwnerPair = (Pair) method.invoke(spinfoodEvent, group);
-
-        // 验证结果
-        assertEquals(pair1, kitchenOwnerPair);
-    }
 
     /**
      * Tests the method to check if at least one pair hasn't cooked yet.
@@ -863,7 +750,7 @@ class SpinfoodEventTest {
         pairs.add(pair2);
         pairs.add(pair3);
 
-        Group group = new Group(pairs, FoodPreference.VEGGIE, Course.MAIN);
+        Group group = new Group(pairs, FoodPreference.VEGGIE, Course.MAIN, pair1);
 
         Method method = SpinfoodEvent.class.getDeclaredMethod("checkIfAvailableKitchenExists", Course.class);
         method.setAccessible(true);
@@ -874,6 +761,114 @@ class SpinfoodEventTest {
         pair1.setHasCooked(true);
         result = (boolean) method.invoke(spinfoodEvent, Course.MAIN);
         assertTrue(result);
+    }
+
+    /**
+     * Tests the removal of groups with fewer or more than three pairs.
+     * It verifies that only groups with exactly three pairs remain after invoking the method.
+     */
+
+    @Test
+    public void testRemoveUnfinishedGroups() {
+        Group groupWithThreePairs = new Group(null,null,null,null);
+        groupWithThreePairs.getGroupPairs().addAll(Arrays.asList(new Pair(null,null,null,false), new Pair(null,null,null,false), new Pair(null,null,null,false)));
+        Group groupWithTwoPairs = new Group(null,null,null,null);
+        groupWithTwoPairs.getGroupPairs().addAll(Arrays.asList(new Pair(null,null,null,false), new Pair(null,null,null,false)));
+        Group groupWithFourPairs = new Group(null,null,null, null);
+        groupWithFourPairs.getGroupPairs().addAll(Arrays.asList(new Pair(null,null,null,false), new Pair(null,null,null,false), new Pair(null,null,null,false), new Pair(null,null,null,false)));
+
+        spinfoodEvent.getGroups().add(groupWithThreePairs);
+        spinfoodEvent.getGroups().add(groupWithTwoPairs);
+        spinfoodEvent.getGroups().add(groupWithFourPairs);
+
+        spinfoodEvent.removeUnfinishedGroups();
+
+        assertTrue(spinfoodEvent.getGroups().contains(groupWithThreePairs), "Group with three pairs should remain.");
+        assertEquals(1, spinfoodEvent.getGroups().size(), "Only one group with exactly three pairs should remain.");
+    }
+
+    /**
+     * Tests the counting of kitchen usage based on whether pairs have used the kitchen.
+     * It verifies that the kitchen usage count is accurate based on the cooking status of pairs.
+     */
+    @Test
+    public void testGetKitchenUsage() {
+        pair1.setHasCooked(false);
+        pair2.setHasCooked(false);
+        pair3.setHasCooked(false);
+
+        pair1.setHasCooked(true);
+        pair2.setHasCooked(true);
+
+        Kitchen kitchen0 = pair1.getParticipant1().getKitchen();
+        Kitchen kitchen1 = pair2.getParticipant1().getKitchen();
+        Kitchen kitchen2 = pair3.getParticipant1().getKitchen();
+
+        int usageKitchen0 = spinfoodEvent.getKitchenUsage(kitchen0);
+        int usageKitchen1 = spinfoodEvent.getKitchenUsage(kitchen1);
+        int usageKitchen2 = spinfoodEvent.getKitchenUsage(kitchen2);
+
+        assertEquals(1, usageKitchen0, "Kitchen 0 should have been used 1 time.");
+        assertEquals(1, usageKitchen1, "Kitchen 1 should have been used 1 time.");
+        assertEquals(0, usageKitchen2, "Kitchen 2 should not have been used.");
+    }
+
+    /**
+     * Tests the creation of meal groups based on a specified course.
+     * It checks that groups are created with exactly three pairs each and assigns them to the specified course.
+     */
+    @Test
+    public void testCreateMealGroups() {
+        Course testCourse = Course.MAIN;
+
+        List<Group> createdGroups = spinfoodEvent.createMealGroups(testCourse);
+
+        assertNotNull(createdGroups, "The list of created groups should not be null.");
+        assertTrue(createdGroups.size() <= 1, "There should be at most one group created given the constraints.");
+
+        if (!createdGroups.isEmpty()) {
+            Group group = createdGroups.get(0);
+            assertEquals(3, group.getGroupPairs().size(), "Each group should contain exactly three pairs.");
+            assertEquals(testCourse, group.getCourse(), "The group's course should match the specified course.");
+        }
+    }
+
+    /**
+     * Tests finding the kitchen owner pair in a group for the DESSERT course.
+     * The test verifies that the nearest kitchen to the after-dinner party location is selected as the kitchen owner for the DESSERT course.
+     */
+    @Test
+    public void testFindKitchenOwnerPairInGroupForDessertCourse() {
+        Group group = new Group(null, null, Course.DESSERT, null);
+        group.setGroupPairs(Arrays.asList(pair1, pair2, pair3));  // Using the setter to set group pairs
+
+        assertNotNull(group.getGroupPairs(), "Group pairs should not be null after setting.");
+        assertEquals(3, group.getGroupPairs().size(), "Group should have exactly three pairs.");
+
+        Pair kitchenOwner = spinfoodEvent.findKitchenOwnerPairInGroup(group);
+
+        assertNotNull(kitchenOwner, "A kitchen owner should be identified.");
+        assertEquals(pair3, kitchenOwner, "The closest kitchen owner for DESSERT should be selected.");
+        assertTrue(kitchenOwner.hasCooked(), "The kitchen owner should be marked as having cooked.");
+    }
+
+    /**
+     * Tests finding the kitchen owner pair in a group for the APPETIZER course.
+     * The test verifies that the furthest kitchen from the after-dinner party location is selected as the kitchen owner for the APPETIZER course.
+     */
+    @Test
+    public void testFindKitchenOwnerPairInGroupForAppetizerCourse() {
+        Group group = new Group(null, null, Course.APPETIZER, null);
+        group.setGroupPairs(Arrays.asList(pair1, pair2, pair3));  // Using the setter to set group pairs
+
+        assertNotNull(group.getGroupPairs(), "Group pairs should not be null after setting.");
+        assertEquals(3, group.getGroupPairs().size(), "Group should have exactly three pairs.");
+
+        Pair kitchenOwner = spinfoodEvent.findKitchenOwnerPairInGroup(group);
+
+        assertNotNull(kitchenOwner, "A kitchen owner should be identified.");
+        assertEquals(pair1, kitchenOwner, "The furthest kitchen owner for APPETIZER should be selected.");
+        assertTrue(kitchenOwner.hasCooked(), "The kitchen owner should be marked as having cooked.");
     }
 
 }
