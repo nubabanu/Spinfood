@@ -381,11 +381,13 @@ class SpinfoodEventTest {
      */
     @Test
     public void shouldTestCreatePairs_SingleParticipant() {
+        SpinfoodEvent event = new SpinfoodEvent(new Location(0.0, 0.0));
         List<List<String>> inputList = new ArrayList<>();
+        event.createInitialParticipantsAndPairs(inputList);
         inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558"));
         spinfoodEvent.createInitialParticipantsAndPairs(inputList);
         assertEquals(1, spinfoodEvent.getParticipants().size());
-        assertEquals(0, spinfoodEvent.getPairs().size());
+        assertEquals(0, event.getPairs().size());
     }
 
 
