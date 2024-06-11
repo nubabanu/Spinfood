@@ -415,7 +415,7 @@ public class SpinfoodEvent {
      * @param ageDifference the priority for age difference
      * @param genderDiversity the priority for gender diversity
      */
-    public void createPairs(int foodPreference, int ageDifference, int genderDiversity) {
+    public void  createPairs(int foodPreference, int ageDifference, int genderDiversity) {
         final List<Participant> participantsWithoutPartner = this.findParticipantsWithoutPartner();
         System.out.println("Number of participants without partner: " + participantsWithoutPartner.size());
 
@@ -762,21 +762,21 @@ public class SpinfoodEvent {
     }
 
     /**
-     * Finds valid candidates for forming groups based on several criteria, including food preferences and kitchen usage.
-     *
-     * @param pair The pair to find candidates for.
-     * @param listOfPairs A list of other pairs to consider as candidates.
-     * @return A list of pairs that are valid candidates to form a group with the specified pair.
-     */
-    public List<Pair> findValidCandidatesForGroups(Pair pair, List<Pair> listOfPairs) {
-        List<Pair> result = new ArrayList<>();
-        for (Pair p : listOfPairs) {
-            if (pair.equals(p))
-                continue;
-            boolean valid = true;
+             * Finds valid candidates for forming groups based on several criteria, including food preferences and kitchen usage.
+             *
+             * @param pair The pair to find candidates for.
+             * @param listOfPairs A list of other pairs to consider as candidates.
+             * @return A list of pairs that are valid candidates to form a group with the specified pair.
+             */
+            public List<Pair> findValidCandidatesForGroups(Pair pair, List<Pair> listOfPairs) {
+                List<Pair> result = new ArrayList<>();
+                for (Pair p : listOfPairs) {
+                    if (pair.equals(p))
+                        continue;
+                    boolean valid = true;
 
-            if (((pair.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
-                    && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
+                    if (((pair.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
+                            && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
                     || ((p.getFoodPreference().equals(FoodPreference.MEAT))
                     && ((pair.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair.getFoodPreference().equals(FoodPreference.VEGGIE)))))
                 valid = false;
@@ -854,7 +854,7 @@ public class SpinfoodEvent {
      */
     public void numberTheGroups() {
         for (int i = 0; i < this.groups.size(); i++) {
-            groups.get(i).setNumber(i+1);
+            groups.get(i).setNumber(i + 1);
         }
     }
 
@@ -904,6 +904,9 @@ public class SpinfoodEvent {
      * @return The pair that owns the kitchen for this meal, modified to reflect that they have now cooked.
      */
     public Pair findKitchenOwnerPairInGroup(Group group) {
+        if (group.getGroupPairs() == null || group.getGroupPairs().size() < 3) {
+            return null;
+        }
         Pair pair1 = group.getGroupPairs().get(0);
         Pair pair2 = group.getGroupPairs().get(1);
         Pair pair3 = group.getGroupPairs().get(2);
