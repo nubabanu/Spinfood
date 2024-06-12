@@ -67,23 +67,25 @@ public class Main {
          event1.showMetricsOfPairs();
          event1.numberThePairs();
 
-         List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER);
-         System.out.println("Number of groups for appetizer:" + groupList1.size());
-         for (Group group : groupList1) {
-             System.out.println("Groups for Appetizer:" + group.getGroupPairs());
-         }
-         List<Group> groupList2 = event1.createMealGroups(Course.MAIN);
-         System.out.println("Number of groups for main:" + groupList2.size());
-         for (Group group : groupList2) {
-             System.out.println("Groups for Main:" + group.getGroupPairs());
-         }
-         List<Group> groupList3 = event1.createMealGroups(Course.DESSERT);
-         System.out.println("Number of groups for dessert:" + groupList3.size());
-         for (Group group : groupList3) {
-             System.out.println("Groups for Dessert:" + group.getGroupPairs());
-         }
-         event1.addMealGroupsToGroups();
-         event1.removeUnfinishedGroups();
+//         List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER);
+//         System.out.println("Number of groups for appetizer:" + groupList1.size());
+//         for (Group group : groupList1) {
+//             System.out.println("Groups for Appetizer:" + group.getGroupPairs());
+//         }
+//         List<Group> groupList2 = event1.createMealGroups(Course.MAIN);
+//         System.out.println("Number of groups for main:" + groupList2.size());
+//         for (Group group : groupList2) {
+//             System.out.println("Groups for Main:" + group.getGroupPairs());
+//         }
+//         List<Group> groupList3 = event1.createMealGroups(Course.DESSERT);
+//         System.out.println("Number of groups for dessert:" + groupList3.size());
+//         for (Group group : groupList3) {
+//             System.out.println("Groups for Dessert:" + group.getGroupPairs());
+//         }
+//         event1.addMealGroupsToGroups();
+//         event1.removeUnfinishedGroups();
+
+         event1.createGroups(1,2,3,4);
          event1.numberTheGroups();
 
          for(Group group : event1.getGroups()) {
