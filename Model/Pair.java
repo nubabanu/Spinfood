@@ -12,6 +12,7 @@ public class Pair {
     private boolean pariticipant2IsKitchenOwner; //false: participant1 is kitchen owner;  true: participant2 is kitchen owner
     private boolean hasCooked = false;
     private Integer number;
+    private List<Pair> alreadySaw;
 
     public Pair(Participant participant1, Participant participant2, FoodPreference foodPreference, boolean pariticipant2IsKitchenOwner) {
         this.participant1 = participant1;
@@ -86,4 +87,7 @@ public class Pair {
     public void setNumber(Integer number) {
         this.number = number;
     }
+
+    public List<Pair> getAlreadySaw () { return alreadySaw; }
+    public void setAlreadySaw(List<Pair> alreadySaw) { this.alreadySaw = alreadySaw; }
 }

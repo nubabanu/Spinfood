@@ -67,6 +67,30 @@ public class Main {
          event1.showMetricsOfPairs();
          event1.numberThePairs();
 
+
+         for(Pair pair : event1.getPairs()) {
+             event1.alreadySaw(pair);
+         }
+         event1.addMealGroupsToGroups();
+         event1.removeUnfinishedGroups();
+         event1.numberTheGroups();
+
+         for(Group group : event1.getGroups()) {
+             event1.findKitchenOwnerPairInGroup(group);
+         }
+
+
+         //System.out.println("Number of groups for Appetizer:" + event1.findPairsWithGroups(Course.APPETIZER).size());
+         System.out.println("Number of groups for Appetizer:" + event1.createMealGroups(Course.APPETIZER));
+
+         //System.out.println("Number of groups for MAIN:" + event1.findPairsWithGroups(Course.MAIN).size());
+         System.out.println("Number of groups for MAIN:" + event1.createMealGroups(Course.MAIN));
+
+         //System.out.println("Number of groups for DESSERT:" + event1.findPairsWithGroups(Course.DESSERT).size());
+         System.out.println("Number of groups for DESSERT:" + event1.createMealGroups(Course.DESSERT));
+
+         System.out.println("Number of groups: " + event1.getGroups().size());
+         System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());
          List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER);
          System.out.println("Number of groups for appetizer:" + groupList1.size());
          for (Group group : groupList1) {
@@ -82,17 +106,8 @@ public class Main {
          for (Group group : groupList3) {
              System.out.println("Groups for Dessert:" + group.getGroupPairs());
          }
-         event1.addMealGroupsToGroups();
-         event1.removeUnfinishedGroups();
-         event1.numberTheGroups();
-
-         for(Group group : event1.getGroups()) {
-             event1.findKitchenOwnerPairInGroup(group);
-         }
 
 
-         System.out.println("Number of groups: " + event1.getGroups().size());
-         System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());
 
          event1.writeCsvMilestone2("Daten/output.csv");
     }

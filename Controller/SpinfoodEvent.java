@@ -666,7 +666,7 @@ public class SpinfoodEvent {
                 }
                 content.append(pair.getKitchenOwner()).append(",");
                 for(Group group : groups) {
-                    if(group.getKitchenOwner().equals(pair)) content.append(findWhichCourse(pair));
+                    if(group.getKitchenOwner() != null && group.getKitchenOwner().equals(pair)) content.append(findWhichCourse(pair));
                 }
                 content.append("\n");
             }
@@ -744,9 +744,8 @@ public class SpinfoodEvent {
         List<Pair> alreadySaw = new ArrayList<>();
         for (Group group : this.groups) {
             if(group.getGroupPairs().contains(pair)){
-                List<Pair> temp = new ArrayList<>(group.getGroupPairs());
-                temp.remove(pair);
-                alreadySaw.addAll(temp);
+                alreadySaw.addAll(group.getGroupPairs());
+                pair.setAlreadySaw(alreadySaw);
             }
         }
         return alreadySaw;
@@ -771,7 +770,7 @@ public class SpinfoodEvent {
                     || ((p.getFoodPreference().equals(FoodPreference.MEAT))
                     && ((pair.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair.getFoodPreference().equals(FoodPreference.VEGGIE)))))
                 valid = false;
-            if(alreadySaw(pair).contains(p)) {
+            if(pair.getAlreadySaw() != null && pair.getAlreadySaw().contains(p)) {
                 valid = false;
             }
             if(getKitchenUsage(pair.getKitchen()) >= 3) {
@@ -803,11 +802,20 @@ public class SpinfoodEvent {
 
             List<Pair> validCandidates = findValidCandidatesForGroups(firstPair, availablePairs);
             for (Pair nextPair : new ArrayList<>(validCandidates)) {
-                if (group.getGroupPairs().size() < 3) {
+                if(group.getGroupPairs().size() < 2) {
                     group.getGroupPairs().add(nextPair);
                     availablePairs.remove(nextPair);
                 }
             }
+            Pair secondPair = group.getGroupPairs().get(1);
+            List<Pair> validCandidatesSecondRound = findValidCandidatesForGroups(secondPair, availablePairs);
+            for (Pair nextPair : new ArrayList<>(validCandidatesSecondRound)) {
+                if(group.getGroupPairs().size() < 3 && findValidCandidatesForGroups(firstPair, availablePairs).contains(nextPair)) {
+                    group.getGroupPairs().add(nextPair);
+                    availablePairs.remove(nextPair);
+                }
+            }
+
 
             if (group.getGroupPairs().size() == 3 && minOnePairDidntCookYet(group.getGroupPairs()) && checkIfAvailableKitchenExists(course)) {
                 Pair pair1 = group.getGroupPairs().get(0);
@@ -833,11 +841,27 @@ public class SpinfoodEvent {
      */
     public void addMealGroupsToGroups() {
         List<Group> groupList1 = createMealGroups(Course.APPETIZER );
-        List<Group> groupList2 = createMealGroups(Course.MAIN);
-        List<Group> groupList3 = createMealGroups(Course.DESSERT);
         groups.addAll(groupList1);
+        for(Group group : groupList1) {
+            for(Pair pair : group.getGroupPairs()) {
+                alreadySaw(pair);
+            }
+        }
+        List<Group> groupList2 = createMealGroups(Course.MAIN);
         groups.addAll(groupList2);
+        for(Group group : groupList2) {
+            for(Pair pair : group.getGroupPairs()) {
+                alreadySaw(pair);
+            }
+        }
+        List<Group> groupList3 = createMealGroups(Course.DESSERT);
         groups.addAll(groupList3);
+        for(Group group : groupList3) {
+            for(Pair pair : group.getGroupPairs()) {
+                alreadySaw(pair);
+            }
+        }
+
     }
 
     /**
@@ -985,7 +1009,7 @@ public class SpinfoodEvent {
     public boolean checkIfAvailableKitchenExists(Course course) {
         for(Pair pair : pairs) {
             for(Group group : groups) {
-                if(findKitchenOwnerPairInGroup(group).equals(pair) && group.getCourse() == course) {
+                if(group.getKitchenOwner() != null && group.getKitchenOwner().equals(pair) && group.getCourse() == course) {
                     return false;
                 }
             }
