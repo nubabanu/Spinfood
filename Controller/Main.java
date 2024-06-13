@@ -92,7 +92,7 @@ public class Main {
 //             System.out.println("Group " + group.getNumber() + ": pair " + group.getGroupPairs().get(0).getNumber()
 //                     + " & pair " + group.getGroupPairs().get(1).getNumber()
 //                     + " & pair " + group.getGroupPairs().get(2).getNumber());
-             event1.findKitchenOwnerPairInGroup(group);
+//             event1.findKitchenOwnerPairInGroup(group);
          }
 
 
