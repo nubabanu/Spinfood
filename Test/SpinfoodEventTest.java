@@ -3,6 +3,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -581,6 +582,7 @@ class SpinfoodEventTest {
     @Test
     public void testCreateMealGroups() {
         Course course = Course.APPETIZER;
+        Random random = new Random();
 
         Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
         Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
@@ -601,7 +603,7 @@ class SpinfoodEventTest {
         spinfoodEvent.getPairs().add(pair2);
         spinfoodEvent.getPairs().add(pair3);
 
-        List<Group> result = spinfoodEvent.createMealGroups(course);
+        List<Group> result = spinfoodEvent.createMealGroups(course, random, 1, 1, 1, 1);
         assertEquals(1, result.size());
         assertEquals(3, result.get(0).getGroupPairs().size());
     }
@@ -740,14 +742,16 @@ class SpinfoodEventTest {
         pair1.setHasCooked(true);
 
         // Create a group with these pairs
-        Group group = new Group(Arrays.asList(pair1, pair2, pair3), FoodPreference.NONE, Course.DESSERT, null);
+        List<Pair> pairsInGroup = Arrays.asList(pair1, pair2, pair3);
+        Group group = new Group(pairsInGroup, FoodPreference.NONE, Course.DESSERT, null);
 
         spinfoodEvent.getGroups().add(group);
 
         // Execute the method under test
-        Pair result = spinfoodEvent.findKitchenOwnerPairInGroup(group);
+        Pair result = spinfoodEvent.findKitchenOwnerPairInGroup(pairsInGroup, Course.DESSERT);
 
         // Verify the result
+        assertEquals(pair2, result, "Expected pair2 to be the next kitchen owner");
     }
     /**
      * Tests the minOnePairDidntCookYet method.

@@ -36,65 +36,70 @@ public class Main {
     /**
      * The main method initializes the SpinFood event by reading participant data from a CSV file.
      */
-     public static void main(String[] args) {
-         // read the input files of participants list and after party location
-         String filepath_inputList = "Daten/teilnehmerliste.csv";
-         String filepath_partyLocation = "Daten/partyLocation.csv";
-         List<List<String>> inputList = readCsv(filepath_inputList);
-         List<String> partyLocationList = readCsv(filepath_partyLocation).get(0);
+    public static void main(String[] args) {
+        // read the input files of participants list and after party location
+        String filepath_inputList = "Daten/teilnehmerliste.csv";
+        String filepath_partyLocation = "Daten/partyLocation.csv";
+        List<List<String>> inputList = readCsv(filepath_inputList);
+        List<String> partyLocationList = readCsv(filepath_partyLocation).get(0);
 
         // initialize SpinfoodEvent with the given input list
-         Location partyLocation = new Location(
-                 Double.parseDouble(partyLocationList.get(0)),
-                 Double.parseDouble(partyLocationList.get(1)));
-         SpinfoodEvent event1 = new SpinfoodEvent(partyLocation);
-         event1.createInitialParticipantsAndPairs(inputList);
-         System.out.println("Number of participants: " + event1.getParticipants().size());
-         System.out.println("Number of pairs: " + event1.getPairs().size());
-         System.out.println("Number of kitchens: " + event1.getKitchens().size());
+        Location partyLocation = new Location(
+                Double.parseDouble(partyLocationList.get(0)),
+                Double.parseDouble(partyLocationList.get(1)));
+        SpinfoodEvent event1 = new SpinfoodEvent(partyLocation);
+        event1.createInitialParticipantsAndPairs(inputList);
+        System.out.println("Number of participants: " + event1.getParticipants().size());
+        System.out.println("Number of pairs: " + event1.getPairs().size());
+        System.out.println("Number of kitchens: " + event1.getKitchens().size());
 
-         // there are 3 criteria which the user can determine their importance:
-         // criteria 6.6: minimal food preference deviation
-         // criteria 6.7: minimal age difference
-         // criteria 6.8: maximal gender diversity
-         // 1 = most important, 2 = next important, 3 = least important; no repetitions allowed (must be 1x 1, 1x 2 & 1x 3)
-         int foodPreference = 1;
-         int ageDifference = 2;
-         int genderDiversity = 3;
-         event1.createPairs(foodPreference, ageDifference, genderDiversity);
-         System.out.println("Number of participants: " + event1.getParticipants().size());
-         System.out.println("Number of pairs: " + event1.getPairs().size());
-         event1.showMetricsOfPairs();
-         event1.numberThePairs();
+        // there are 3 criteria which the user can determine their importance:
+        // criteria 6.6: minimal food preference deviation
+        // criteria 6.7: minimal age difference
+        // criteria 6.8: maximal gender diversity
+        // 1 = most important, 2 = next important, 3 = least important; no repetitions allowed (must be 1x 1, 1x 2 & 1x 3)
+        int foodPreference = 1;
+        int ageDifference = 2;
+        int genderDiversity = 3;
+        event1.createPairs(foodPreference, ageDifference, genderDiversity);
+        System.out.println("Number of participants: " + event1.getParticipants().size());
+        System.out.println("Number of pairs: " + event1.getPairs().size());
+        event1.showMetricsOfPairs();
+        event1.numberThePairs();
 
-         List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER);
-         System.out.println("Number of groups for appetizer:" + groupList1.size());
-         for (Group group : groupList1) {
-             System.out.println("Groups for Appetizer:" + group.getGroupPairs());
-         }
-         List<Group> groupList2 = event1.createMealGroups(Course.MAIN);
-         System.out.println("Number of groups for main:" + groupList2.size());
-         for (Group group : groupList2) {
-             System.out.println("Groups for Main:" + group.getGroupPairs());
-         }
-         List<Group> groupList3 = event1.createMealGroups(Course.DESSERT);
-         System.out.println("Number of groups for dessert:" + groupList3.size());
-         for (Group group : groupList3) {
-             System.out.println("Groups for Dessert:" + group.getGroupPairs());
-         }
-         event1.addMealGroupsToGroups();
-         event1.removeUnfinishedGroups();
-         event1.numberTheGroups();
+//         List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER);
+//         System.out.println("Number of groups for appetizer:" + groupList1.size());
+//         for (Group group : groupList1) {
+//             System.out.println("Groups for Appetizer:" + group.getGroupPairs());
+//         }
+//         List<Group> groupList2 = event1.createMealGroups(Course.MAIN);
+//         System.out.println("Number of groups for main:" + groupList2.size());
+//         for (Group group : groupList2) {
+//             System.out.println("Groups for Main:" + group.getGroupPairs());
+//         }
+//         List<Group> groupList3 = event1.createMealGroups(Course.DESSERT);
+//         System.out.println("Number of groups for dessert:" + groupList3.size());
+//         for (Group group : groupList3) {
+//             System.out.println("Groups for Dessert:" + group.getGroupPairs());
+//         }
+//         event1.addMealGroupsToGroups();
+//         event1.removeUnfinishedGroups();
 
-         for(Group group : event1.getGroups()) {
-             event1.findKitchenOwnerPairInGroup(group);
-         }
+        event1.createGroups(1,2,3,4);
+        event1.numberTheGroups();
+
+        for(Group group : event1.getGroups()) {
+//             System.out.println("Group " + group.getNumber() + ": pair " + group.getGroupPairs().get(0).getNumber()
+//                     + " & pair " + group.getGroupPairs().get(1).getNumber()
+//                     + " & pair " + group.getGroupPairs().get(2).getNumber());
+//             event1.findKitchenOwnerPairInGroup(group);
+        }
 
 
-         System.out.println("Number of groups: " + event1.getGroups().size());
-         System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());
+        System.out.println("Number of groups: " + event1.getGroups().size());
+        System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());
 
-         event1.writeCsvMilestone2("Daten/output.csv");
+        event1.writeCsvMilestone2("Daten/output.csv");
     }
 
 
