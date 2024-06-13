@@ -68,10 +68,8 @@ public class Main {
          event1.numberThePairs();
 
 
-         for(Pair pair : event1.getPairs()) {
-             event1.alreadySaw(pair);
-         }
-         event1.addMealGroupsToGroups();
+         event1.createGroups();
+         //event1.checkIfPairHasGroupForEveryCourse();
          event1.removeUnfinishedGroups();
          event1.numberTheGroups();
 
@@ -79,33 +77,37 @@ public class Main {
              event1.findKitchenOwnerPairInGroup(group);
          }
 
-
+/*
          //System.out.println("Number of groups for Appetizer:" + event1.findPairsWithGroups(Course.APPETIZER).size());
-         System.out.println("Number of groups for Appetizer:" + event1.createMealGroups(Course.APPETIZER));
+         System.out.println("Number of groups for Appetizer:" + event1.createMealGroups(Course.APPETIZER,0));
 
          //System.out.println("Number of groups for MAIN:" + event1.findPairsWithGroups(Course.MAIN).size());
-         System.out.println("Number of groups for MAIN:" + event1.createMealGroups(Course.MAIN));
+         System.out.println("Number of groups for MAIN:" + event1.createMealGroups(Course.MAIN,48));
 
          //System.out.println("Number of groups for DESSERT:" + event1.findPairsWithGroups(Course.DESSERT).size());
-         System.out.println("Number of groups for DESSERT:" + event1.createMealGroups(Course.DESSERT));
+         System.out.println("Number of groups for DESSERT:" + event1.createMealGroups(Course.DESSERT,96));
 
          System.out.println("Number of groups: " + event1.getGroups().size());
          System.out.println("Number of Nachrcükende: " + event1.findPairsWithoutGroups(Course.DESSERT).size());
-         List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER);
+         List<Group> groupList1 = event1.createMealGroups(Course.APPETIZER,0);
          System.out.println("Number of groups for appetizer:" + groupList1.size());
          for (Group group : groupList1) {
              System.out.println("Groups for Appetizer:" + group.getGroupPairs());
          }
-         List<Group> groupList2 = event1.createMealGroups(Course.MAIN);
+         List<Group> groupList2 = event1.createMealGroups(Course.MAIN,48);
          System.out.println("Number of groups for main:" + groupList2.size());
          for (Group group : groupList2) {
              System.out.println("Groups for Main:" + group.getGroupPairs());
          }
-         List<Group> groupList3 = event1.createMealGroups(Course.DESSERT);
+         List<Group> groupList3 = event1.createMealGroups(Course.DESSERT,96);
          System.out.println("Number of groups for dessert:" + groupList3.size());
          for (Group group : groupList3) {
              System.out.println("Groups for Dessert:" + group.getGroupPairs());
          }
+
+ */
+         System.out.println("Number of groups: " + event1.getGroups().size());
+
 
 
 

@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SpinfoodEventTest {
 
     private SpinfoodEvent spinfoodEvent;
+    private Pair pair1, pair2, pair3;
 
     @BeforeEach
     public void setUp() {
