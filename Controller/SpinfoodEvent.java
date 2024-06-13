@@ -681,9 +681,13 @@ public class SpinfoodEvent {
                 content.append(mainGroupNumber != null ? mainGroupNumber : "").append(",");
                 content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(",");
                 content.append(pair.getKitchenOwner()).append(",");
+
+
                 for(Group group : groups) {
                     if(group.getKitchenOwner() != null && group.getKitchenOwner().equals(pair)) content.append(findWhichCourse(pair));
                 }
+
+
                 content.append("\n");
             }
 
@@ -907,7 +911,7 @@ public class SpinfoodEvent {
      */
     public void numberTheGroups() {
         for (int i = 0; i < this.groups.size(); i++) {
-            groups.get(i).setNumber(i + 1);
+            this.groups.get(i).setNumber(i + 1);
         }
     }
 
@@ -1167,48 +1171,78 @@ public class SpinfoodEvent {
 
             // Ensure the cluster has exactly 9 pairs before creating groups
             if (cluster.size() == 9) {
-                Group group1 = new Group(Arrays.asList(cluster.get(0), cluster.get(1), cluster.get(2)),
-                        findGroupFoodPreference(cluster.get(0), cluster.get(1), cluster.get(2)),
-                        Course.APPETIZER, null);
-                Group group2 = new Group(Arrays.asList(cluster.get(3), cluster.get(6), cluster.get(7)),
-                        findGroupFoodPreference(cluster.get(3), cluster.get(6), cluster.get(7)),
-                        Course.APPETIZER, null);
-                Group group3 = new Group(Arrays.asList(cluster.get(4), cluster.get(5), cluster.get(8)),
-                        findGroupFoodPreference(cluster.get(4), cluster.get(5), cluster.get(8)),
-                        Course.APPETIZER, null);
+                Pair p1 = cluster.get(0);
+                Pair p2 = cluster.get(1);
+                Pair p3 = cluster.get(2);
+                Pair p4 = cluster.get(3);
+                Pair p5 = cluster.get(4);
+                Pair p6 = cluster.get(5);
+                Pair p7 = cluster.get(6);
+                Pair p8 = cluster.get(7);
+                Pair p9 = cluster.get(8);
 
-                group1.setCourse(Course.APPETIZER);
-                group2.setCourse(Course.APPETIZER);
-                group3.setCourse(Course.APPETIZER);
+                Group group1 = new Group(null,null,Course.APPETIZER,null);
+                findGroupFoodPreference(p1, p2, p3);
+                group1.getGroupPairs().add(p1);
+                group1.getGroupPairs().add(p2);
+                group1.getGroupPairs().add(p3);
+                findKitchenOwnerPairInGroup(group1);
 
-                Group group4 = new Group(Arrays.asList(cluster.get(0), cluster.get(3), cluster.get(4)),
-                        findGroupFoodPreference(cluster.get(0), cluster.get(3), cluster.get(4)),
-                        Course.MAIN, null);
-                Group group5 = new Group(Arrays.asList(cluster.get(1), cluster.get(5), cluster.get(7)),
-                        findGroupFoodPreference(cluster.get(1), cluster.get(5), cluster.get(7)),
-                        Course.MAIN, null);
-                Group group6 = new Group(Arrays.asList(cluster.get(2), cluster.get(6), cluster.get(8)),
-                        findGroupFoodPreference(cluster.get(2), cluster.get(6), cluster.get(8)),
-                        Course.MAIN, null);
+                Group group2 = new Group(null,null,Course.APPETIZER,null);
+                findGroupFoodPreference(p4, p7, p8);
+                group2.getGroupPairs().add(p4);
+                group2.getGroupPairs().add(p7);
+                group2.getGroupPairs().add(p8);
+                findKitchenOwnerPairInGroup(group2);
 
-                group4.setCourse(Course.MAIN);
-                group5.setCourse(Course.MAIN);
-                group6.setCourse(Course.MAIN);
+                Group group3 = new Group(null,null,Course.APPETIZER,null);
+                findGroupFoodPreference(p5, p6, p9);
+                group3.getGroupPairs().add(p5);
+                group3.getGroupPairs().add(p6);
+                group3.getGroupPairs().add(p9);
+                findKitchenOwnerPairInGroup(group3);
 
-                Group group7 = new Group(Arrays.asList(cluster.get(0), cluster.get(5), cluster.get(6)),
-                        findGroupFoodPreference(cluster.get(0), cluster.get(5), cluster.get(6)),
-                        Course.DESSERT, null);
-                Group group8 = new Group(Arrays.asList(cluster.get(1), cluster.get(3), cluster.get(8)),
-                        findGroupFoodPreference(cluster.get(1), cluster.get(3), cluster.get(8)),
-                        Course.DESSERT, null);
-                Group group9 = new Group(Arrays.asList(cluster.get(2), cluster.get(4), cluster.get(7)),
-                        findGroupFoodPreference(cluster.get(2), cluster.get(4), cluster.get(7)),
-                        Course.DESSERT, null);
+                Group group4 = new Group(null,null,Course.MAIN,null);
+                findGroupFoodPreference(p1, p4, p5);
+                group4.getGroupPairs().add(p1);
+                group4.getGroupPairs().add(p4);
+                group4.getGroupPairs().add(p5);
+                findKitchenOwnerPairInGroup(group4);
 
-                group7.setCourse(Course.DESSERT);
-                group8.setCourse(Course.DESSERT);
-                group9.setCourse(Course.DESSERT);
+                Group group5 = new Group(null,null,Course.MAIN,null);
+                findGroupFoodPreference(p2, p6, p8);
+                group5.getGroupPairs().add(p2);
+                group5.getGroupPairs().add(p6);
+                group5.getGroupPairs().add(p8);
+                findKitchenOwnerPairInGroup(group5);
 
+                Group group6 = new Group(null,null,Course.MAIN,null);
+                findGroupFoodPreference(p3, p7, p9);
+                group6.getGroupPairs().add(p3);
+                group6.getGroupPairs().add(p7);
+                group6.getGroupPairs().add(p9);
+                findKitchenOwnerPairInGroup(group6);
+
+                Group group7 = new Group(null,null,Course.DESSERT,null);
+                findGroupFoodPreference(p1, p6, p7);
+                group7.getGroupPairs().add(p1);
+                group7.getGroupPairs().add(p6);
+                group7.getGroupPairs().add(p7);
+                findKitchenOwnerPairInGroup(group7);
+
+                Group group8 = new Group(null,null,Course.DESSERT,null);
+                findGroupFoodPreference(p2, p4, p9);
+                group8.getGroupPairs().add(p2);
+                group8.getGroupPairs().add(p4);
+                group8.getGroupPairs().add(p9);
+                findKitchenOwnerPairInGroup(group8);
+
+                Group group9 = new Group(null,null,Course.DESSERT,null);
+                findGroupFoodPreference(p3, p5, p8);
+                group9.getGroupPairs().add(p3);
+                group9.getGroupPairs().add(p5);
+                group9.getGroupPairs().add(p8);
+                findKitchenOwnerPairInGroup(group9);
 
                 result.add(group1);
                 result.add(group2);
@@ -1221,8 +1255,7 @@ public class SpinfoodEvent {
                 result.add(group9);
 
                 availablePairs.removeAll(cluster);
-                groups.addAll(result);
-
+                this.groups.addAll(result);
                 //System.out.println(result);
             } else {
                 // If the cluster does not have 9 pairs, put the pairs back to availablePairs

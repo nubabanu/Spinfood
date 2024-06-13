@@ -550,7 +550,7 @@ class SpinfoodEventTest {
 
         spinfoodEvent.getPairs().add(pair1);
 
-        List<Pair> result = spinfoodEvent.findPairsWithoutGroups(course);
+        List<Pair> result = spinfoodEvent.findPairsWithoutGroups();
         assertEquals(1, result.size());
         assertTrue(result.contains(pair1));
     }
