@@ -89,6 +89,9 @@ public class Main {
          event1.numberTheGroups();
 
          for(Group group : event1.getGroups()) {
+//             System.out.println("Group " + group.getNumber() + ": pair " + group.getGroupPairs().get(0).getNumber()
+//                     + " & pair " + group.getGroupPairs().get(1).getNumber()
+//                     + " & pair " + group.getGroupPairs().get(2).getNumber());
              event1.findKitchenOwnerPairInGroup(group);
          }
 

@@ -17,6 +17,9 @@ public class SpinfoodEvent {
     private List<Pair> pairs;
     private List<Group> groups;
     private final Location afterDinnerPartyLocation;
+    private Set<Pair> assignedToAppetizer = new HashSet<>();
+    private Set<Pair> assignedToMain = new HashSet<>();
+    private Set<Pair> assignedToDessert = new HashSet<>();
 
     public SpinfoodEvent(Location location) {
         this.participants = new ArrayList<>();
@@ -747,26 +750,45 @@ public class SpinfoodEvent {
     }
 
 
+//    public List<Pair> findPairsStillLookingForGroups(Course course) {
+//        List<Pair> pairList = findPairsWithoutGroups(course);
+//        switch (course) {
+//            case MAIN:
+//                for (Pair pair : new ArrayList<>(pairList)) {
+//                    if (getSpecificCourseGroupNumber(pair, Course.APPETIZER) == -1)
+//                        pairList.remove(pair);
+//                }
+//                break;
+//            case DESSERT:
+//                for (Pair pair : new ArrayList<>(pairList))
+//                    if ((getSpecificCourseGroupNumber(pair, Course.APPETIZER) == -1)
+//                            || (getSpecificCourseGroupNumber(pair, Course.MAIN) == -1))
+//                        pairList.remove(pair);
+//                break;
+//        }
+//        return pairList;
+//    }
+
     public List<Pair> findPairsStillLookingForGroups(Course course) {
         List<Pair> pairList = findPairsWithoutGroups(course);
-        switch (course) {
-            case MAIN:
-                for (Pair pair : new ArrayList<>(pairList)) {
-                    if (getSpecificCourseGroupNumber(pair, Course.APPETIZER) == -1)
-                        pairList.remove(pair);
-                }
-                break;
-            case DESSERT:
-                for (Pair pair : new ArrayList<>(pairList))
-                    if ((getSpecificCourseGroupNumber(pair, Course.APPETIZER) == -1)
-                            || (getSpecificCourseGroupNumber(pair, Course.MAIN) == -1))
-                        pairList.remove(pair);
-                break;
+        Set<Pair> assignedPairs = switch (course) {
+            case MAIN -> assignedToMain;
+            case DESSERT -> assignedToDessert;
+            default -> assignedToAppetizer;
+        };
+
+        for (Pair pair : new ArrayList<>(pairList)) {
+            if (assignedPairs.contains(pair)) {
+                pairList.remove(pair);
+            } else if (course == Course.MAIN && getSpecificCourseGroupNumber(pair, Course.APPETIZER) == -1) {
+                pairList.remove(pair);
+            } else if (course == Course.DESSERT && (getSpecificCourseGroupNumber(pair, Course.APPETIZER) == -1
+                    || getSpecificCourseGroupNumber(pair, Course.MAIN) == -1)) {
+                pairList.remove(pair);
+            }
         }
         return pairList;
     }
-
-
 
 
     /**
@@ -801,11 +823,11 @@ public class SpinfoodEvent {
                 continue;
             boolean valid = true;
 
-            if (((pair.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
-                    && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
-                    || ((p.getFoodPreference().equals(FoodPreference.MEAT))
-                    && ((pair.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair.getFoodPreference().equals(FoodPreference.VEGGIE)))))
-                valid = false;
+//            if (((pair.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
+//                    && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
+//                    || ((p.getFoodPreference().equals(FoodPreference.MEAT))
+//                    && ((pair.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair.getFoodPreference().equals(FoodPreference.VEGGIE)))))
+//                valid = false;
             if(alreadySaw(pair).contains(p)) {
                 valid = false;
             }
@@ -860,11 +882,13 @@ public class SpinfoodEvent {
      * @return A list of groups created for the course.
      */
 
-    public List<Group> createMealGroups(Course course) {
+    public List<Group> createMealGroups(Course course, Random random) {
         List<Group> mealCourses = new ArrayList<>();
 //        List<Pair> availablePairs = findPairsWithoutGroups(course);
         List<Pair> availablePairs = findPairsStillLookingForGroups(course);
         System.out.println("available pairs size: " + availablePairs.size());
+
+        Collections.shuffle(availablePairs, random);
 
         while (!availablePairs.isEmpty()) {
             Group group = new Group(null, null, course,null);
@@ -899,6 +923,19 @@ public class SpinfoodEvent {
                 group.setFoodPreference(foodPreference);
                 mealCourses.add(group);
                 this.groups.add(group); // sodass alreadySaw funktioniert
+                if (course == Course.APPETIZER) {
+                    assignedToAppetizer.add(pair1);
+                    assignedToAppetizer.add(pair2);
+                    assignedToAppetizer.add(pair3);
+                } else if (course == Course.MAIN) {
+                    assignedToMain.add(pair1);
+                    assignedToMain.add(pair2);
+                    assignedToMain.add(pair3);
+                } else {
+                    assignedToDessert.add(pair1);
+                    assignedToDessert.add(pair2);
+                    assignedToDessert.add(pair3);
+                }
                 System.out.println("Created " + course + " Group: pair " + pair1.getNumber() + " & pair " + pair2.getNumber() + " & pair " + pair3.getNumber());
             }
 //            else
@@ -910,15 +947,55 @@ public class SpinfoodEvent {
         return mealCourses;
     }
 
-//    public void removePairsfromGroups
-
     public void createGroups(int foodPreference, int ageDifference, int genderDiversity, int minimalDistance) {
+        Random random = new Random();
         for (Course course : Course.values())
-            createMealGroups(course);
-//        while (!((findPairsWithoutGroups(Course.APPETIZER).size() == findPairsWithoutGroups(Course.MAIN).size())
-//                && (findPairsWithoutGroups(Course.MAIN).size() != findPairsWithoutGroups(Course.DESSERT).size()))) {
-//
-//        }
+            createMealGroups(course, random);
+
+        Set<Pair> pairsWithoutThreeGroups = findPairsWithoutThreeGroups();
+        Set<Pair> affectedPairs = findAllAffectedPairs(pairsWithoutThreeGroups);
+        List<Group> stableGroups = findStableGroups(affectedPairs);
+        int numOfGroups = stableGroups.size();
+
+        while (!allPairsAssignedToEachCourse()) {
+            // Clear the current groups and keep only the stable ones
+            this.groups.clear();
+            this.groups.addAll(stableGroups);
+
+            this.assignedToAppetizer.clear();
+            this.assignedToMain.clear();
+            this.assignedToDessert.clear();
+            for (Group group : stableGroups) {
+                System.out.println("Stable Group: pair " + group.getGroupPairs().get(0).getNumber()
+                        + " & " + group.getGroupPairs().get(1).getNumber()
+                        + " & " + group.getGroupPairs().get(2).getNumber());
+                switch (group.getCourse()) {
+                    case APPETIZER -> this.assignedToAppetizer.addAll(group.getGroupPairs());
+                    case MAIN -> this.assignedToMain.addAll(group.getGroupPairs());
+                    case DESSERT -> this.assignedToDessert.addAll(group.getGroupPairs());
+                }
+            }
+            random.setSeed(System.nanoTime());
+            for (Course course : Course.values()) {
+                createMealGroups(course, random);
+            }
+
+            pairsWithoutThreeGroups = findPairsWithoutThreeGroups();
+            affectedPairs = findAllAffectedPairs(pairsWithoutThreeGroups);
+            stableGroups = findStableGroups(affectedPairs);
+            if (stableGroups.size() > numOfGroups) {
+                numOfGroups = stableGroups.size();
+            } else break;
+        }
+    }
+
+    private boolean allPairsAssignedToEachCourse() {
+        for (Pair pair : this.pairs) {
+            if (!assignedToAppetizer.contains(pair) || !assignedToMain.contains(pair) || !assignedToDessert.contains(pair)) {
+                return false;
+            }
+        }
+        return true;
     }
 
 
@@ -1115,4 +1192,63 @@ public class SpinfoodEvent {
             }
         return 0;
     }
+
+    public Set<Pair> findPairsWithoutThreeGroups() {
+        Set<Pair> pairsWithoutThreeGroups = new HashSet<>();
+        for (Pair pair : this.pairs) {
+            int groupCount = 0;
+            for (Group group : this.groups) {
+                if (group.getGroupPairs().contains(pair)) {
+                    groupCount++;
+                }
+            }
+            if (groupCount != 3) {
+                pairsWithoutThreeGroups.add(pair);
+            }
+        }
+        return pairsWithoutThreeGroups;
+    }
+
+
+    public Set<Pair> findAllAffectedPairs(Set<Pair> initialPairs) {
+        Set<Pair> affectedPairs = new HashSet<>(initialPairs);
+        boolean addedNewPairs;
+        do {
+            addedNewPairs = false;
+            Set<Pair> newAffectedPairs = new HashSet<>(affectedPairs);
+            for (Pair pair : affectedPairs) {
+                for (Group group : this.groups) {
+                    if (group.getGroupPairs().contains(pair)) {
+                        for (Pair groupPair : group.getGroupPairs()) {
+                            if (!affectedPairs.contains(groupPair)) {
+                                newAffectedPairs.add(groupPair);
+                                addedNewPairs = true;
+                            }
+                        }
+                    }
+                }
+            }
+            affectedPairs = newAffectedPairs;
+        } while (addedNewPairs);
+        return affectedPairs;
+    }
+
+    public List<Group> findStableGroups(Set<Pair> affectedPairs) {
+        List<Group> stableGroups = new ArrayList<>();
+        for (Group group : this.groups) {
+            boolean isStable = true;
+            for (Pair pair : group.getGroupPairs()) {
+                if (affectedPairs.contains(pair)) {
+                    isStable = false;
+                    break;
+                }
+            }
+            if (isStable) {
+                stableGroups.add(group);
+            }
+        }
+        return stableGroups;
+    }
+
+
 }
