@@ -716,25 +716,6 @@ public class SpinfoodEvent {
         return result;
     }
 
-
-    /**
-     * Finds all pairs associated with the given course that are also part of a group.
-     *
-     * @param course The course for which to find pairs.
-     * @return A list of pairs that are both in a group and taking the specified course.
-     */
-    public List<Pair> findPairsWithGroups(Course course) {
-        List<Pair> pairsWithGroups = new ArrayList<>();
-        for (Pair pair : this.pairs) {
-            for (Group group : this.groups) {
-                if ((group.getGroupPairs().contains(pair)) && group.getCourse() == course){
-                    pairsWithGroups.add(pair);
-                }
-            }
-        }
-        return pairsWithGroups;
-    }
-
     /**
      * Finds all pairs associated with the given course that are not part of any group.
      *
@@ -754,26 +735,6 @@ public class SpinfoodEvent {
         }
         return pairsWithoutGroups;
     }
-    /**
-     * Finds other pairs that have previously been seen with the specified pair within the same group.
-     *
-     * @param pair The pair to check against other pairs in the group.
-     * @return A list of pairs that have been seen with the given pair.
-     */
-
-    /*
-    public List<Pair> alreadySaw(Pair pair) {
-        List<Pair> alreadySaw = new ArrayList<>();
-        for (Group group : this.groups) {
-            if(group.getGroupPairs().contains(pair)){
-                alreadySaw.addAll(group.getGroupPairs());
-                pair.setAlreadySaw(alreadySaw);
-            }
-        }
-        return alreadySaw;
-    }
-
-     */
 
     /**
              * Finds valid candidates for forming groups based on several criteria, including food preferences and kitchen usage.
@@ -782,125 +743,26 @@ public class SpinfoodEvent {
              * @param listOfPairs A list of other pairs to consider as candidates.
              * @return A list of pairs that are valid candidates to form a group with the specified pair.
              */
-            public List<Pair> findValidCandidatesForGroups(Pair pair, List<Pair> listOfPairs) {
-                List<Pair> result = new ArrayList<>();
-                for (Pair p : listOfPairs) {
-                    if (pair.equals(p))
-                        continue;
-                    boolean valid = true;
+    public List<Pair> findValidCandidatesForGroups(Pair pair, List<Pair> listOfPairs) {
+        List<Pair> result = new ArrayList<>();
+        for (Pair p : listOfPairs) {
+            if (pair.equals(p))
+                continue;
+            boolean valid = true;
 
-                    if (((pair.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
-                            && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
+            if (((pair.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
+                    && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
                     || ((p.getFoodPreference().equals(FoodPreference.MEAT))
                     && ((pair.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair.getFoodPreference().equals(FoodPreference.VEGGIE)))))
-                        valid = false;
-                    if(pair.getKitchen().equals(p.getKitchen())) {
-                        valid = false;
-                    }
-                    if (valid)
-                        result.add(p);
-                }
-                    return result;
+                valid = false;
+            if(pair.getKitchen().equals(p.getKitchen())) {
+                valid = false;
+            }
+            if (valid)
+                result.add(p);
+        }
+        return result;
     }
-
-    /**
-     * Creates meal groups for a specific course.
-     *
-     * @param course The course for which to create meal groups.
-     * @return A list of groups created for the course.
-     */
-
-    /*
-    public List<Group> createMealGroups(Course course) {
-        List<Group> mealCourses = new ArrayList<>();
-        //List<Pair> allPairs = findPairsWithoutGroups(course);
-        List<Pair> availablePairs = findPairsWithoutGroups(course);
-
-        // Check the size of the list to avoid IndexOutOfBoundsException
-        if (allPairs.size() > 144) {
-            availablePairs = allPairs.subList(0, 144);
-        } else {
-            availablePairs = new ArrayList<>(allPairs); // Make a copy of all pairs if less than 144
-        }
-
-
-
-        while (!availablePairs.isEmpty()) {
-            Group group = new Group(null, null, course,null);
-            Pair firstPair = availablePairs.remove(0);
-            group.getGroupPairs().add(firstPair);
-
-            List<Pair> validCandidates = findValidCandidatesForGroups(firstPair, availablePairs);
-            for (Pair nextPair : new ArrayList<>(validCandidates)) {
-                if(group.getGroupPairs().size() < 2) {
-                    group.getGroupPairs().add(nextPair);
-                    availablePairs.remove(nextPair);
-                }
-            }
-            if(group.getGroupPairs().size() > 1) {
-                Pair secondPair = group.getGroupPairs().get(1);
-                List<Pair> validCandidatesSecondRound = findValidCandidatesForGroups(secondPair, availablePairs);
-                for (Pair nextPair : new ArrayList<>(validCandidatesSecondRound)) {
-                    if (group.getGroupPairs().size() < 3 && findValidCandidatesForGroups(firstPair, availablePairs).contains(nextPair)) {
-                        group.getGroupPairs().add(nextPair);
-                        availablePairs.remove(nextPair);
-                    }
-                }
-            }
-
-                if (group.getGroupPairs().size() == 3 && minOnePairDidntCookYet(group.getGroupPairs()) && checkIfAvailableKitchenExists(course)) {
-                    Pair pair1 = group.getGroupPairs().get(0);
-                    Pair pair2 = group.getGroupPairs().get(1);
-                    Pair pair3 = group.getGroupPairs().get(2);
-                    FoodPreference foodPreference = findGroupFoodPreference(pair1, pair2, pair3);
-                    group.setFoodPreference(foodPreference);
-                    mealCourses.add(group);
-                } else
-                    groups.remove(group);
-                    group = null;
-            }
-
-        return mealCourses;
-    }
-
-     */
-
-
-
-    /**
-     * Adds meal groups for each course to the main group list.
-     * This method initializes three lists of groups, one for each meal course:
-     * appetizer, main, and dessert. It then adds all these groups to the main
-     * group list maintained by the class.
-     */
-   /*
-    public void addMealGroupsToGroups() {
-        List<Group> groupList1 = createMealGroups(Course.APPETIZER );
-        groups.addAll(groupList1);
-        for(Group group : groupList1) {
-            for(Pair pair : group.getGroupPairs()) {
-                alreadySaw(pair);
-            }
-        }
-        List<Group> groupList2 = createMealGroups(Course.MAIN);
-        groups.addAll(groupList2);
-        for(Group group : groupList2) {
-            for(Pair pair : group.getGroupPairs()) {
-                alreadySaw(pair);
-            }
-        }
-        List<Group> groupList3 = createMealGroups(Course.DESSERT);
-        groups.addAll(groupList3);
-        for(Group group : groupList3) {
-            for(Pair pair : group.getGroupPairs()) {
-                alreadySaw(pair);
-            }
-        }
-
-    }
-
-    */
-
 
     /**
      * Numbers each group sequentially starting from 1.
@@ -912,85 +774,6 @@ public class SpinfoodEvent {
             this.groups.get(i).setNumber(i + 1);
         }
     }
-
-    /**
-     * Removes groups from the main list that do not have exactly three pairs.
-     * This method filters the main group list, retaining only those groups that
-     * contain exactly three pairs, effectively removing any groups that do not meet
-     * this criterion.
-     */
-    /*
-    public void removeUnfinishedGroups() {
-        groups = groups.stream()
-                .filter(group -> group.getGroupPairs().size() == 3)
-                .collect(Collectors.toList());
-        for(Pair pair : pairs) {
-            if(pair.getAlreadySaw() != null && pair.getAlreadySaw().size() < 9) {
-                List<Group> toRemove = new ArrayList<>();
-                for(Group group : groups) {
-                    if(group.getGroupPairs().contains(pair)) {
-                        toRemove.add(group);
-                    }
-                }
-                groups.removeAll(toRemove);
-            }
-        }
-    }
-
-     */
-/*
-    public void checkIfPairHasGroupForEveryCourse() {
-        List<Pair> pairsMissingGroups = new ArrayList<>();
-        for(Pair pair : pairs) {
-            int temp = 0;
-            for(Group group : groups) {
-                if(group.getGroupPairs().contains(pair)) {
-                    temp++;
-                }
-            }
-            if(temp < 3) {
-                for(Group group : groups) {
-                    if(group.getGroupPairs().contains(pair)) {
-                        pairsMissingGroups.addAll(group.getGroupPairs());
-                    }
-                }
-            }
-
-        }
-        for(Pair pair : pairsMissingGroups) {
-            //System.out.println(pair.getNumber());
-        }
-        handlePairsMissingGroups(pairsMissingGroups);
-
-    }
-
-    private void handlePairsMissingGroups(List<Pair> pairsMissingGroups) {
-        List<Group> toRemove = new ArrayList<>();
-        List<Pair> handled = new ArrayList<>();
-        while(!pairsMissingGroups.isEmpty()) {
-            for (Pair pair : pairsMissingGroups) {
-                for (Group group : groups) {
-                    if (group.getGroupPairs().contains(pair)) {
-                        toRemove.add(group);
-                    }
-                }
-                handled.add(pair);
-                groups.removeAll(toRemove);
-                //System.out.println(pair.getNumber());
-
-                //System.out.println("Pair " + pair.getNumber() + " does not have groups for all courses.");
-            }
-            pairsMissingGroups.removeAll(handled);
-        }
-
-    }
-
- */
-
-
-
-
-
 
     /**
      * Determines the collective food preference for a group based on the food preferences of individual pairs.
@@ -1086,25 +869,6 @@ public class SpinfoodEvent {
     }
 
     /**
-     * Checks if at least one pair in the provided list of pairs has not cooked yet.
-     *
-     * This method iterates through a list of pairs and returns true if it finds at least one pair
-     * that hasn't cooked yet. This is useful for determining if a group still has potential kitchen owners
-     * available for cooking.
-     *
-     * @param pairs The list of pairs to check.
-     * @return true if at least one pair in the list has not cooked yet, otherwise false.
-     */
-    public boolean minOnePairDidntCookYet(List<Pair> pairs) {
-        for (Pair pair : pairs) {
-            if (!pair.hasCooked()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
      * Checks if there is any available kitchen for the specified course.
      *
      * This method iterates over all pairs and groups to find a kitchen owner pair in a group
@@ -1151,157 +915,199 @@ public class SpinfoodEvent {
     }
 
     public void createGroups() {
-        List<Group> result = new ArrayList<>();
         List<Pair> availablePairs = findPairsWithoutGroups();
 
-        while (availablePairs.size() >= 9) {  // Ensure there are enough pairs to form at least one full cluster
-            List<Pair> cluster = new ArrayList<>();
+        while (availablePairs.size() >= 9) {
+            List<Pair> cluster = buildCluster(availablePairs);
 
-            // Start cluster with the first pair
-            Pair p = availablePairs.remove(0);
-            cluster.add(p);
-
-            // Find valid candidates and fill the cluster
-            List<Pair> validCandidates = findValidCandidatesForGroups(p, availablePairs);
-            for (Pair pair : validCandidates) {
-                if (cluster.size() < 9) {
-                    cluster.add(pair);
-                }
-            }
-
-            // Ensure the cluster has exactly 9 pairs before creating groups
             if (cluster.size() == 9) {
-                Pair p1 = cluster.get(0);
-                Pair p2 = cluster.get(1);
-                Pair p3 = cluster.get(2);
-                Pair p4 = cluster.get(3);
-                Pair p5 = cluster.get(4);
-                Pair p6 = cluster.get(5);
-                Pair p7 = cluster.get(6);
-                Pair p8 = cluster.get(7);
-                Pair p9 = cluster.get(8);
-
-                Group group1 = new Group(null,null,Course.APPETIZER,null);
-                findGroupFoodPreference(p1, p2, p3);
-                group1.getGroupPairs().add(p1);
-                group1.getGroupPairs().add(p2);
-                group1.getGroupPairs().add(p3);
-
-                Group group2 = new Group(null,null,Course.APPETIZER,null);
-                findGroupFoodPreference(p4, p7, p8);
-                group2.getGroupPairs().add(p4);
-                group2.getGroupPairs().add(p7);
-                group2.getGroupPairs().add(p8);
-
-                Group group3 = new Group(null,null,Course.APPETIZER,null);
-                findGroupFoodPreference(p5, p6, p9);
-                group3.getGroupPairs().add(p5);
-                group3.getGroupPairs().add(p6);
-                group3.getGroupPairs().add(p9);
-
-                Group group4 = new Group(null,null,Course.MAIN,null);
-                findGroupFoodPreference(p1, p4, p5);
-                group4.getGroupPairs().add(p1);
-                group4.getGroupPairs().add(p4);
-                group4.getGroupPairs().add(p5);
-
-                Group group5 = new Group(null,null,Course.MAIN,null);
-                findGroupFoodPreference(p2, p6, p8);
-                group5.getGroupPairs().add(p2);
-                group5.getGroupPairs().add(p6);
-                group5.getGroupPairs().add(p8);
-
-                Group group6 = new Group(null,null,Course.MAIN,null);
-                findGroupFoodPreference(p3, p7, p9);
-                group6.getGroupPairs().add(p3);
-                group6.getGroupPairs().add(p7);
-                group6.getGroupPairs().add(p9);
-
-                Group group7 = new Group(null,null,Course.DESSERT,null);
-                findGroupFoodPreference(p1, p6, p7);
-                group7.getGroupPairs().add(p1);
-                group7.getGroupPairs().add(p6);
-                group7.getGroupPairs().add(p7);
-
-                Group group8 = new Group(null,null,Course.DESSERT,null);
-                findGroupFoodPreference(p2, p4, p9);
-                group8.getGroupPairs().add(p2);
-                group8.getGroupPairs().add(p4);
-                group8.getGroupPairs().add(p9);
-
-                Group group9 = new Group(null,null,Course.DESSERT,null);
-                findGroupFoodPreference(p3, p5, p8);
-                group9.getGroupPairs().add(p3);
-                group9.getGroupPairs().add(p5);
-                group9.getGroupPairs().add(p8);
-
-                findKitchenOwnerPairInGroup(group1, Course.APPETIZER);
-                findKitchenOwnerPairInGroup(group4, Course.MAIN);
-                findKitchenOwnerPairInGroup(group7, Course.DESSERT);
-
-                findKitchenOwnerPairInGroup(group2, Course.APPETIZER);
-                findKitchenOwnerPairInGroup(group5, Course.MAIN);
-                findKitchenOwnerPairInGroup(group8, Course.DESSERT);
-
-                findKitchenOwnerPairInGroup(group3, Course.APPETIZER);
-                findKitchenOwnerPairInGroup(group6, Course.MAIN);
-                findKitchenOwnerPairInGroup(group9, Course.DESSERT);
-
-
-                result.add(group1);
-                result.add(group2);
-                result.add(group3);
-                result.add(group4);
-                result.add(group5);
-                result.add(group6);
-                result.add(group7);
-                result.add(group8);
-                result.add(group9);
-
-                availablePairs.removeAll(cluster);
-                this.groups.addAll(result);
-
-                for(Group group : result) {
-                    if(group.getKitchenOwner() == null) {
-                        handleGroupMissingCookingPair(group);
-                    }
-                }
-
-
-
-
+                List<Group> newGroups = buildGroups(cluster);
+                updateGroupsAndAvailablePairs(newGroups, availablePairs, cluster);
             } else {
                 // If the cluster does not have 9 pairs, put the pairs back to availablePairs
                 availablePairs.addAll(cluster);
                 nachrueckende.addAll(cluster);
             }
-
-            // Clear the result list for the next iteration
-            result.clear();
         }
     }
 
-    public void handleGroupMissingCookingPair(Group group) {
-        for(Pair pair : group.getGroupPairs()) {
-            for (Group g : groups) {
-                if (g.getGroupPairs().contains(pair) && g.getKitchenOwner() != null
-                        && g.getKitchenOwner().equals(pair)) {
-                    List<Pair> otherPairs = new ArrayList<>(g.getGroupPairs());
-                    otherPairs.remove(pair);
-                    if (!otherPairs.isEmpty()) {
-                        if (checkIfPairCanCook(otherPairs.get(0), g.getCourse())) {
-                            g.setKitchenOwner(otherPairs.get(0));
-                            otherPairs.get(0).setHasCooked(true);
-                            group.setKitchenOwner(pair);
-                        } else if (otherPairs.size() > 1 && checkIfPairCanCook(otherPairs.get(1), g.getCourse())) {
-                            g.setKitchenOwner(otherPairs.get(1));
-                            otherPairs.get(1).setHasCooked(true);
-                            group.setKitchenOwner(pair);
-                        }
+    private List<Pair> buildCluster(List<Pair> availablePairs) {
+        List<Pair> cluster = new ArrayList<>();
+        Pair p = availablePairs.remove(0);
+        cluster.add(p);
+
+        while (cluster.size() < 9 && !availablePairs.isEmpty()) {
+            List<Pair> validCandidates = findValidCandidatesForGroups(p, availablePairs);
+            List<Pair> pairsToAdd = new ArrayList<>();
+
+            for (Pair candidate : validCandidates) {
+                boolean isValid = true;
+                for (Pair member : cluster) {
+                    if (!findValidCandidatesForGroups(member, availablePairs).contains(candidate)) {
+                        isValid = false;
+                        break;
                     }
                 }
+                if (isValid && pairsToAdd.size() < 8) {
+                    pairsToAdd.add(candidate);
+                    availablePairs.remove(candidate);
+                }
+            }
+            cluster.addAll(pairsToAdd);
+
+            // Update the cluster comparison reference (p) to the latest added candidate for further iterations
+            if (!pairsToAdd.isEmpty()) {
+                p = pairsToAdd.get(pairsToAdd.size() - 1);
+            } else {
+                break; // No more valid pairs to add, exit the loop
+            }
+        }
+
+        return cluster;
+    }
+
+
+    private List<Group> buildGroups(List<Pair> cluster) {
+        List<Group> result = new ArrayList<>();
+
+        Pair p1 = cluster.get(0);
+        Pair p2 = cluster.get(1);
+        Pair p3 = cluster.get(2);
+        Pair p4 = cluster.get(3);
+        Pair p5 = cluster.get(4);
+        Pair p6 = cluster.get(5);
+        Pair p7 = cluster.get(6);
+        Pair p8 = cluster.get(7);
+        Pair p9 = cluster.get(8);
+
+        Group group1 = new Group(null, null, Course.APPETIZER, null);
+        findGroupFoodPreference(p1, p2, p3);
+        group1.getGroupPairs().add(p1);
+        group1.getGroupPairs().add(p2);
+        group1.getGroupPairs().add(p3);
+
+        Group group2 = new Group(null, null, Course.APPETIZER, null);
+        findGroupFoodPreference(p4, p7, p8);
+        group2.getGroupPairs().add(p4);
+        group2.getGroupPairs().add(p7);
+        group2.getGroupPairs().add(p8);
+
+        Group group3 = new Group(null, null, Course.APPETIZER, null);
+        findGroupFoodPreference(p5, p6, p9);
+        group3.getGroupPairs().add(p5);
+        group3.getGroupPairs().add(p6);
+        group3.getGroupPairs().add(p9);
+
+        Group group4 = new Group(null, null, Course.MAIN, null);
+        findGroupFoodPreference(p1, p4, p5);
+        group4.getGroupPairs().add(p1);
+        group4.getGroupPairs().add(p4);
+        group4.getGroupPairs().add(p5);
+
+        Group group5 = new Group(null, null, Course.MAIN, null);
+        findGroupFoodPreference(p2, p6, p8);
+        group5.getGroupPairs().add(p2);
+        group5.getGroupPairs().add(p6);
+        group5.getGroupPairs().add(p8);
+
+        Group group6 = new Group(null, null, Course.MAIN, null);
+        findGroupFoodPreference(p3, p7, p9);
+        group6.getGroupPairs().add(p3);
+        group6.getGroupPairs().add(p7);
+        group6.getGroupPairs().add(p9);
+
+        Group group7 = new Group(null, null, Course.DESSERT, null);
+        findGroupFoodPreference(p1, p6, p7);
+        group7.getGroupPairs().add(p1);
+        group7.getGroupPairs().add(p6);
+        group7.getGroupPairs().add(p7);
+
+        Group group8 = new Group(null, null, Course.DESSERT, null);
+        findGroupFoodPreference(p2, p4, p9);
+        group8.getGroupPairs().add(p2);
+        group8.getGroupPairs().add(p4);
+        group8.getGroupPairs().add(p9);
+
+        Group group9 = new Group(null, null, Course.DESSERT, null);
+        findGroupFoodPreference(p3, p5, p8);
+        group9.getGroupPairs().add(p3);
+        group9.getGroupPairs().add(p5);
+        group9.getGroupPairs().add(p8);
+
+        findKitchenOwnerPairInGroup(group1, Course.APPETIZER);
+        findKitchenOwnerPairInGroup(group4, Course.MAIN);
+        findKitchenOwnerPairInGroup(group7, Course.DESSERT);
+
+        findKitchenOwnerPairInGroup(group2, Course.APPETIZER);
+        findKitchenOwnerPairInGroup(group5, Course.MAIN);
+        findKitchenOwnerPairInGroup(group8, Course.DESSERT);
+
+        findKitchenOwnerPairInGroup(group3, Course.APPETIZER);
+        findKitchenOwnerPairInGroup(group6, Course.MAIN);
+        findKitchenOwnerPairInGroup(group9, Course.DESSERT);
+
+        result.add(group1);
+        result.add(group2);
+        result.add(group3);
+        result.add(group4);
+        result.add(group5);
+        result.add(group6);
+        result.add(group7);
+        result.add(group8);
+        result.add(group9);
+
+        return result;
+    }
+
+    private void updateGroupsAndAvailablePairs(List<Group> newGroups, List<Pair> availablePairs, List<Pair> cluster) {
+        availablePairs.removeAll(cluster);
+        this.groups.addAll(newGroups);
+
+        for (Group group : this.groups) {
+            if (group.getKitchenOwner() == null) {
+                handleGroupMissingCookingPair(group);
             }
         }
     }
 
+    public void handleGroupMissingCookingPair(Group group) {
+        for (Pair pair : group.getGroupPairs()) {
+            pair.setHasCooked(false);
+            if (checkIfPairCanCook(pair, group.getCourse())) {
+                handlePairCanCook(pair, group);
+            } else {
+                pair.setHasCooked(true);
+            }
+        }
+    }
+
+    private void handlePairCanCook(Pair pair, Group group) {
+        for (Group g : groups) {
+            if (isValidGroup(g, pair)) {
+                List<Pair> otherPairs = new ArrayList<>(g.getGroupPairs());
+                otherPairs.remove(pair);
+                updateKitchenOwner(g, otherPairs, group, pair);
+            }
+        }
+    }
+
+    private boolean isValidGroup(Group g, Pair pair) {
+        return g.getGroupPairs().contains(pair) && g.getKitchenOwner() != null && g.getKitchenOwner().equals(pair);
+    }
+
+    private void updateKitchenOwner(Group g, List<Pair> otherPairs, Group group, Pair pair) {
+        if (!otherPairs.isEmpty()) {
+            if (checkIfPairCanCook(otherPairs.get(0), g.getCourse())) {
+                setNewKitchenOwner(g, otherPairs.get(0), group, pair);
+            } else if (otherPairs.size() > 1 && checkIfPairCanCook(otherPairs.get(1), g.getCourse())) {
+                setNewKitchenOwner(g, otherPairs.get(1), group, pair);
+            }
+        }
+    }
+
+    private void setNewKitchenOwner(Group g, Pair newOwner, Group group, Pair pair) {
+        g.setKitchenOwner(newOwner);
+        newOwner.setHasCooked(true);
+        group.setKitchenOwner(pair);
+    }
 }
