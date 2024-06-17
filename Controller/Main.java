@@ -73,6 +73,10 @@ public class Main {
          //event1.removeUnfinishedGroups();
          event1.numberTheGroups();
 
+         for(Group group : event1.getGroups()) {
+             event1.findKitchenOwnerPairInGroup(group, group.getCourse());
+         }
+
          int a = 0;
          int b = 0;
          int c = 0;
@@ -127,6 +131,9 @@ public class Main {
          }
 
  */
+         //event1.checkIfEveryGroupHasCokingPair();
+         event1.pairsDontCook();
+
          System.out.println("Number of groups for appetizer: " + a);
          System.out.println("Number of groups for main: " + b);
          System.out.println("Number of groups for dessert: " + c);
