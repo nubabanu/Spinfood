@@ -56,12 +56,18 @@ public class Pair {
         this.foodPreference = foodPreference;
     }
 
-    public boolean getKitchenOwner() {
+    public boolean getIfParticipant2IsKitchenOwner() {
         return pariticipant2IsKitchenOwner;
     }
 
-    public void setKitchenOwner(boolean kitchenOwner) {
+    public void setIfParticipant2IsKitchenOwner(boolean kitchenOwner) {
         this.pariticipant2IsKitchenOwner = kitchenOwner;
+    }
+
+    public Participant getKitchenOwner() {
+        if (!pariticipant2IsKitchenOwner)
+            return participant1;
+        else return participant2;
     }
 
     public Kitchen getKitchen() {
