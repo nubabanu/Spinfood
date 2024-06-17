@@ -83,11 +83,8 @@ public class Pair {
     public Integer getNumber() {
         return number;
     }
-
     public void setNumber(Integer number) {
         this.number = number;
     }
 
-    public List<Pair> getAlreadySaw () { return alreadySaw; }
-    public void setAlreadySaw(List<Pair> alreadySaw) { this.alreadySaw = alreadySaw; }
 }
