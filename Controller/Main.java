@@ -105,6 +105,16 @@ public class Main {
          System.out.println("Number of groups: " + event1.getGroups().size());
 
 
+         double sum = 0;
+         System.out.println("Pairs path length: ");
+         for(Pair pair : event1.findPairsWithGroups()) {
+             event1.measurePathLength(pair);
+             sum = sum + pair.getPathLength();
+             System.out.println("Pair"  + pair.getNumber() + " : " + pair.getPathLength());
+         }
+         System.out.println("Path length of all groups : " + sum);
+
+
 
 
          event1.writeCsvMilestone2("Daten/output.csv");

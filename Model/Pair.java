@@ -11,8 +11,8 @@ public class Pair {
     private FoodPreference foodPreference;
     private boolean pariticipant2IsKitchenOwner; //false: participant1 is kitchen owner;  true: participant2 is kitchen owner
     private boolean hasCooked = false;
+    private double pathLength;
     private Integer number;
-    private List<Pair> alreadySaw;
 
     public Pair(Participant participant1, Participant participant2, FoodPreference foodPreference, boolean pariticipant2IsKitchenOwner) {
         this.participant1 = participant1;
@@ -86,5 +86,15 @@ public class Pair {
     public void setNumber(Integer number) {
         this.number = number;
     }
+
+    /*
+    public int getPairsAgeGroup() {
+
+    }
+
+     */
+    public double getPathLength() { return pathLength; }
+    public void setPathLength(double pathLength) { this.pathLength = pathLength; }
+
 
 }

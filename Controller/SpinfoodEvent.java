@@ -736,6 +736,20 @@ public class SpinfoodEvent {
         return pairsWithoutGroups;
     }
 
+    public List<Pair> findPairsWithGroups() {
+        List<Pair> pairsWithoutGroups = new ArrayList<>();
+        for (Pair pair : this.pairs) {
+            boolean found = false;
+            for (Group group : this.groups) {
+                if ((group.getGroupPairs().contains(pair))){
+                    found = true;
+                }
+            }
+            if (found) pairsWithoutGroups.add(pair);
+        }
+        return pairsWithoutGroups;
+    }
+
 
     /**
      *  * Finds valid candidates for forming groups based on several criteria, including food preferences and kitchen usage.
@@ -877,6 +891,7 @@ public class SpinfoodEvent {
             }
         return 0;
     }
+
 
     public void createGroups() {
         List<Group> result = new ArrayList<>();
@@ -1123,6 +1138,44 @@ public class SpinfoodEvent {
 
             result.clear();
         }
+    }
+
+    public void measurePathLength(Pair pair) {
+        double pathLength = 0;
+
+        double length1 = 0;
+        double length2 = 0;
+        double length3 = 0;
+
+        Location loc1 = null;
+        Location loc2 = null;
+        Location loc3 = null;
+
+        for(Group group : this.groups) {
+            if(group.getGroupPairs().contains(pair)) {
+                Course course = group.getCourse();
+                switch (course) {
+                    case APPETIZER:
+                        loc1 = group.getKitchenOwner().getKitchenLocation();
+
+                    case MAIN:
+                        loc2 = group.getKitchenOwner().getKitchenLocation();
+
+                    case DESSERT:
+                        loc3 = group.getKitchenOwner().getKitchenLocation();
+
+                }
+            }
+        }
+        length1 = findDistance(loc1, loc2);
+        length2 = findDistance(loc2, loc3);
+        length3 = findDistance(loc3, afterDinnerPartyLocation);
+
+        pathLength = length1 + length2 + length3;
+
+        pair.setPathLength(pathLength);
+
+
     }
 
 
