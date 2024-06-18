@@ -69,52 +69,8 @@ public class Main {
 
 
          event1.createGroups();
+         event1.showMetricsOfGroups();
          event1.numberTheGroups();
-
-
-
-         int a = 0;
-         int b = 0;
-         int c = 0;
-         System.out.println("Appetizer Groups: " );
-         for(Group group : event1.getGroups()) {
-             if(group.getCourse().equals(Course.APPETIZER)) {
-                 System.out.println(group + "->" + group.getGroupPairs());
-                 a++;
-             }
-         }
-         System.out.println("Main Groups: " );
-         for(Group group : event1.getGroups()) {
-             if(group.getCourse().equals(Course.MAIN)) {
-                 System.out.println(group + "->" + group.getGroupPairs());
-                 b++;
-             }
-         }
-         System.out.println("Dessert Groups: " );
-         for(Group group : event1.getGroups()) {
-             if(group.getCourse().equals(Course.DESSERT)) {
-                 System.out.println(group + "->" + group.getGroupPairs());
-                 c++;
-             }
-         }
-
-         System.out.println("Number of groups for appetizer: " + a);
-         System.out.println("Number of groups for main: " + b);
-         System.out.println("Number of groups for dessert: " + c);
-
-         System.out.println("Number of groups: " + event1.getGroups().size());
-
-
-         double sum = 0;
-         System.out.println("Pairs path length: ");
-         for(Pair pair : event1.findPairsWithGroups()) {
-             event1.measurePathLength(pair);
-             sum = sum + pair.getPathLength();
-             System.out.println("Pair"  + pair.getNumber() + " : " + pair.getPathLength());
-         }
-         System.out.println("Path length of all groups : " + sum);
-
-
 
 
          event1.writeCsvMilestone2("Daten/output.csv");

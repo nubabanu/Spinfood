@@ -11,6 +11,9 @@ public class Group {
     private List<Pair> groupPairs;
     private Integer number;
     private Pair kitchenOwner;
+    private double ageDifference;
+    private double preferenceDeviation;
+    private double genderDiversity;
 
     public Group(List<Pair> groupPairs, FoodPreference foodPreference, Course course, Pair kitchenOwner) {
         this.groupPairs = new ArrayList<>(3);
@@ -42,6 +45,15 @@ public class Group {
 
     public Pair getKitchenOwner() { return kitchenOwner; }
     public void setKitchenOwner(Pair kitchenOwner) { this.kitchenOwner = kitchenOwner; }
+
+    public double getAgeDifference() { return ageDifference; }
+    public void setAgeDifference(double ageDifference) { this.ageDifference = ageDifference; }
+
+    public double getPreferenceDeviation() { return preferenceDeviation; }
+    public void setPreferenceDeviation(double preferenceDeviation) { this.preferenceDeviation = preferenceDeviation; }
+
+    public double getGenderDiversity() { return genderDiversity; }
+    public void setGenderDiversity (double genderDiversity) { this.genderDiversity = genderDiversity; }
 
 
 

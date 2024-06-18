@@ -12,6 +12,8 @@ public class Pair {
     private boolean pariticipant2IsKitchenOwner; //false: participant1 is kitchen owner;  true: participant2 is kitchen owner
     private boolean hasCooked = false;
     private double pathLength;
+    private int ageDifference;
+    private int preferenceDeviation;
     private Integer number;
 
     public Pair(Participant participant1, Participant participant2, FoodPreference foodPreference, boolean pariticipant2IsKitchenOwner) {
@@ -95,6 +97,12 @@ public class Pair {
      */
     public double getPathLength() { return pathLength; }
     public void setPathLength(double pathLength) { this.pathLength = pathLength; }
+
+    public int getAgeDifference() { return ageDifference; }
+    public void setAgeDifference(int ageDifference) { this.ageDifference = ageDifference; }
+
+    public int getPreferenceDeviation() { return preferenceDeviation; }
+    public void setPreferenceDeviation(int preferenceDeviation) { this.preferenceDeviation = preferenceDeviation; }
 
 
 }
