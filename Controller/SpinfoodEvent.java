@@ -648,19 +648,19 @@ public class SpinfoodEvent {
             BufferedWriter bw = new BufferedWriter(new FileWriter(filepath));
             StringBuilder content = new StringBuilder();
             for (Pair pair:this.pairs) {
-                content.append(pair.getParticipant1().getName()).append(",");
+                content.append(pair.getParticipant1().getName()).append(";");
 //                content.append(pair.getParticipant1().getFoodPreferenceValue()).append(","); // for checking only
 //                content.append(pair.getParticipant1().getAgeGroup()).append(","); // for checking only
 //                content.append(pair.getParticipant1().getGender()).append(","); // for checking only
-                content.append(pair.getParticipant2().getName()).append(",");
+                content.append(pair.getParticipant2().getName()).append(";");
 //                content.append(pair.getParticipant2().getFoodPreferenceValue()).append(","); // for checking only
 //                content.append(pair.getParticipant2().getAgeGroup()).append(","); // for checking only
 //                content.append(pair.getParticipant2().getGender()).append(","); // for checking only
-                content.append(pair.isRegisteredAsPair()).append(",");
-                content.append(pair.getKitchenLocation().getLongitude()).append(",");
-                content.append(pair.getKitchenLocation().getLatitude()).append(",");
-                content.append(pair.getFoodPreference()).append(",");
-                content.append(pair.getNumber()).append(",");
+                content.append(pair.isRegisteredAsPair()).append(";");
+                content.append(pair.getKitchenLocation().getLongitude()).append(";");
+                content.append(pair.getKitchenLocation().getLatitude()).append(";");
+                content.append(pair.getFoodPreference()).append(";");
+                content.append(pair.getNumber()).append(";");
                 Integer appetizerGroupNumber = null;
                 Integer mainGroupNumber = null;
                 Integer dessertGroupNumber = null;
@@ -677,10 +677,10 @@ public class SpinfoodEvent {
                     }
                 }
 
-                content.append(appetizerGroupNumber != null ? appetizerGroupNumber : "").append(",");
-                content.append(mainGroupNumber != null ? mainGroupNumber : "").append(",");
-                content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(",");
-                content.append(pair.getKitchenOwner()).append(",");
+                content.append(appetizerGroupNumber != null ? appetizerGroupNumber : "").append(";");
+                content.append(mainGroupNumber != null ? mainGroupNumber : "").append(";");
+                content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(";");
+                content.append(pair.getKitchenOwner()).append(";");
 
 
                 for(Group group : groups) {
@@ -780,6 +780,9 @@ public class SpinfoodEvent {
                 valid = false;
             }
             if (kitchenCount(p.getKitchen()) > 2) {
+                valid = false;
+            }
+            if (pair.getAgeGroup() - p.getAgeGroup() > 1) {
                 valid = false;
             }
             if (valid)
@@ -918,11 +921,11 @@ public class SpinfoodEvent {
             List<Pair> validCandidates = findValidCandidatesForGroups(p, availablePairs);
             for (Pair pair : validCandidates) {
                 if (cluster.size() < 9) {
-                    boolean canAdd = false;
+                    boolean canAdd = true;
                     List<Pair> clusterCopy = new ArrayList<>(cluster);
                     for (Pair p2 : clusterCopy) {
-                        if (findValidCandidatesForGroups(p2, availablePairs).contains(pair)) {
-                            canAdd = true;
+                        if (!findValidCandidatesForGroups(p2, availablePairs).contains(pair)) {
+                            canAdd = false;
                             break;
                         }
                     }
@@ -1309,7 +1312,7 @@ public class SpinfoodEvent {
             measurePairsPreferenceDeviation(pair);
             sum4 = sum4 + pair.getPreferenceDeviation();
         }
-        //System.out.println("All pairs food preference deviation : " + sum4 / this.pairs.size());
+        System.out.println("Average Food Preference Deviation : " + sum4 / this.pairs.size());
 
         double sum5 = 0;
         for(Group group : this.groups) {
@@ -1328,9 +1331,6 @@ public class SpinfoodEvent {
         //measureGenderDiversityInGroupList();
 
         System.out.println("=========================================================");
-
-
-
     }
 
 
