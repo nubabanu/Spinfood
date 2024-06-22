@@ -186,4 +186,29 @@ public class GroupAlgorithm {
         }
         return 0;
     }
+
+    protected static Group handleCreateGroup(List<Pair> sortedPairs, Course course, int startIndex, List<Pair> eventPairs, List<Group> eventGroups) {
+        Group group = new Group(null, null, course, null);
+        Pair p1 = sortedPairs.get(startIndex);
+        Pair p2 = sortedPairs.get(startIndex + 1);
+        Pair p3 = sortedPairs.get(startIndex + 2);
+
+        GroupAlgorithm.findGroupFoodPreference(p1, p2, p3);
+        group.getGroupPairs().add(p1);
+        group.getGroupPairs().add(p2);
+        group.getGroupPairs().add(p3);
+
+        if (checkIfPairCanCook(p1, course, eventPairs, eventGroups)) {
+            group.setKitchenOwner(p1);
+            p1.setHasCooked(true);
+        } else if (checkIfPairCanCook(p2, course, eventPairs, eventGroups)) {
+            group.setKitchenOwner(p2);
+            p2.setHasCooked(true);
+        } else if (checkIfPairCanCook(p3, course, eventPairs, eventGroups)) {
+            group.setKitchenOwner(p3);
+            p3.setHasCooked(true);
+        }
+        return group;
+    }
+
 }
