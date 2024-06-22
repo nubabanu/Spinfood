@@ -16,6 +16,7 @@ public class Pair {
     private double pathLength;
     private int ageDifference;
     private int preferenceDeviation;
+    private double femaleProportion;
     private Integer number;
 
     public Pair(Participant participant1, Participant participant2, FoodPreference foodPreference, boolean pariticipant2IsKitchenOwner) {
@@ -104,5 +105,16 @@ public class Pair {
         return (getParticipants().get(0).getAgeGroup() + getParticipants().get(1).getAgeGroup()) / 2;
     }
 
+    public double getAverageFoodPreferenceValue() {
+        return (double) (participant1.getFoodPreferenceValue() + participant2.getFoodPreferenceValue()) / 2;
+    }
+
+    public double getFemaleProportion() {
+        return femaleProportion;
+    }
+
+    public void setFemaleProportion(double femaleProportion) {
+        this.femaleProportion = femaleProportion;
+    }
 
 }

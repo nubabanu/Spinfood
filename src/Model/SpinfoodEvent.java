@@ -216,12 +216,9 @@ public class SpinfoodEvent {
         int sumAgeDifference = 0;
         int sumFoodPreferenceDifference = 0;
         for (Pair pair : this.pairs) {
-            int countFemale = 0;
-            if (pair.getParticipant1().getGender() == Gender.FEMALE) countFemale++;
-            if (pair.getParticipant2().getGender() == Gender.FEMALE) countFemale++;
-            sumFemaleProportion += (double) countFemale/2;
-            sumAgeDifference += Math.abs(pair.getParticipant1().getAgeGroup() - pair.getParticipant2().getAgeGroup());
-            sumFoodPreferenceDifference += Math.abs(pair.getParticipant1().getFoodPreferenceValue() - pair.getParticipant2().getFoodPreferenceValue());
+            sumFemaleProportion += Metrics.measurePairFemaleProportion(pair);
+            sumAgeDifference += Metrics.measurePairAgeGroupDifference(pair);
+            sumFoodPreferenceDifference += Metrics.measurePairPreferenceDeviation(pair);
         }
         System.out.println(" Average Gender Diversity: " + (double) sumFemaleProportion/this.pairs.size());
         System.out.println(" Average Age Difference: " + (double) sumAgeDifference/this.pairs.size());
@@ -238,12 +235,9 @@ public class SpinfoodEvent {
         sumAgeDifference = 0;
         sumFoodPreferenceDifference = 0;
         for (Pair pair : pairList) {
-            int countFemale = 0;
-            if (pair.getParticipant1().getGender() == Gender.FEMALE) countFemale++;
-            if (pair.getParticipant2().getGender() == Gender.FEMALE) countFemale++;
-            sumFemaleProportion += (double) countFemale/2;
-            sumAgeDifference += Math.abs(pair.getParticipant1().getAgeGroup() - pair.getParticipant2().getAgeGroup());
-            sumFoodPreferenceDifference += Math.abs(pair.getParticipant1().getFoodPreferenceValue() - pair.getParticipant2().getFoodPreferenceValue());
+            sumFemaleProportion += pair.getFemaleProportion();
+            sumAgeDifference += pair.getAgeDifference();
+            sumFoodPreferenceDifference += pair.getPreferenceDeviation();
         }
         System.out.println(" Average Gender Diversity: " + (double) sumFemaleProportion/pairList.size());
         System.out.println(" Average Age Difference: " + (double) sumAgeDifference/pairList.size());
@@ -436,22 +430,12 @@ public class SpinfoodEvent {
     }
 
 
-    public void measurePairsAgeDifference(Pair pair) {
-        int ageDifference = Math.abs(pair.getParticipant1().getAgeGroup() - pair.getParticipant2().getAgeGroup());
-        pair.setAgeDifference(ageDifference);
-    }
-
     public void measureGroupsAgeDifference(Group group) {
         int ageDiff1 = group.getGroupPairs().get(0).getAgeDifference();
         int ageDiff2 = group.getGroupPairs().get(1).getAgeDifference();
         int ageDiff3 = group.getGroupPairs().get(2).getAgeDifference();
         int sum = ageDiff1 + ageDiff2 + ageDiff3;
         group.setAgeDifference(sum / 3);
-    }
-
-    public void measurePairsPreferenceDeviation(Pair pair) {
-        int foodPreferenceDeviation = pair.getParticipant1().getFoodPreferenceValue() - pair.getParticipant2().getFoodPreferenceValue();
-        pair.setPreferenceDeviation(foodPreferenceDeviation);
     }
 
     public void measureGroupsPreferenceDeviation(Group group) {
@@ -473,32 +457,6 @@ public class SpinfoodEvent {
         group.setGenderDiversity(genderDiversity);
         //System.out.println("Number of Females In Group: " + countFemale);
     }
-
-    /*
-    public void measureGenderDiversityInGroupList() {
-        int countMale = 0;
-        int countFemale = 0;
-        int countOther = 0;
-
-        for (Pair pair : findPairsWithGroups()) {
-            for (Participant p : pair.getParticipants()) {
-                Gender gender = p.getGender();
-                switch (gender) {
-                    case MALE -> countMale++;
-                    case FEMALE -> countFemale++;
-                    case OTHER -> countOther++;
-                }
-            }
-        }
-
-        //System.out.println("Number of Females In All Groups: " + countFemale);
-        //System.out.println("Number of Males In All Groups: " + countMale);
-        //System.out.println("Number of Others In All Groups: " + countOther);
-
-
-    }
-
-     */
 
     public void showMetricsOfGroups() {
         System.out.println("====================Metrics of Groups=====================");
@@ -556,19 +514,13 @@ public class SpinfoodEvent {
         System.out.println("Standard Deviation Of Path Length: " + standardDeviation);
 
         int totalAgeDifferencePairs = 0;
-        for (Pair pair : this.pairs) {
-            measurePairsAgeDifference(pair);
-            totalAgeDifferencePairs += pair.getAgeDifference();
-        }
-        System.out.println("Average Age Difference: " + totalAgeDifference / this.groups.size());
-
         int totalPreferenceDeviationPairs = 0;
         for (Pair pair : this.pairs) {
-            measurePairsPreferenceDeviation(pair);
+            totalAgeDifferencePairs += pair.getAgeDifference();
             totalPreferenceDeviationPairs += pair.getPreferenceDeviation();
         }
-        System.out.println("Average Food Preference Deviation: " + totalPreferenceDeviationPairs / this.pairs.size());
-
+        System.out.println("Average Age Difference: " + totalAgeDifference / this.groups.size());
+        System.out.println("Average Food Preference Deviation: " + (double) totalPreferenceDeviationPairs / this.pairs.size());
         System.out.println("Average Gender Diversity: " + totalGenderDiversity / this.groups.size());
         System.out.println("=========================================================");
     }
