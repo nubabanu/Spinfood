@@ -328,7 +328,7 @@ public class SpinfoodEvent {
     }
 
 
-    public void createGroups() {
+    public void createGroups(int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
         List<Group> result = new ArrayList<>();
         List<Pair> pairsWithoutGroups = GroupAlgorithm.findPairsWithoutGroups(this.pairs, this.groups);
         List<Pair> availablePairs = new ArrayList<>();
@@ -343,7 +343,13 @@ public class SpinfoodEvent {
             }
         }
 
-        availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
+        if (foodPreference < ageDifference) {
+            availablePairs = GroupAlgorithm.sortByAverageAgeGroup(availablePairs);
+            availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
+        } else {
+            availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
+            availablePairs = GroupAlgorithm.sortByAverageAgeGroup(availablePairs);
+        }
 
         while (availablePairs.size() >= 9) {
             List<Pair> cluster = new ArrayList<>();

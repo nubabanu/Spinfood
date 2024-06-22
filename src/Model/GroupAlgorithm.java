@@ -236,4 +236,10 @@ public class GroupAlgorithm {
                 return 4;
         }
     }
+
+    protected static List<Pair> sortByAverageAgeGroup(List<Pair> pairs) {
+        Comparator<Pair> ageGroupComparator = Comparator.comparingDouble(Pair::getAverageAgeGroup);
+        Collections.sort(pairs, ageGroupComparator);
+        return pairs;
+    }
 }

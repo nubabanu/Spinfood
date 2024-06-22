@@ -71,8 +71,31 @@ public class Main {
          event1.showMetricsOfPairs();
          event1.numberThePairs();
 
+         int pathLength = 0;
+         int numberOfElements = 0;
+         char criteriaSet = 'A';
 
-         event1.createGroups();
+         if (criteriaSet=='A') {
+             foodPreference = 1;
+             ageDifference = 3;
+             genderDiversity = 4;
+             pathLength = 2;
+             numberOfElements = 5;
+         } else if (criteriaSet=='B') {
+             foodPreference = 2;
+             ageDifference = 5;
+             genderDiversity = 4;
+             pathLength = 3;
+             numberOfElements = 1;
+         } else if (criteriaSet=='C') {
+             foodPreference = 3;
+             ageDifference = 2;
+             genderDiversity = 1;
+             pathLength = 4;
+             numberOfElements = 5;
+         }
+
+         event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
          event1.showMetricsOfGroups();
          event1.numberTheGroups();
 
