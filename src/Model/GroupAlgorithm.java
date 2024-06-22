@@ -1,6 +1,8 @@
 package Model;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class GroupAlgorithm {
@@ -211,4 +213,27 @@ public class GroupAlgorithm {
         return group;
     }
 
+    protected static List<Pair> sortByPairFoodPreference(List<Pair> pairs) {
+        Comparator<Pair> foodPreferenceComparator = (pair1, pair2) -> {
+            int rank1 = getFoodPreferenceRank(pair1.getFoodPreference());
+            int rank2 = getFoodPreferenceRank(pair2.getFoodPreference());
+            return Integer.compare(rank1, rank2);
+        };
+
+        Collections.sort(pairs, foodPreferenceComparator);
+        return pairs;
+    }
+
+    private static int getFoodPreferenceRank(FoodPreference foodPreference) {
+        switch (foodPreference) {
+            case MEAT:
+                return 1;
+            case NONE:
+                return 2;
+            case VEGGIE:
+                return 3;
+            default: // VEGAN
+                return 4;
+        }
+    }
 }

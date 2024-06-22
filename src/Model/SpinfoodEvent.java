@@ -349,6 +349,8 @@ public class SpinfoodEvent {
             }
         }
 
+        availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
+
         while (availablePairs.size() >= 9) {
             List<Pair> cluster = new ArrayList<>();
             Pair p = availablePairs.remove(0);
