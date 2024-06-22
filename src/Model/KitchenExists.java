@@ -1,3 +1,4 @@
+package Model;
 
 /**
  * Enum representing the possible states of kitchen existence.

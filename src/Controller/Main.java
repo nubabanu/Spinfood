@@ -1,3 +1,8 @@
+package Controller;
+
+import Model.Location;
+import Model.SpinfoodEvent;
+
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;

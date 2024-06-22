@@ -1,3 +1,4 @@
+package Model;
 
 /**
  * Represents a participant with various attributes such as

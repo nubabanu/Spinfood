@@ -1,3 +1,4 @@
+package Model;
 
 /**
  * Enum representing different types of food preferences.
