@@ -1,5 +1,6 @@
 package Controller;
 
+import Model.Kitchen;
 import Model.Location;
 import Model.SpinfoodEvent;
 
@@ -67,8 +68,6 @@ public class Main {
          int ageDifference = 2;
          int genderDiversity = 3;
          event1.createPairs(foodPreference, ageDifference, genderDiversity);
-         System.out.println("Number of participants: " + event1.getParticipants().size());
-         System.out.println("Number of pairs: " + event1.getPairs().size());
          event1.showMetricsOfPairs();
          event1.numberThePairs();
 

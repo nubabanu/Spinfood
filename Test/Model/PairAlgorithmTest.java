@@ -287,5 +287,5 @@ public class PairAlgorithmTest {
         assertEquals(1, event.getPairs().size());
     }
 
-
+    // TODO: check if the pairs in the output pair list is valid
 }
