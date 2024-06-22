@@ -256,4 +256,106 @@ public class PairAlgorithm {
     }
 
 
+
+    /**
+     * An assisting method for the method createPairs, which forms pairs from participant lists 1 & 2 based on grouping and sorting.
+     * @param participantList1 the first list of participants
+     * @param participantList2 the second list of participants
+     * @param foodPreference the priority for food preference
+     * @param ageDifference the priority for age difference
+     * @param genderDiversity the priority for gender diversity
+     * @param restrictedToPriorityOnePreference if the matching is strictly restricted to the priority-1-preference
+     */
+    protected static void handlePairMatchingWithPreference(List<Participant> participantList1, List<Participant> participantList2,
+                                                  int foodPreference,  int ageDifference, int genderDiversity, boolean restrictedToPriorityOnePreference, SpinfoodEvent event) {
+        participantList1 = PairAlgorithm.removeMatchedParticipants(participantList1, event.getPairs());
+        participantList2 = PairAlgorithm.removeMatchedParticipants(participantList2, event.getPairs());
+        List<List<Participant>> groups1 = new ArrayList<>();
+        List<List<Participant>> groups2 = new ArrayList<>();
+
+        if (restrictedToPriorityOnePreference) { // strict matching which priority 1 must be fulfilled
+            if (foodPreference == 1) // criteria 6.1 & 6.6: we classify the groups further with food preference
+                for (FoodPreference preference : FoodPreference.values()) {
+                    groups1.add(PairAlgorithm.findParticipantsWithSameFoodPreference(participantList1, preference));
+                    groups2.add(PairAlgorithm.findParticipantsWithSameFoodPreference(participantList2, preference));
+                }
+            if (ageDifference == 1) // criteria 6.7
+                for (int i = 0; i < 9; i++) {
+                    groups1.add(PairAlgorithm.findParticipantsWithSameAgeGroup(participantList1, i));
+                    groups2.add(PairAlgorithm.findParticipantsWithSameAgeGroup(participantList2, i));
+                }
+            if (genderDiversity == 1) {// criteria 6.8
+                groups1.add(PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.FEMALE));
+                groups2.add(Stream.concat(
+                                PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.MALE).stream(),
+                                PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.OTHER).stream())
+                        .toList());
+                groups1.add(Stream.concat(
+                                PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.MALE).stream(),
+                                PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.OTHER).stream())
+                        .toList());
+                groups2.add(PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.FEMALE));
+            }
+        } else { // relaxed matching which priority 1 can be violated
+            groups1.add(participantList1);
+            groups2.add(participantList2);
+        }
+
+        for (int j = 0; j < groups1.size(); j++) {
+            for (Participant participant : groups1.get(j)) {
+                if (PairAlgorithm.findParticipantsWithPartner(event.getParticipants(), event.getPairs()).contains(participant)) // skip if participant belongs to a pair already
+                    continue;
+                Integer kitchenOwner = 1;
+                List<Participant> candidates = PairAlgorithm.findValidCandidates(participant, groups2.get(j));
+                candidates = PairAlgorithm.removeMatchedParticipants(candidates, event.getPairs());
+                if (foodPreference < ageDifference && foodPreference < genderDiversity) {
+                    if (ageDifference < genderDiversity) {
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                    } else {
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
+                    }
+                    if (!restrictedToPriorityOnePreference) // if restricted, the candidates would already contain those with same food preference only, no need to sort
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+
+                } else if (ageDifference < foodPreference && ageDifference < genderDiversity) {
+                    if (foodPreference < genderDiversity) {
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                    } else {
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
+                    }
+                    if (!restrictedToPriorityOnePreference)
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
+
+                } else {
+                    if (foodPreference < ageDifference) {
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                    } else {
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                    }
+                    if (!restrictedToPriorityOnePreference)
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
+                }
+
+                Participant partner = null;
+                if (candidates.size() > 0) partner = candidates.get(0);
+
+                if (partner != null) {
+                    if (partner.getKitchen() != null) // criteria 6.3
+                        if (SpinfoodEvent.findDistance(partner.getKitchen().getLocation(), event.getAfterDinnerPartyLocation())
+                                < SpinfoodEvent.findDistance(participant.getKitchen().getLocation(), event.getAfterDinnerPartyLocation()))
+                            kitchenOwner = 2;
+                    event.getPairs().add(new Pair(participant, partner, PairAlgorithm.findPairFoodPreference(participant, partner), kitchenOwner==2));
+                }
+
+            }
+        }
+
+    }
+
 }

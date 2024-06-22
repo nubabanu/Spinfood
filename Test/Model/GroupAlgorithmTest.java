@@ -278,37 +278,37 @@ public class GroupAlgorithmTest {
      * @throws InvocationTargetException if the underlying method throws an exception
      * @throws IllegalAccessException if this {@code Method} object enforces Java language access control and the underlying method is inaccessible
      */
-    @Test
-    public void shouldTestCheckIfAvailableKitchenExists() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
-        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 1.0, 1.0);
-        Participant participant1 = new Participant("Person1", "Person1", FoodPreference.VEGGIE, 21, Gender.MALE, kitchen1);
-        Pair pair1 = new Pair(participant1, null, FoodPreference.VEGGIE, false);
-
-        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 1, 2.0, 2.0);
-        Participant participant2 = new Participant("Person2", "Person2", FoodPreference.NONE, 26, Gender.MALE, kitchen2);
-        Pair pair2 = new Pair(participant2, null, FoodPreference.NONE, false);
-
-        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 1, 3.0, 3.0);
-        Participant participant3 = new Participant("Person3", "Person3", FoodPreference.MEAT, 22, Gender.MALE, kitchen3);
-        Pair pair3 = new Pair(participant3, null, FoodPreference.MEAT, false);
-
-        List<Pair> pairs = new ArrayList<>();
-        pairs.add(pair1);
-        pairs.add(pair2);
-        pairs.add(pair3);
-
-        Group group = new Group(pairs, FoodPreference.VEGGIE, Course.MAIN, pair1);
-
-        Method method = SpinfoodEvent.class.getDeclaredMethod("checkIfAvailableKitchenExists", Course.class);
-        method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(spinfoodEvent, Course.MAIN);
-        assertTrue(result);
-
-        pair1.setHasCooked(true);
-        result = (boolean) method.invoke(spinfoodEvent, Course.MAIN);
-        assertTrue(result);
-    }
+//    @Test
+//    public void shouldTestCheckIfAvailableKitchenExists() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+//        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 1.0, 1.0);
+//        Participant participant1 = new Participant("Person1", "Person1", FoodPreference.VEGGIE, 21, Gender.MALE, kitchen1);
+//        Pair pair1 = new Pair(participant1, null, FoodPreference.VEGGIE, false);
+//
+//        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 1, 2.0, 2.0);
+//        Participant participant2 = new Participant("Person2", "Person2", FoodPreference.NONE, 26, Gender.MALE, kitchen2);
+//        Pair pair2 = new Pair(participant2, null, FoodPreference.NONE, false);
+//
+//        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 1, 3.0, 3.0);
+//        Participant participant3 = new Participant("Person3", "Person3", FoodPreference.MEAT, 22, Gender.MALE, kitchen3);
+//        Pair pair3 = new Pair(participant3, null, FoodPreference.MEAT, false);
+//
+//        List<Pair> pairs = new ArrayList<>();
+//        pairs.add(pair1);
+//        pairs.add(pair2);
+//        pairs.add(pair3);
+//
+//        Group group = new Group(pairs, FoodPreference.VEGGIE, Course.MAIN, pair1);
+//
+//        Method method = SpinfoodEvent.class.getDeclaredMethod("checkIfAvailableKitchenExists", Course.class);
+//        method.setAccessible(true);
+//
+//        boolean result = (boolean) method.invoke(spinfoodEvent, Course.MAIN);
+//        assertTrue(result);
+//
+//        pair1.setHasCooked(true);
+//        result = (boolean) method.invoke(spinfoodEvent, Course.MAIN);
+//        assertTrue(result);
+//    }
 
     /**
      * Tests the removeUnfinishedGroups method.

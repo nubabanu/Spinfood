@@ -65,6 +65,10 @@ public class SpinfoodEvent {
     public List<Pair> getNachrueckende () { return nachrueckende;}
     public void setNachrueckende (List<Pair> nachrueckende) { this.nachrueckende = nachrueckende; }
 
+    public Location getAfterDinnerPartyLocation() {
+        return afterDinnerPartyLocation;
+    }
+
     /**
      * This function takes in parameters of a potential new kitchen and compares with the existing kitchens list.
      * If a kitchen with the same story, longitude and latitude exists already, the function returns this kitchen object.
@@ -160,7 +164,7 @@ public class SpinfoodEvent {
      * @param location2 second given location
      * @return euclidian distance between location1 and location2
      */
-    protected Double findDistance(Location location1, Location location2) {
+    protected static Double findDistance(Location location1, Location location2) {
         return Math.sqrt((location2.getLatitude() - location1.getLatitude()) * (location2.getLatitude() - location1.getLatitude())
                 + (location2.getLongitude() - location1.getLongitude()) * (location2.getLongitude() - location1.getLongitude()));
     }
@@ -174,169 +178,33 @@ public class SpinfoodEvent {
      * @param genderDiversity the priority for gender diversity
      */
     public void  createPairs(int foodPreference, int ageDifference, int genderDiversity) {
+        System.out.println("\n** start createPairs **");
         final List<Participant> participantsWithoutPartner = PairAlgorithm.findParticipantsWithoutPartner(this.participants, this.pairs);
-        System.out.println("Number of participants without partner: " + participantsWithoutPartner.size());
+        System.out.println("BEFORE Number of participants without partner: " + participantsWithoutPartner.size());
 
         // since a kitchen is essential for a pair, we start with classifying participants with/has maybe/without kitchen
         List<Participant> participantsWithYesKitchen = PairAlgorithm.findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.YES);
         List<Participant> participantsWithMaybeKitchen = PairAlgorithm.findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.MAYBE);
         List<Participant> participantsWithNoKitchen = PairAlgorithm.findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.NO);
 
-        if (foodPreference == 1) {
-            System.out.println("\nPRIORITY 1: FOOD PREFERENCE");
-        } else if (ageDifference == 1) {
-            System.out.println("\nPRIORITY 1: AGE DIFFERENCE FIRST");
-        } else if (genderDiversity == 1) {
-            System.out.println("\nPRIORITY 1: GENDER DIVERSITY FIRST");
-        }
-
         // criteria 6.3: avoid waste of kitchens => we match those who have kitchen with those who do not have kitchen, if possible
-        System.out.println("\nYes kitchen with No kitchen (Must meet priority 1 preference):");
-        handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, true);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, true, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, true, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithYesKitchen, foodPreference, ageDifference, genderDiversity, true, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, true, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, true, this);
 
-        System.out.println("\nYes kitchen with Maybe kitchen (Must meet priority 1 preference):");
-        handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, true);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, false, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, false, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithYesKitchen, foodPreference, ageDifference, genderDiversity, false, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, false, this);
+        PairAlgorithm.handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, false, this);
 
-        System.out.println("\nYes kitchen with Yes kitchen (Must meet priority 1 preference):");
-        handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithYesKitchen, foodPreference, ageDifference, genderDiversity, true);
-
-        System.out.println("\nMaybe kitchen with NO kitchen (Must meet priority 1 preference):");
-        handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, true);
-
-        System.out.println("\nMaybe kitchen with Maybe kitchen (Must meet priority 1 preference):");
-        handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, true);
-
-        System.out.println("\nYes kitchen with NO kitchen:");
-        handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, false);
-
-        System.out.println("\nYes kitchen with Maybe kitchen:");
-        handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, false);
-
-        System.out.println("\nYes kitchen with Yes kitchen:");
-        handlePairMatchingWithPreference(participantsWithYesKitchen, participantsWithYesKitchen, foodPreference, ageDifference, genderDiversity, false);
-
-        System.out.println("\nMaybe kitchen with NO kitchen:");
-        handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithNoKitchen, foodPreference, ageDifference, genderDiversity, false);
-
-        System.out.println("\nMaybe kitchen with Maybe kitchen:");
-        handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, false);
-
-        System.out.println("\nNumber of participants with partner: " + PairAlgorithm.findParticipantsWithPartner(this.participants, this.pairs).size());
-        System.out.println("Number of participants without partner: " + PairAlgorithm.findParticipantsWithoutPartner(this.participants, this.pairs).size());
+        System.out.println("AFTER Number of participants without partner: " + PairAlgorithm.findParticipantsWithoutPartner(this.participants, this.pairs).size());
+        System.out.println("** end createPairs **");
         System.out.println();
     }
 
-
-    /**
-     * An assisting method for the method createPairs, which forms pairs from participant lists 1 & 2 based on grouping and sorting.
-     * @param participantList1 the first list of participants
-     * @param participantList2 the second list of participants
-     * @param foodPreference the priority for food preference
-     * @param ageDifference the priority for age difference
-     * @param genderDiversity the priority for gender diversity
-     * @param restrictedToPriorityOnePreference if the matching is strictly restricted to the priority-1-preference
-     */
-    private void handlePairMatchingWithPreference(List<Participant> participantList1, List<Participant> participantList2,
-                                                  int foodPreference,  int ageDifference, int genderDiversity, boolean restrictedToPriorityOnePreference) {
-        participantList1 = PairAlgorithm.removeMatchedParticipants(participantList1, this.pairs);
-        participantList2 = PairAlgorithm.removeMatchedParticipants(participantList2, this.pairs);
-        List<List<Participant>> groups1 = new ArrayList<>();
-        List<List<Participant>> groups2 = new ArrayList<>();
-
-        if (restrictedToPriorityOnePreference) { // strict matching which priority 1 must be fulfilled
-            if (foodPreference == 1) // criteria 6.1 & 6.6: we classify the groups further with food preference
-                for (FoodPreference preference : FoodPreference.values()) {
-                    groups1.add(PairAlgorithm.findParticipantsWithSameFoodPreference(participantList1, preference));
-                    groups2.add(PairAlgorithm.findParticipantsWithSameFoodPreference(participantList2, preference));
-                }
-            if (ageDifference == 1) // criteria 6.7
-                for (int i = 0; i < 9; i++) {
-                    groups1.add(PairAlgorithm.findParticipantsWithSameAgeGroup(participantList1, i));
-                    groups2.add(PairAlgorithm.findParticipantsWithSameAgeGroup(participantList2, i));
-                }
-            if (genderDiversity == 1) {// criteria 6.8
-                groups1.add(PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.FEMALE));
-                groups2.add(Stream.concat(
-                                PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.MALE).stream(),
-                                PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.OTHER).stream())
-                        .toList());
-                groups1.add(Stream.concat(
-                                PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.MALE).stream(),
-                                PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.OTHER).stream())
-                        .toList());
-                groups2.add(PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.FEMALE));
-            }
-        } else { // relaxed matching which priority 1 can be violated
-            groups1.add(participantList1);
-            groups2.add(participantList2);
-        }
-
-        for (int j = 0; j < groups1.size(); j++) {
-            for (Participant participant : groups1.get(j)) {
-                if (PairAlgorithm.findParticipantsWithPartner(this.participants, this.pairs).contains(participant)) // skip if participant belongs to a pair already
-                    continue;
-                Integer kitchenOwner = 1;
-                List<Participant> candidates = PairAlgorithm.findValidCandidates(participant, groups2.get(j));
-                candidates = PairAlgorithm.removeMatchedParticipants(candidates, this.pairs);
-                for (int i = 0; i < Math.min(candidates.size(),5); i++) {
-                    System.out.println("Candidate "+ (i+1) + ": "
-                            + candidates.get(i).getName() + " "
-                            + candidates.get(i).getFoodPreference() + " "
-                            + candidates.get(i).getAge() + " "
-                            + candidates.get(i).getGender());
-                }
-                if (foodPreference < ageDifference && foodPreference < genderDiversity) {
-                    if (ageDifference < genderDiversity) {
-                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
-                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
-                    } else {
-                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
-                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
-                    }
-                    if (!restrictedToPriorityOnePreference) // if restricted, the candidates would already contain those with same food preference only, no need to sort
-                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
-
-                } else if (ageDifference < foodPreference && ageDifference < genderDiversity) {
-                    if (foodPreference < genderDiversity) {
-                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
-                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
-                    } else {
-                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
-                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
-                    }
-                    if (!restrictedToPriorityOnePreference)
-                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
-
-                } else {
-                    if (foodPreference < ageDifference) {
-                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
-                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
-                    } else {
-                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
-                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
-                    }
-                    if (!restrictedToPriorityOnePreference)
-                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
-                }
-
-                Participant partner = null;
-                if (candidates.size() > 0) partner = candidates.get(0);
-
-                if (partner != null) {
-                    if (partner.getKitchen() != null) // criteria 6.3
-                        if (findDistance(partner.getKitchen().getLocation(), afterDinnerPartyLocation)
-                                < findDistance(participant.getKitchen().getLocation(), afterDinnerPartyLocation))
-                            kitchenOwner = 2;
-                    System.out.println("participant : " + participant.getName() + " " + participant.getFoodPreference() + " " + participant.getAge() + " " + participant.getGender() + " " + participant.getKitchen().getExists());
-                    System.out.println("matched with: " + partner.getName() + " " + partner.getFoodPreference() + " " + partner.getAge() + " " + partner.getGender() + " " + partner.getKitchen());
-                    System.out.println();
-                    this.pairs.add(new Pair(participant, partner, PairAlgorithm.findPairFoodPreference(participant, partner), kitchenOwner==2));
-                }
-
-            }
-        }
-
-    }
 
     /**
      * Displays the metrics of all the pairs (Pärchenkennzahlen).
