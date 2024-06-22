@@ -88,7 +88,7 @@ public class GroupAlgorithm {
             if (kitchenCount(p.getKitchen(), eventPairs) > 2) {
                 valid = false;
             }
-            if (pair.getAgeGroup() - p.getAgeGroup() > 1) {
+            if (Math.abs(pair.getAverageAgeGroup() - p.getAverageAgeGroup()) > 1) {
                 valid = false;
             }
             if (valid)

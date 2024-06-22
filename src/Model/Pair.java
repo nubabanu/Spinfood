@@ -101,8 +101,8 @@ public class Pair {
     public int getPreferenceDeviation() { return preferenceDeviation; }
     public void setPreferenceDeviation(int preferenceDeviation) { this.preferenceDeviation = preferenceDeviation; }
 
-    public int getAgeGroup() {
-        return (getParticipants().get(0).getAgeGroup() + getParticipants().get(1).getAgeGroup()) / 2;
+    public double getAverageAgeGroup() {
+        return (double) (participant1.getAgeGroup() + participant2.getAgeGroup()) / 2;
     }
 
     public double getAverageFoodPreferenceValue() {
