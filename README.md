@@ -1,17 +1,5 @@
 # SP24_Gruppe2_Alie_Laic_Sicim
 
-## Meilenstein 2 Notizen
-
-- Algorithmus in "Controller/SpinfoodEvent.java"
-- Begründung der Algorithmus in "Dokumentation/ArgumentationDerAlgorithmuswahl.pdf"
-- Testen in "Test/SpinfoodEventTest.java"
-- Testdokumentation in "Dokumentation/Testdokumentation.pdf"
-- CSV-Datei als Ausgabe in "Daten/output.csv"
-- Klassendiagramm in "Dokumentation/klassendiagram_meilenstein2.pdf"
-- Gantt-Diagramm in "Dokumentation/gantt-diagramm_meilenstein2.pdf"
-- Use-Case-Diagramm in "Dokumentation/use-case-diagram.drawio.pdf"
-
----
 
 
 ## Getting started
