@@ -151,76 +151,62 @@ public class SpinfoodEvent {
         }
     }
 
-    /**
-     * Finds participants who do not belong to any pair.
-     * @return the list of all participants in the event who are not found in this.pairs yet.
-     */
-    public List<Participant> findParticipantsWithoutPartner() {
-        List<Participant> participantsWithoutPartner = new ArrayList<>();
-        for (Participant participant : this.participants) {
-            boolean found = false;
-            for (Pair pair : this.pairs) {
-                if ((pair.getParticipants().get(0).equals(participant))
-                        || (pair.getParticipants().get(1).equals(participant)) ){
-                    found = true;
-                    continue;
-                }
-            }
-            if (!found) participantsWithoutPartner.add(participant);
-        }
-        return participantsWithoutPartner;
-    }
 
-    /**
-     * Finds participants who belong to a pair already.
-     * @return the list of all participants in the event who are found in this.pairs.
-     */
-    public List<Participant> findParticipantsWithPartner() {
-        List<Participant> participantsWithPartner = new ArrayList<>();
-        for (Participant participant : this.participants) {
-            boolean found = false;
-            for (Pair pair : this.pairs) {
-                if ((pair.getParticipants().get(0).equals(participant))
-                        || (pair.getParticipants().get(1).equals(participant)) ) {
-                    found = true;
-                    continue;
-                }
-            }
-            if (found) participantsWithPartner.add(participant);
-        }
-        return participantsWithPartner;
-    }
+//    public List<Participant> findParticipantsWithoutPartner() {
+//        List<Participant> participantsWithoutPartner = new ArrayList<>();
+//        for (Participant participant : this.participants) {
+//            boolean found = false;
+//            for (Pair pair : this.pairs) {
+//                if ((pair.getParticipants().get(0).equals(participant))
+//                        || (pair.getParticipants().get(1).equals(participant)) ){
+//                    found = true;
+//                    continue;
+//                }
+//            }
+//            if (!found) participantsWithoutPartner.add(participant);
+//        }
+//        return participantsWithoutPartner;
+//    }
 
-    /**
-     * Find all participants from a given list who registered in the event with specified KitchenExists.
-     * @param participants an input list of participants
-     * @return filtered input list, with only those participants who match the input KitchenExists remaining.
-     */
-    private List<Participant> findParticipantsWithSpecificKitchenExists(List<Participant> participants, KitchenExists kitchenExists) {
-        List<Participant> result = new ArrayList<>();
-        for (Participant participant : participants) {
-            if (kitchenExists == KitchenExists.YES || kitchenExists == KitchenExists.MAYBE) {
-                if (participant.getKitchen() != null && participant.getKitchen().getExists() == kitchenExists)
-                    result.add(participant);
-            } else {
-                if (participant.getKitchen() == null)
-                    result.add(participant);
-            }
-        }
-        return result;
-    }
 
-    /**
-     * Find all participants from a given list who do not have a partner yet.
-     * @param inputList an input list of participants
-     * @return filtered input list, with participants who already have a partner removed.
-     */
-    private List<Participant> removeMatchedParticipants(List<Participant> inputList) {
-        for (Participant participant : this.findParticipantsWithPartner())
-            if (inputList.contains(participant))
-                inputList.remove(participant);
-        return inputList;
-    }
+//    public List<Participant> findParticipantsWithPartner() {
+//        List<Participant> participantsWithPartner = new ArrayList<>();
+//        for (Participant participant : this.participants) {
+//            boolean found = false;
+//            for (Pair pair : this.pairs) {
+//                if ((pair.getParticipants().get(0).equals(participant))
+//                        || (pair.getParticipants().get(1).equals(participant)) ) {
+//                    found = true;
+//                    continue;
+//                }
+//            }
+//            if (found) participantsWithPartner.add(participant);
+//        }
+//        return participantsWithPartner;
+//    }
+
+
+//    private List<Participant> findParticipantsWithSpecificKitchenExists(List<Participant> participants, KitchenExists kitchenExists) {
+//        List<Participant> result = new ArrayList<>();
+//        for (Participant participant : participants) {
+//            if (kitchenExists == KitchenExists.YES || kitchenExists == KitchenExists.MAYBE) {
+//                if (participant.getKitchen() != null && participant.getKitchen().getExists() == kitchenExists)
+//                    result.add(participant);
+//            } else {
+//                if (participant.getKitchen() == null)
+//                    result.add(participant);
+//            }
+//        }
+//        return result;
+//    }
+
+
+//    private List<Participant> removeMatchedParticipants(List<Participant> inputList) {
+//        for (Participant participant : this.findParticipantsWithPartner())
+//            if (inputList.contains(participant))
+//                inputList.remove(participant);
+//        return inputList;
+//    }
 
     /**
      * Find a list of valid candidates for a given participant. Valid means the potential matching is not forbidden in the specification.
@@ -421,13 +407,13 @@ public class SpinfoodEvent {
      * @param genderDiversity the priority for gender diversity
      */
     public void  createPairs(int foodPreference, int ageDifference, int genderDiversity) {
-        final List<Participant> participantsWithoutPartner = this.findParticipantsWithoutPartner();
+        final List<Participant> participantsWithoutPartner = PairAlgorithm.findParticipantsWithoutPartner(this.participants, this.pairs);
         System.out.println("Number of participants without partner: " + participantsWithoutPartner.size());
 
         // since a kitchen is essential for a pair, we start with classifying participants with/has maybe/without kitchen
-        List<Participant> participantsWithYesKitchen = findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.YES);
-        List<Participant> participantsWithMaybeKitchen = findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.MAYBE);
-        List<Participant> participantsWithNoKitchen = findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.NO);
+        List<Participant> participantsWithYesKitchen = PairAlgorithm.findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.YES);
+        List<Participant> participantsWithMaybeKitchen = PairAlgorithm.findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.MAYBE);
+        List<Participant> participantsWithNoKitchen = PairAlgorithm.findParticipantsWithSpecificKitchenExists(participantsWithoutPartner, KitchenExists.NO);
 
         if (foodPreference == 1) {
             System.out.println("\nPRIORITY 1: FOOD PREFERENCE");
@@ -468,8 +454,8 @@ public class SpinfoodEvent {
         System.out.println("\nMaybe kitchen with Maybe kitchen:");
         handlePairMatchingWithPreference(participantsWithMaybeKitchen, participantsWithMaybeKitchen, foodPreference, ageDifference, genderDiversity, false);
 
-        System.out.println("\nNumber of participants with partner: " + this.findParticipantsWithPartner().size());
-        System.out.println("Number of participants without partner: " + this.findParticipantsWithoutPartner().size());
+        System.out.println("\nNumber of participants with partner: " + PairAlgorithm.findParticipantsWithPartner(this.participants, this.pairs).size());
+        System.out.println("Number of participants without partner: " + PairAlgorithm.findParticipantsWithoutPartner(this.participants, this.pairs).size());
         System.out.println();
     }
 
@@ -484,8 +470,8 @@ public class SpinfoodEvent {
      */
     private void handlePairMatchingWithPreference(List<Participant> participantList1, List<Participant> participantList2,
                                                   int foodPreference,  int ageDifference, int genderDiversity, boolean restrictedToPriorityOnePreference) {
-        participantList1 = removeMatchedParticipants(participantList1);
-        participantList2 = removeMatchedParticipants(participantList2);
+        participantList1 = PairAlgorithm.removeMatchedParticipants(participantList1, this.pairs);
+        participantList2 = PairAlgorithm.removeMatchedParticipants(participantList2, this.pairs);
         List<List<Participant>> groups1 = new ArrayList<>();
         List<List<Participant>> groups2 = new ArrayList<>();
 
@@ -519,11 +505,11 @@ public class SpinfoodEvent {
 
         for (int j = 0; j < groups1.size(); j++) {
             for (Participant participant : groups1.get(j)) {
-                if (this.findParticipantsWithPartner().contains(participant)) // skip if participant belongs to a pair already
+                if (PairAlgorithm.findParticipantsWithPartner(this.participants, this.pairs).contains(participant)) // skip if participant belongs to a pair already
                     continue;
                 Integer kitchenOwner = 1;
                 List<Participant> candidates = findValidCandidates(participant, groups2.get(j));
-                candidates = removeMatchedParticipants(candidates);
+                candidates = PairAlgorithm.removeMatchedParticipants(candidates, this.pairs);
                 for (int i = 0; i < Math.min(candidates.size(),5); i++) {
                     System.out.println("Candidate "+ (i+1) + ": "
                             + candidates.get(i).getName() + " "
@@ -590,7 +576,7 @@ public class SpinfoodEvent {
     public void showMetricsOfPairs() {
         System.out.println("\n====================Metrics of Pairs=====================");
         System.out.println(" Number of Pairs: " + this.pairs.size());
-        System.out.println(" Number of Successors(Nachrückende): " + this.findParticipantsWithoutPartner().size());
+        System.out.println(" Number of Successors(Nachrückende): " + PairAlgorithm.findParticipantsWithoutPartner(this.participants, this.pairs).size());
         double sumFemaleProportion = 0.0;
         int sumAgeDifference = 0;
         int sumFoodPreferenceDifference = 0;
