@@ -154,248 +154,13 @@ public class SpinfoodEvent {
     }
 
 
-//    public List<Participant> findParticipantsWithoutPartner() {
-//        List<Participant> participantsWithoutPartner = new ArrayList<>();
-//        for (Participant participant : this.participants) {
-//            boolean found = false;
-//            for (Pair pair : this.pairs) {
-//                if ((pair.getParticipants().get(0).equals(participant))
-//                        || (pair.getParticipants().get(1).equals(participant)) ){
-//                    found = true;
-//                    continue;
-//                }
-//            }
-//            if (!found) participantsWithoutPartner.add(participant);
-//        }
-//        return participantsWithoutPartner;
-//    }
-
-
-//    public List<Participant> findParticipantsWithPartner() {
-//        List<Participant> participantsWithPartner = new ArrayList<>();
-//        for (Participant participant : this.participants) {
-//            boolean found = false;
-//            for (Pair pair : this.pairs) {
-//                if ((pair.getParticipants().get(0).equals(participant))
-//                        || (pair.getParticipants().get(1).equals(participant)) ) {
-//                    found = true;
-//                    continue;
-//                }
-//            }
-//            if (found) participantsWithPartner.add(participant);
-//        }
-//        return participantsWithPartner;
-//    }
-
-
-//    private List<Participant> findParticipantsWithSpecificKitchenExists(List<Participant> participants, KitchenExists kitchenExists) {
-//        List<Participant> result = new ArrayList<>();
-//        for (Participant participant : participants) {
-//            if (kitchenExists == KitchenExists.YES || kitchenExists == KitchenExists.MAYBE) {
-//                if (participant.getKitchen() != null && participant.getKitchen().getExists() == kitchenExists)
-//                    result.add(participant);
-//            } else {
-//                if (participant.getKitchen() == null)
-//                    result.add(participant);
-//            }
-//        }
-//        return result;
-//    }
-
-
-//    private List<Participant> removeMatchedParticipants(List<Participant> inputList) {
-//        for (Participant participant : this.findParticipantsWithPartner())
-//            if (inputList.contains(participant))
-//                inputList.remove(participant);
-//        return inputList;
-//    }
-
-    /**
-     * Find a list of valid candidates for a given participant. Valid means the potential matching is not forbidden in the specification.
-     * Forbidden matching includes
-     * - matching with oneself,
-     * - MEAT with VEGGIE/VEGAN,
-     * - same address/house upon registration.
-     * @param participant an input participant who is looking for candidates as partner
-     * @param listOfParticipants an input list of participants - potential candidates for the input participant
-     * @return an extracted list of participants, which contain only valid candidates for the input participant
-     */
-    private List<Participant> findValidCandidates(Participant participant, List<Participant> listOfParticipants) {
-        List<Participant> result = new ArrayList<>();
-        for (Participant p : listOfParticipants) {
-            if (participant.equals(p)) // a participant should not be paired with himself
-                continue;
-            boolean valid = true;
-            if (((participant.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
-                    && ((p.getFoodPreference().equals(FoodPreference.VEGAN)) || (p.getFoodPreference().equals(FoodPreference.VEGGIE))))
-                    || ((p.getFoodPreference().equals(FoodPreference.MEAT))
-                    && ((participant.getFoodPreference().equals(FoodPreference.VEGAN)) || (participant.getFoodPreference().equals(FoodPreference.VEGGIE)))))
-                valid = false;
-            if ((participant.getKitchen() != null) && (p.getKitchen() != null)
-                    && (participant.getKitchen().equals(p.getKitchen()))) // criteria 6.5 same address (kitchen) is not allowed
-                valid = false;
-            if (valid)
-                result.add(p);
-        }
-        return result;
-    }
-
-    /**
-     * Find participants who have the specified food preference.
-     * @param participants an input list of participants
-     * @param foodPreference a given food preference
-     * @return filtered input list which contains participants who have the given food preference only.
-     */
-    private List<Participant> findParticipantsWithSameFoodPreference(List<Participant> participants, FoodPreference foodPreference) {
-        List<Participant> result = new ArrayList<>();
-        for (Participant p : participants) {
-            if (p.getFoodPreference() == foodPreference)
-                result.add(p);
-        }
-        return result;
-    }
-
-    /**
-     * Find participants who have the specified age group.
-     * @param participants an input list of participants
-     * @param ageGroup a given age group
-     * @return filtered input list which contains participants who have the given age group only.
-     */
-    private List<Participant> findParticipantsWithSameAgeGroup(List<Participant> participants, int ageGroup) {
-        List<Participant> result = new ArrayList<>();
-        for (Participant p : participants) {
-            if (p.getAgeGroup() == ageGroup)
-                result.add(p);
-        }
-        return result;
-    }
-
-    /**
-     * Find participants who have the specified gender.
-     * @param participants an input list of participants
-     * @param gender a given gender
-     * @return filtered input list which contains participants who have the given gender only.
-     */
-    private List<Participant> findParticipantsWithSameGender(List<Participant> participants, Gender gender) {
-        List<Participant> result = new ArrayList<>();
-        for (Participant p : participants) {
-            if (p.getGender() == gender)
-                result.add(p);
-        }
-        return result;
-    }
-
-
-    /**
-     * For a given participant, sort the candidates according to food preference.
-     * @param participant an input participant
-     * @param candidates the list of candidates for the participant
-     * @return a sorted list of candidates with favourable food preference first.
-     */
-    private List<Participant> sortParticipantsBySameFoodPreferenceFirst(Participant participant, List<Participant> candidates) {
-        FoodPreference participantPreference = participant.getFoodPreference();
-        Comparator<Participant> comparator = (p1, p2) -> {
-            int priority1 = getFoodPreferencePriority(participantPreference, p1.getFoodPreference());
-            int priority2 = getFoodPreferencePriority(participantPreference, p2.getFoodPreference());
-            return Integer.compare(priority1, priority2);
-        };
-        return candidates.stream()
-                .sorted(comparator)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Assists the method sortParticipantsBySameFoodPreferenceFirst to assign the priority of food preferences
-     * @param participantPreference the food preference of the participant
-     * @param candidatePreference the food preference of
-     * @return the priority of the candidate (1/2/3/4) based on the participant's and the candidate's food preference.
-     */
-    private int getFoodPreferencePriority(FoodPreference participantPreference, FoodPreference candidatePreference) {
-        Map<FoodPreference, Integer> priorityMap = new HashMap<>();
-        switch (participantPreference) {
-            case MEAT:
-                priorityMap.put(FoodPreference.MEAT, 1);
-                priorityMap.put(FoodPreference.NONE, 2);
-                priorityMap.put(FoodPreference.VEGGIE, 3);
-                priorityMap.put(FoodPreference.VEGAN, 4);
-                break;
-            case NONE:
-                priorityMap.put(FoodPreference.NONE, 1);
-                priorityMap.put(FoodPreference.MEAT, 2);
-                priorityMap.put(FoodPreference.VEGGIE, 3);
-                priorityMap.put(FoodPreference.VEGAN, 4);
-                break;
-            case VEGGIE:
-                priorityMap.put(FoodPreference.VEGGIE, 1);
-                priorityMap.put(FoodPreference.VEGAN, 2);
-                priorityMap.put(FoodPreference.NONE, 3);
-                priorityMap.put(FoodPreference.MEAT, 4);
-                break;
-            case VEGAN:
-                priorityMap.put(FoodPreference.VEGAN, 1);
-                priorityMap.put(FoodPreference.VEGGIE, 2);
-                priorityMap.put(FoodPreference.NONE, 3);
-                priorityMap.put(FoodPreference.MEAT, 4);
-                break;
-        }
-        return priorityMap.getOrDefault(candidatePreference, Integer.MAX_VALUE);
-    }
-
-    /**
-     * For a given participant, sort the candidates according to age group.
-     * @param participant an input participant
-     * @param listOfParticipants the list of candidates for the participant
-     * @return a sorted list of candidates with favourable age group first.
-     */
-    private List<Participant> sortParticipantsBySameAgeGroupFirst(Participant participant, List<Participant> listOfParticipants) {
-        List<Participant> result = new ArrayList<>(listOfParticipants);
-        result.sort(Comparator.comparingInt(p -> Math.abs(p.getAgeGroup() - participant.getAgeGroup())));
-        return result;
-    }
-
-    /**
-     * For a given participant, sort the candidates according to gender.
-     * @param participant an input participant
-     * @param listOfParticipants the list of candidates for the participant
-     * @return a sorted list of candidates with different gender first.
-     */
-    private List<Participant> sortParticipantsByDifferentGenderFirst(Participant participant, List<Participant> listOfParticipants) {
-        List<Participant> sameGender = new ArrayList<>();
-        List<Participant> differentGender = new ArrayList<>();
-        for (Participant p : listOfParticipants) {
-            if (participant.getGender().equals(p.getGender()))
-                sameGender.add(p);
-            else
-                differentGender.add(p);
-        }
-        return Stream.concat(differentGender.stream(), sameGender.stream()).collect(Collectors.toList());
-    }
-
-
-    /**
-     * Find the food preference of the pair when two participants are matched together based on criteria 6.1 in specification.
-     * @param participant1 the first participant
-     * @param participant2 the second participant
-     * @return food preference for the pair
-     */
-    private FoodPreference findPairFoodPreference(Participant participant1, Participant participant2) {
-        if (participant1.getFoodPreference().equals(participant2.getFoodPreference()))
-            return participant1.getFoodPreference();
-        else if ((participant1.getFoodPreference().equals(FoodPreference.MEAT)) || (participant2.getFoodPreference().equals(FoodPreference.MEAT))) {
-            return FoodPreference.MEAT;
-        } else if ((participant1.getFoodPreference().equals(FoodPreference.NONE)) || (participant2.getFoodPreference().equals(FoodPreference.NONE)))  {
-            return FoodPreference.NONE;
-        } else
-            return FoodPreference.VEGAN;
-    }
-
     /**
      * Calculates the air distance between two locations.
      * @param location1 first given location
      * @param location2 second given location
      * @return euclidian distance between location1 and location2
      */
-    private Double findDistance(Location location1, Location location2) {
+    protected Double findDistance(Location location1, Location location2) {
         return Math.sqrt((location2.getLatitude() - location1.getLatitude()) * (location2.getLatitude() - location1.getLatitude())
                 + (location2.getLongitude() - location1.getLongitude()) * (location2.getLongitude() - location1.getLongitude()));
     }
@@ -461,6 +226,7 @@ public class SpinfoodEvent {
         System.out.println();
     }
 
+
     /**
      * An assisting method for the method createPairs, which forms pairs from participant lists 1 & 2 based on grouping and sorting.
      * @param participantList1 the first list of participants
@@ -480,25 +246,25 @@ public class SpinfoodEvent {
         if (restrictedToPriorityOnePreference) { // strict matching which priority 1 must be fulfilled
             if (foodPreference == 1) // criteria 6.1 & 6.6: we classify the groups further with food preference
                 for (FoodPreference preference : FoodPreference.values()) {
-                    groups1.add(findParticipantsWithSameFoodPreference(participantList1, preference));
-                    groups2.add(findParticipantsWithSameFoodPreference(participantList2, preference));
+                    groups1.add(PairAlgorithm.findParticipantsWithSameFoodPreference(participantList1, preference));
+                    groups2.add(PairAlgorithm.findParticipantsWithSameFoodPreference(participantList2, preference));
                 }
             if (ageDifference == 1) // criteria 6.7
                 for (int i = 0; i < 9; i++) {
-                    groups1.add(findParticipantsWithSameAgeGroup(participantList1, i));
-                    groups2.add(findParticipantsWithSameAgeGroup(participantList2, i));
+                    groups1.add(PairAlgorithm.findParticipantsWithSameAgeGroup(participantList1, i));
+                    groups2.add(PairAlgorithm.findParticipantsWithSameAgeGroup(participantList2, i));
                 }
             if (genderDiversity == 1) {// criteria 6.8
-                groups1.add(findParticipantsWithSameGender(participantList1, Gender.FEMALE));
+                groups1.add(PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.FEMALE));
                 groups2.add(Stream.concat(
-                                findParticipantsWithSameGender(participantList2, Gender.MALE).stream(),
-                                findParticipantsWithSameGender(participantList2, Gender.OTHER).stream())
+                                PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.MALE).stream(),
+                                PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.OTHER).stream())
                         .toList());
                 groups1.add(Stream.concat(
-                        findParticipantsWithSameGender(participantList1, Gender.MALE).stream(),
-                        findParticipantsWithSameGender(participantList1, Gender.OTHER).stream())
+                                PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.MALE).stream(),
+                                PairAlgorithm.findParticipantsWithSameGender(participantList1, Gender.OTHER).stream())
                         .toList());
-                groups2.add(findParticipantsWithSameGender(participantList2, Gender.FEMALE));
+                groups2.add(PairAlgorithm.findParticipantsWithSameGender(participantList2, Gender.FEMALE));
             }
         } else { // relaxed matching which priority 1 can be violated
             groups1.add(participantList1);
@@ -510,7 +276,7 @@ public class SpinfoodEvent {
                 if (PairAlgorithm.findParticipantsWithPartner(this.participants, this.pairs).contains(participant)) // skip if participant belongs to a pair already
                     continue;
                 Integer kitchenOwner = 1;
-                List<Participant> candidates = findValidCandidates(participant, groups2.get(j));
+                List<Participant> candidates = PairAlgorithm.findValidCandidates(participant, groups2.get(j));
                 candidates = PairAlgorithm.removeMatchedParticipants(candidates, this.pairs);
                 for (int i = 0; i < Math.min(candidates.size(),5); i++) {
                     System.out.println("Candidate "+ (i+1) + ": "
@@ -521,36 +287,36 @@ public class SpinfoodEvent {
                 }
                 if (foodPreference < ageDifference && foodPreference < genderDiversity) {
                     if (ageDifference < genderDiversity) {
-                        candidates = sortParticipantsByDifferentGenderFirst(participant, candidates);
-                        candidates = sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
                     } else {
-                        candidates = sortParticipantsBySameAgeGroupFirst(participant, candidates);
-                        candidates = sortParticipantsByDifferentGenderFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
                     }
                     if (!restrictedToPriorityOnePreference) // if restricted, the candidates would already contain those with same food preference only, no need to sort
-                        candidates = sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
 
                 } else if (ageDifference < foodPreference && ageDifference < genderDiversity) {
                     if (foodPreference < genderDiversity) {
-                        candidates = sortParticipantsByDifferentGenderFirst(participant, candidates);
-                        candidates = sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
                     } else {
-                        candidates = sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
-                        candidates = sortParticipantsByDifferentGenderFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
                     }
                     if (!restrictedToPriorityOnePreference)
-                        candidates = sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
 
                 } else {
                     if (foodPreference < ageDifference) {
-                        candidates = sortParticipantsBySameAgeGroupFirst(participant, candidates);
-                        candidates = sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
                     } else {
-                        candidates = sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
-                        candidates = sortParticipantsBySameAgeGroupFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsBySameAgeGroupFirst(participant, candidates);
                     }
                     if (!restrictedToPriorityOnePreference)
-                        candidates = sortParticipantsByDifferentGenderFirst(participant, candidates);
+                        candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
                 }
 
                 Participant partner = null;
@@ -564,7 +330,7 @@ public class SpinfoodEvent {
                     System.out.println("participant : " + participant.getName() + " " + participant.getFoodPreference() + " " + participant.getAge() + " " + participant.getGender() + " " + participant.getKitchen().getExists());
                     System.out.println("matched with: " + partner.getName() + " " + partner.getFoodPreference() + " " + partner.getAge() + " " + partner.getGender() + " " + partner.getKitchen());
                     System.out.println();
-                    this.pairs.add(new Pair(participant, partner, findPairFoodPreference(participant, partner), kitchenOwner==2));
+                    this.pairs.add(new Pair(participant, partner, PairAlgorithm.findPairFoodPreference(participant, partner), kitchenOwner==2));
                 }
 
             }
