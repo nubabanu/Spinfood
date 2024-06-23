@@ -73,7 +73,7 @@ public class Main {
 
          int pathLength = 0;
          int numberOfElements = 0;
-         char criteriaSet = 'C'; // choose a predefined set here or define a new set below
+         char criteriaSet = 'A'; // choose a predefined set here or define a new set below
 
          if (criteriaSet=='A') {
              foodPreference = 1;

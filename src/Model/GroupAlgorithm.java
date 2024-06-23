@@ -190,16 +190,13 @@ public class GroupAlgorithm {
         return 0;
     }
 
-    protected static Group handleCreateGroup(List<Pair> sortedPairs, Course course, int startIndex, List<Pair> eventPairs, List<Group> eventGroups) {
+    protected static void handleCreateGroup(List<Group> result, Map<Pair, Course> pairCourseMap, Pair p1, Pair p2, Pair p3, Course course, List<Pair> eventPairs, List<Group> eventGroups) {
         Group group = new Group(null, null, course, null);
-        Pair p1 = sortedPairs.get(startIndex);
-        Pair p2 = sortedPairs.get(startIndex + 1);
-        Pair p3 = sortedPairs.get(startIndex + 2);
-
-        GroupAlgorithm.findGroupFoodPreference(p1, p2, p3);
         group.getGroupPairs().add(p1);
         group.getGroupPairs().add(p2);
         group.getGroupPairs().add(p3);
+
+        findGroupFoodPreference(p1, p2, p3);
 
         if (checkIfPairCanCook(p1, course, eventPairs, eventGroups)) {
             group.setKitchenOwner(p1);
@@ -211,7 +208,22 @@ public class GroupAlgorithm {
             group.setKitchenOwner(p3);
             p3.setHasCooked(true);
         }
-        return group;
+
+        result.add(group);
+    }
+
+    protected static Map<Pair, Course> assignCourses(List<Pair> sortedPairs) {
+        Map<Pair, Course> pairCourseMap = new HashMap<>();
+        pairCourseMap.put(sortedPairs.get(0), Course.DESSERT);
+        pairCourseMap.put(sortedPairs.get(1), Course.DESSERT);
+        pairCourseMap.put(sortedPairs.get(2), Course.DESSERT);
+        pairCourseMap.put(sortedPairs.get(3), Course.MAIN);
+        pairCourseMap.put(sortedPairs.get(4), Course.MAIN);
+        pairCourseMap.put(sortedPairs.get(5), Course.MAIN);
+        pairCourseMap.put(sortedPairs.get(6), Course.APPETIZER);
+        pairCourseMap.put(sortedPairs.get(7), Course.APPETIZER);
+        pairCourseMap.put(sortedPairs.get(8), Course.APPETIZER);
+        return pairCourseMap;
     }
 
     protected static List<Pair> sortByPairFoodPreference(List<Pair> pairs) {
@@ -312,8 +324,8 @@ public class GroupAlgorithm {
 
         return getWeighting(foodPreference) * foodPreferenceScore
                 + getWeighting(ageDifference) * ageDifferenceScore
-//                + getWeighting(genderDiversity) * genderDiversityScore
-//                + getWeighting(pathLength) * pathLengthScore
+                + getWeighting(genderDiversity) * genderDiversityScore
+                + getWeighting(pathLength) * pathLengthScore
                 + getWeighting(numberOfElements) * numberOfElementsScore;
 //        return 0.0; // to remove optimization from algorithm
     }
@@ -322,6 +334,9 @@ public class GroupAlgorithm {
                                               int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements,
                                               Location partyLocation) {
         while (cluster.size() < 9 && !validCandidates.isEmpty()) {
+            // shuffle the list to allow more flexibility in finding possible pairs
+            Collections.shuffle(validCandidates);
+
             // Sort validCandidates based on the scoring method
             validCandidates.sort(Comparator.comparingDouble((Pair pair)
                     -> calculatePairScore(pair, cluster, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements, partyLocation)).reversed());

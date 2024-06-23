@@ -329,7 +329,6 @@ public class SpinfoodEvent {
 
 
     public void createGroups(int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
-        List<Group> result = new ArrayList<>();
         List<Pair> pairsWithoutGroups = GroupAlgorithm.findPairsWithoutGroups(this.pairs, this.groups);
         List<Pair> availablePairs = new ArrayList<>();
         Map<Kitchen, Integer> kitchenCounter = new HashMap<>();
@@ -343,46 +342,56 @@ public class SpinfoodEvent {
             }
         }
 
-        if (foodPreference < ageDifference) {
-            availablePairs = GroupAlgorithm.sortByAverageAgeGroup(availablePairs);
-            availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
-        } else {
-            availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
-            availablePairs = GroupAlgorithm.sortByAverageAgeGroup(availablePairs);
-        }
+//        if (foodPreference < ageDifference) {
+//            availablePairs = GroupAlgorithm.sortByAverageAgeGroup(availablePairs);
+//            availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
+//        } else {
+//            availablePairs = GroupAlgorithm.sortByPairFoodPreference(availablePairs);
+//            availablePairs = GroupAlgorithm.sortByAverageAgeGroup(availablePairs);
+//        }
 
-        while (availablePairs.size() >= 9) { // we always maximize the numberOfElements
+        int countUnsuccessful = 0;
+        while ((availablePairs.size() >= 9) && countUnsuccessful <= 1000) { // we always maximize the numberOfElements
             List<Pair> cluster = new ArrayList<>();
             Pair p = availablePairs.remove(0);
             cluster.add(p);
 
             List<Pair> validCandidates = GroupAlgorithm.findValidCandidatesForGroups(p, availablePairs, this.pairs);
+
+            // find pairs for the cluster
             GroupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, this.pairs, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements, this.afterDinnerPartyLocation);
 
-            if (cluster.size() == 9) {
+            List<Group> result = new ArrayList<>();
+            boolean successful = true;
+            if (cluster.size() != 9)
+                successful = false;
+            else {
                 List<Pair> sortedPairs = cluster.stream()
-                        .sorted((pair1, pair2) -> {
-                            Double distance1 = findDistance(pair1.getKitchenLocation(), afterDinnerPartyLocation);
-                            Double distance2 = findDistance(pair2.getKitchenLocation(), afterDinnerPartyLocation);
-                            return distance1.compareTo(distance2);
-                        })
+                        .sorted(Comparator.comparing(pair -> findDistance(pair.getKitchenLocation(), afterDinnerPartyLocation)))
                         .collect(Collectors.toList());
+                Map<Pair, Course> pairCourseMap = GroupAlgorithm.assignCourses(sortedPairs);
 
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.APPETIZER, 0, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.APPETIZER, 3, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.APPETIZER, 6, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.MAIN, 0, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.MAIN, 3, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.MAIN, 6, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.DESSERT, 0, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.DESSERT, 3, this.pairs, this.groups));
-                result.add(GroupAlgorithm.handleCreateGroup(sortedPairs, Course.DESSERT, 6, this.pairs, this.groups));
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(6), sortedPairs.get(0), sortedPairs.get(3), Course.APPETIZER, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(7), sortedPairs.get(1), sortedPairs.get(4), Course.APPETIZER, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(8), sortedPairs.get(2), sortedPairs.get(5), Course.APPETIZER, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(3), sortedPairs.get(1), sortedPairs.get(8), Course.MAIN, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(4), sortedPairs.get(2), sortedPairs.get(6), Course.MAIN, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(5), sortedPairs.get(0), sortedPairs.get(7), Course.MAIN, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(0), sortedPairs.get(4), sortedPairs.get(8), Course.DESSERT, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(1), sortedPairs.get(6), sortedPairs.get(5), Course.DESSERT, this.pairs, this.groups);
+                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(2), sortedPairs.get(3), sortedPairs.get(7), Course.DESSERT, this.pairs, this.groups);
 
+                for (Group group : result)
+                    if (group.getKitchenOwner() == null)
+                        successful = false;
+            }
+
+            if (successful) {
                 availablePairs.removeAll(cluster);
                 this.groups.addAll(result);
-                result.clear();
+                countUnsuccessful = 0;
             } else {
-                availablePairs.addAll(cluster);
+                countUnsuccessful++;
             }
         }
     }
