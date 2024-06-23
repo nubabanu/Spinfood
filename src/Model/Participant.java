@@ -96,9 +96,9 @@ public class Participant {
     }
 
     public int getFoodPreferenceValue() {
-        if (this.foodPreference == FoodPreference.NONE)
+        if (this.foodPreference == FoodPreference.MEAT)
             return -1;
-        else if (this.foodPreference == FoodPreference.MEAT)
+        else if (this.foodPreference == FoodPreference.NONE)
             return 0;
         else if (this.foodPreference == FoodPreference.VEGGIE)
             return 1;

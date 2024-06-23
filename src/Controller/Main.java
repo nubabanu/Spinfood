@@ -73,7 +73,7 @@ public class Main {
 
          int pathLength = 0;
          int numberOfElements = 0;
-         char criteriaSet = 'A';
+         char criteriaSet = 'C'; // choose a predefined set here or define a new set below
 
          if (criteriaSet=='A') {
              foodPreference = 1;
@@ -93,9 +93,20 @@ public class Main {
              genderDiversity = 1;
              pathLength = 4;
              numberOfElements = 5;
+         } else { // define own new set here.
+             foodPreference = 1;
+             ageDifference = 2;
+             genderDiversity = 3;
+             pathLength = 4;
+             numberOfElements = 5;
          }
 
          event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
+//         event1.numberTheGroups();
+//         for (Model.Group group : event1.getGroups()) {
+//             System.out.print(group.getCourse() + " Group " + group.getNumber() + " has kitchen owner: ");
+//             System.out.println(group.getKitchenOwner().getKitchenOwner().getName());
+//         }
          event1.showMetricsOfGroups();
          event1.numberTheGroups();
 

@@ -295,7 +295,7 @@ public class SpinfoodEvent {
                 content.append(appetizerGroupNumber != null ? appetizerGroupNumber : "").append(";");
                 content.append(mainGroupNumber != null ? mainGroupNumber : "").append(";");
                 content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(";");
-                content.append(pair.getKitchenOwner()).append(";");
+                content.append(pair.getPariticipant2IsKitchenOwner()).append(";");
 
 
                 for(Group group : groups) {
@@ -357,7 +357,7 @@ public class SpinfoodEvent {
             cluster.add(p);
 
             List<Pair> validCandidates = GroupAlgorithm.findValidCandidatesForGroups(p, availablePairs, this.pairs);
-            GroupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, this.pairs, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
+            GroupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, this.pairs, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements, this.afterDinnerPartyLocation);
 
             if (cluster.size() == 9) {
                 List<Pair> sortedPairs = cluster.stream()

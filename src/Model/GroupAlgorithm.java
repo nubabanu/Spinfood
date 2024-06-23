@@ -1,6 +1,10 @@
 package Model;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static Model.SpinfoodEvent.findDistance;
 
 public class GroupAlgorithm {
 
@@ -85,9 +89,9 @@ public class GroupAlgorithm {
             if (kitchenCount(p.getKitchen(), eventPairs) > 2) {
                 valid = false;
             }
-            if (Math.abs(pair.getAverageAgeGroup() - p.getAverageAgeGroup()) > 1) {
-                valid = false;
-            }
+//            if (Math.abs(pair.getAverageAgeGroup() - p.getAverageAgeGroup()) > 1) {
+//                valid = false;
+//            }
             if (valid)
                 result.add(p);
         }
@@ -240,29 +244,87 @@ public class GroupAlgorithm {
         return pairs;
     }
 
-    private static int calculatePairScore(Pair pair, List<Pair> cluster, int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
-        int score = 0;
-
-//        // Score based on food preference
-//        score += foodPreference * getFoodPreferenceRank(pair.getFoodPreference());
-//
-//        // Score based on age difference
-//        double averageAgeGroup = cluster.stream().mapToDouble(Pair::getAverageAgeGroup).average().orElse(0);
-//        score += ageDifference * Math.abs(pair.getAverageAgeGroup() - averageAgeGroup);
-//
-//        // Score based on gender diversity
-//        double averageFemaleProportion = cluster.stream().mapToDouble(Pair::getFemaleProportion).average().orElse(0);
-//        score += genderDiversity * Math.abs(pair.getFemaleProportion() - averageFemaleProportion);
-
-        // You can add scoring for pathLength and numberOfElements if required
-
-        return score;
+    private static double clusterAverageFoodPreferenceValue(List<Pair> cluster) {
+        double sum = 0.0;
+        for (Pair pair : cluster)
+            sum += pair.getAverageFoodPreferenceValue();
+        return sum / cluster.size();
     }
 
-    protected static void findPairsForCluster(List<Pair> validCandidates, List<Pair> cluster, List<Pair> availablePairs, List<Pair> eventPairs, int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
+    private static double clusterAverageAgeGroup(List<Pair> cluster) {
+        double sum = 0.0;
+        for (Pair pair : cluster)
+            sum += pair.getAverageAgeGroup();
+        return sum / cluster.size();
+    }
+
+    private static double clusterFemaleProportion(List<Pair> cluster) {
+        double sum = 0.0;
+        for (Pair pair : cluster)
+            sum += Metrics.measurePairFemaleProportion(pair);
+        return sum / cluster.size();
+    }
+
+    private static double clusterMaxDistance(List<Pair> cluster, Location partyLocation) {
+        double maxDistance = 0.0;
+        for (Pair pair : cluster) {
+            double pairDistance = findDistance(pair.getKitchenLocation(), partyLocation);
+            if (pairDistance > maxDistance)
+                maxDistance = pairDistance;
+        }
+        return maxDistance;
+    }
+
+    private static double getPathLengthScore(List<Pair> oldCluster, List<Pair> newCluster, Location partyLocation) {
+        double newDistance = clusterMaxDistance(newCluster, partyLocation);
+        double oldDistance = clusterMaxDistance(oldCluster, partyLocation);
+        if (newDistance <= oldDistance) // no increase in distance
+            return 1.0;
+        else if ((newDistance - oldDistance) > oldDistance) // more than double the old distance
+            return 0.0;
+        else return 1 - (newDistance - oldDistance) / oldDistance;
+    }
+
+    private static double getWeighting(int givenPriority) {
+        //   1st criteria * 60%
+        // + 2nd criteria * 25%
+        // + 3rd criteria * 10%
+        // + 4th criteria *  5% = overall score between 0 and 1
+        switch (givenPriority) {
+            case 1: return 0.6;
+            case 2: return 0.25;
+            case 3: return 0.1;
+            case 4: return 0.05;
+            default: return 0;
+        }
+    }
+
+    private static double calculatePairScore(Pair newPairCandidate, List<Pair> cluster,
+                                             int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements, Location partyLocation) {
+
+        // calculate point between 0 and 1 for each criteria (We take 4 criteria: foodPreference, ageDifference, genderDiversity, pathLength)
+        double foodPreferenceScore = 1 - Math.abs(clusterAverageFoodPreferenceValue(cluster) - newPairCandidate.getAverageFoodPreferenceValue()) / 3; // maximum deviation is 3
+        double ageDifferenceScore = 1 - Math.abs(clusterAverageAgeGroup(cluster) - newPairCandidate.getAverageAgeGroup()) / 8; // maximum deviation is 8
+        List<Pair> newCluster = Stream.concat(cluster.stream(), Stream.of(newPairCandidate)).collect(Collectors.toList());
+        double genderDiversityScore = 1 - 2 * Math.abs(0.5 - clusterFemaleProportion(newCluster)); // maximum deviation is 0.5
+        double pathLengthScore = getPathLengthScore(cluster, newCluster, partyLocation);
+        double numberOfElementsScore = 1.0;
+
+        return getWeighting(foodPreference) * foodPreferenceScore
+                + getWeighting(ageDifference) * ageDifferenceScore
+//                + getWeighting(genderDiversity) * genderDiversityScore
+//                + getWeighting(pathLength) * pathLengthScore
+                + getWeighting(numberOfElements) * numberOfElementsScore;
+//        return 0.0; // to remove optimization from algorithm
+    }
+
+    protected static void findPairsForCluster(List<Pair> validCandidates, List<Pair> cluster, List<Pair> availablePairs, List<Pair> eventPairs,
+                                              int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements,
+                                              Location partyLocation) {
         while (cluster.size() < 9 && !validCandidates.isEmpty()) {
             // Sort validCandidates based on the scoring method
-            validCandidates.sort(Comparator.comparingInt(pair -> calculatePairScore(pair, cluster, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements)));
+            validCandidates.sort(Comparator.comparingDouble((Pair pair)
+                    -> calculatePairScore(pair, cluster, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements, partyLocation)).reversed());
 
             // Use an iterator to safely remove elements during iteration
             Iterator<Pair> iterator = validCandidates.iterator();
