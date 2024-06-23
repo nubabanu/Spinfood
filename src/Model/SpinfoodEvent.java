@@ -351,26 +351,14 @@ public class SpinfoodEvent {
             availablePairs = GroupAlgorithm.sortByAverageAgeGroup(availablePairs);
         }
 
-        while (availablePairs.size() >= 9) {
+        while (availablePairs.size() >= 9) { // we always maximize the numberOfElements
             List<Pair> cluster = new ArrayList<>();
             Pair p = availablePairs.remove(0);
             cluster.add(p);
 
             List<Pair> validCandidates = GroupAlgorithm.findValidCandidatesForGroups(p, availablePairs, this.pairs);
-            for (Pair pair : validCandidates) {
-                if (cluster.size() < 9) {
-                    boolean canAdd = true;
-                    for (Pair p2 : cluster) {
-                        if (!GroupAlgorithm.findValidCandidatesForGroups(p2, availablePairs, this.pairs).contains(pair)) {
-                            canAdd = false;
-                            break;
-                        }
-                    }
-                    if (canAdd) {
-                        cluster.add(pair);
-                    }
-                }
-            }
+            GroupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, this.pairs, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
+
             if (cluster.size() == 9) {
                 List<Pair> sortedPairs = cluster.stream()
                         .sorted((pair1, pair2) -> {
@@ -458,7 +446,7 @@ public class SpinfoodEvent {
         System.out.println("Average Age Difference: " + totalAgeDifference / this.groups.size());
         System.out.println("Average Food Preference Deviation: " + totalPreferenceDeviation / this.groups.size());
         System.out.println("Average Gender Diversity: " + totalGenderDiversity / this.groups.size());
-        System.out.println("=========================================================");
+        System.out.println("==========================================================");
     }
 
 

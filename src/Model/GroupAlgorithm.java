@@ -1,9 +1,6 @@
 package Model;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 public class GroupAlgorithm {
 
@@ -242,4 +239,56 @@ public class GroupAlgorithm {
         Collections.sort(pairs, ageGroupComparator);
         return pairs;
     }
+
+    private static int calculatePairScore(Pair pair, List<Pair> cluster, int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
+        int score = 0;
+
+//        // Score based on food preference
+//        score += foodPreference * getFoodPreferenceRank(pair.getFoodPreference());
+//
+//        // Score based on age difference
+//        double averageAgeGroup = cluster.stream().mapToDouble(Pair::getAverageAgeGroup).average().orElse(0);
+//        score += ageDifference * Math.abs(pair.getAverageAgeGroup() - averageAgeGroup);
+//
+//        // Score based on gender diversity
+//        double averageFemaleProportion = cluster.stream().mapToDouble(Pair::getFemaleProportion).average().orElse(0);
+//        score += genderDiversity * Math.abs(pair.getFemaleProportion() - averageFemaleProportion);
+
+        // You can add scoring for pathLength and numberOfElements if required
+
+        return score;
+    }
+
+    protected static void findPairsForCluster(List<Pair> validCandidates, List<Pair> cluster, List<Pair> availablePairs, List<Pair> eventPairs, int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
+        while (cluster.size() < 9 && !validCandidates.isEmpty()) {
+            // Sort validCandidates based on the scoring method
+            validCandidates.sort(Comparator.comparingInt(pair -> calculatePairScore(pair, cluster, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements)));
+
+            // Use an iterator to safely remove elements during iteration
+            Iterator<Pair> iterator = validCandidates.iterator();
+
+            while (cluster.size() < 9 && iterator.hasNext()) {
+                Pair bestPair = iterator.next();
+                boolean canAdd = true;
+
+                // Check if the best pair can be added to the cluster
+                for (Pair existingPair : cluster) {
+                    if (!GroupAlgorithm.findValidCandidatesForGroups(existingPair, availablePairs, eventPairs).contains(bestPair)) {
+                        canAdd = false;
+                        break;
+                    }
+                }
+
+                if (canAdd) {
+                    cluster.add(bestPair);
+                    iterator.remove();
+                    break; // Exit the while loop to sort and iterate again
+                } else {
+                    // If the pair cannot be added, just remove it from the iterator
+                    iterator.remove();
+                }
+            }
+        }
+    }
+
 }
