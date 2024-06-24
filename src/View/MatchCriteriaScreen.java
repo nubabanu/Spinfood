@@ -156,8 +156,10 @@ public class MatchCriteriaScreen extends JFrame {
         continueButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String filepath = "Daten/output.csv";  // 配对数据文件的路径
-                new PairListScreen(messages, filepath); // 打开新的窗口并传递文件路径
+
+                String participantFilePath = "/Users/ziyan/Desktop/sp24_gruppe2_alie_laic_sicim/Daten/teilnehmerliste.csv";
+                String locationFilePath = "/Users/ziyan/Desktop/sp24_gruppe2_alie_laic_sicim/Daten/teilnehmerliste.csv";
+                new PairListScreen(messages, participantFilePath, locationFilePath);
                 confirmationDialog.dispose();
                 dispose();
             }

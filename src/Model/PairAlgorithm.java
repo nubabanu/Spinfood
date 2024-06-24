@@ -266,7 +266,7 @@ public class PairAlgorithm {
      * @param genderDiversity the priority for gender diversity
      * @param restrictedToPriorityOnePreference if the matching is strictly restricted to the priority-1-preference
      */
-    protected static void handlePairMatchingWithPreference(List<Participant> participantList1, List<Participant> participantList2,
+    public static void handlePairMatchingWithPreference(List<Participant> participantList1, List<Participant> participantList2,
                                                   int foodPreference,  int ageDifference, int genderDiversity, boolean restrictedToPriorityOnePreference, SpinfoodEvent event) {
         participantList1 = PairAlgorithm.removeMatchedParticipants(participantList1, event.getPairs());
         participantList2 = PairAlgorithm.removeMatchedParticipants(participantList2, event.getPairs());
