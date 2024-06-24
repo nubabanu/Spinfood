@@ -15,6 +15,7 @@ public class Participant {
     private Integer age;
     private Gender gender;
     private Kitchen kitchen;
+    private boolean cancelled = false;
 
 
 
@@ -104,4 +105,7 @@ public class Participant {
             return 1;
         else return 2; // VEGAN
     }
+    public boolean isCancelled() { return cancelled; }
+
+    public void setCancelled() { this.cancelled = cancelled; }
 }
