@@ -332,6 +332,23 @@ public class SpinfoodEvent {
     }
 
 
+    /**
+     * Organizes pairs without existing groups into new groups based on specified criteria.
+     * The method evaluates pairs based on their kitchen assignment to limit the selection,
+     * then attempts to form groups by evaluating their compatibility in terms of food preference,
+     * age difference, gender diversity, and path length to an after-dinner location.
+     *
+     * Groups are formed to maximize the number of elements while maintaining the set criteria.
+     * The grouping process continues until it either runs out of viable pairs or exceeds
+     * a set number of unsuccessful attempts to form a new group.
+     *
+     * Parameters:
+     * @param foodPreference        Weight or priority given to matching food preferences within the group.
+     * @param ageDifference         Weight or priority given to minimizing age differences within the group.
+     * @param genderDiversity       Weight or priority given to achieving gender diversity within the group.
+     * @param pathLength            Weight or priority given to minimizing the path length to a common destination.
+     * @param numberOfElements      The desired number of elements (pairs) in each group to be formed.
+     */
     public void createGroups(int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
         List<Pair> pairsWithoutGroups = GroupAlgorithm.findPairsWithoutGroups(this.pairs, this.groups);
         List<Pair> availablePairs = new ArrayList<>();
@@ -401,6 +418,20 @@ public class SpinfoodEvent {
     }
 
 
+    /**
+     * Prints metrics related to groups and their characteristics. Metrics include:
+     * - Count of groups per course type (Appetizer, Main, Dessert).
+     * - Total and average path lengths for pairs within groups.
+     * - Standard deviation of path lengths to measure dispersion.
+     * - Average age difference, food preference deviation, and gender diversity across all groups.
+     *
+     * The method iterates over all groups to calculate the counts of different course types,
+     * and uses helper methods from the Metrics class to compute age differences, preference deviations,
+     * and gender diversity values. It also calculates path length metrics for pairs within groups,
+     * including total path length, average path length, and the standard deviation of path lengths.
+     *
+     * Outputs are printed directly to the console.
+     */
     public void showMetricsOfGroups() {
         System.out.println("====================Metrics of Groups=====================");
 
@@ -462,6 +493,15 @@ public class SpinfoodEvent {
         System.out.println("==========================================================");
     }
 
+    /**
+     * Retrieves all participants marked as cancelled from a list of participants.
+     * This method iterates over the participants, checks if they are marked as cancelled,
+     * and if so, adds them to a list of cancelling participants.
+     * It then processes these cancelling participants by updating or removing pairs
+     * they are involved in.
+     *
+     * @return A list of participants that are marked as cancelled.
+     */
     public List<Participant> findCancellingParticipants() {
         List<Participant> cancellingParticipant = new ArrayList<>();
         for (Participant p : this.participants) {
@@ -473,6 +513,15 @@ public class SpinfoodEvent {
         return cancellingParticipant;
     }
 
+    /**
+     * Handles the effects on pairs when certain participants are cancelling.
+     * This method checks each pair to determine if it contains a cancelling participant.
+     * Depending on the registration status of the pair and whether other participants
+     * in the pair are also cancelling, it either schedules the pair for removal
+     * or schedules the participant in the pair to be replaced.
+     *
+     * @param cancelling The list of participants that are cancelling.
+     */
     public void handleCancellingParticipant(List<Participant> cancelling) {
         List<Pair> pairsToRemove = new ArrayList<>();
         Map<Pair, Participant> participantsToReplace = new HashMap<>();
@@ -505,6 +554,14 @@ public class SpinfoodEvent {
     }
 
 
+    /**
+     * Replaces a specified pair with another pair from the successor pairs list if possible.
+     * If no suitable replacement is found, the pair is removed from the group it belongs to,
+     * and all related pairs are added to the successor pairs list.
+     * This method modifies the group and pair structure based on the availability of successor pairs.
+     *
+     * @param cancellingPair The pair that needs to be replaced due to cancellation.
+     */
     private void replacePair(Pair cancellingPair) {
         List<Pair> remainingPairs = new ArrayList<>();
         List<Group> remainingGroups = new ArrayList<>();
@@ -538,6 +595,15 @@ public class SpinfoodEvent {
         }
     }
 
+    /**
+     * Replaces a cancelling participant in a pair with a suitable new participant
+     * from the list of successor participants if available. If no replacement is available,
+     * the pair is removed entirely. The method adjusts the participants within the pair
+     * based on which participant is cancelling and updates the list of successor participants.
+     *
+     * @param pair The pair containing the participant to be replaced.
+     * @param cancellingPar The participant within the pair that is cancelling.
+     */
     private void replaceParticipant(Pair pair, Participant cancellingPar) {
         boolean remainingParIsFirstPar = false;
         Participant remainingPar;
