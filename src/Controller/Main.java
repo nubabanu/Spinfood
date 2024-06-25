@@ -1,8 +1,10 @@
 package Controller;
 
 import Model.Location;
+import Model.Pair;
 import Model.SpinfoodEvent;
 import View.GUI;
+import View.PairListCompair;
 ///import View.StartWindow;
 //import View.StartWindow;
 
@@ -120,6 +122,9 @@ public class Main {
         });
 
 
+
+
+
         event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
         event1.showMetricsOfGroups();
         event1.numberTheGroups();
@@ -138,4 +143,9 @@ public class Main {
     public static ResourceBundle getMessages() {
         return messages;
     }
+    private static void comparePairLists(List<Pair> pairsList1, List<Pair> pairsList2) {
+        PairListCompair comparisonGUI = new PairListCompair(pairsList1, pairsList2);
+        comparisonGUI.setVisible(true);
+    }
 }
+
