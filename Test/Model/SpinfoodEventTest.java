@@ -11,6 +11,21 @@ import static org.junit.jupiter.api.Assertions.*;
 class SpinfoodEventTest {
 
     private SpinfoodEvent spinfoodEvent;
+    Participant Alice = new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
+    Participant Bob = new Participant("2", "Bob", FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.718914539788807, 50.590899839788804));
+    Participant Jane = new Participant("3", "Jane", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
+    Participant Joe = new Participant("4", "Joe", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555808, 50.5941282715559));
+    Participant Zuhal = new Participant("5", "Zuhal", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555831, 50.5941282715531));
+    Participant Numan = new Participant("6", "Numan", FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555862, 50.5941282715562));
+    Participant Dilek = new Participant("7", "Dilek", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
+    Participant Ali = new Participant("8", "Ali", FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
+
+
+    Pair pair1 = new Pair(Alice, Bob, FoodPreference.MEAT, false);
+    Pair pair2 = new Pair(Jane, Joe, FoodPreference.MEAT, false);
+    Pair pair3 = new Pair(Zuhal, Numan, FoodPreference.MEAT, false);
+    Pair pair4 = new Pair(Dilek, Ali, FoodPreference.MEAT, false);
+    Group group = new Group(Arrays.asList(pair1,pair2,pair3), FoodPreference.MEAT, Course.APPETIZER,pair2);
 
     @BeforeEach
     public void setUp() {
@@ -230,7 +245,7 @@ class SpinfoodEventTest {
     }
 
     /**
-     * Test to ensure each pair has a number assigned to it
+     * Test to ensure each pair1 has a number assigned to it
      */
     @Test
     public void shouldTestNumberThePairs() {
@@ -242,6 +257,85 @@ class SpinfoodEventTest {
             assertEquals(i + 1, spinfoodEvent.getPairs().get(i).getNumber());
         }
     }
+    @Test
+    public void testHandleCancellingSingleParticipant_AvailableSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        List<Participant> cancelling = new ArrayList<>();
+        List<Participant> list = new ArrayList<>();
+        list.add(Jane);
+        spinfoodEvent.setSuccessorParticipants(list);
+        cancelling.add(Alice);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertTrue(pair1.getParticipants().contains(Bob) && pair1.getParticipants().contains(Jane) && !pair1.getParticipants().contains(Alice));
+        assertTrue(spinfoodEvent.getPairs().contains(pair1));
+    }
+    @Test
+    public void testHandleCancellingSingleParticipant_NoAvailableSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        List<Participant> cancelling = new ArrayList<>();
+        List<Participant> list = new ArrayList<>();
+        list.add(Joe);
+        spinfoodEvent.setSuccessorParticipants(list);
+        cancelling.add(Alice);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertTrue(pair1.getParticipants().contains(Bob) && !pair1.getParticipants().contains(Joe) && !pair1.getParticipants().contains(Alice));
+        assertFalse(spinfoodEvent.getPairs().contains(pair1));
+    }
+    @Test
+    public void testHandleCancellingPair_AvailableSuccessor() {
+        pair1.setRegisteredAsPair(true);
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        List<Pair> list2 = new ArrayList<>();
+        list2.add(pair4);
+        spinfoodEvent.setSuccessorPairs(list2);
+
+        List<Participant> cancelling = new ArrayList<>();
+        cancelling.add(Alice);
+        cancelling.add(Bob);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertFalse(group.getGroupPairs().contains(pair1));
+        assertTrue(group.getGroupPairs().contains(pair4));
+    }
+
+    @Test
+    public void testHandleCancellingPair_NoAvailableSuccessor() {
+        pair1.setRegisteredAsPair(true);
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        List<Participant> cancelling = new ArrayList<>();
+        cancelling.add(Alice);
+        cancelling.add(Bob);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertFalse(group.getGroupPairs().contains(pair1));
+        assertFalse(spinfoodEvent.getGroups().contains(group));
+    }
+
+
 
 
 

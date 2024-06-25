@@ -9,7 +9,7 @@ import java.util.List;
  */
 public class Group {
     private Course course;
-    private FoodPreference foodPreference;// 6.1 "Für die Wahl des Gerichts einer Gruppe ist die Hauptessensvorliebe der Gruppe entscheidend."
+    private FoodPreference foodPreference;
     private List<Pair> groupPairs;
     private Integer number;
     private Pair kitchenOwner;

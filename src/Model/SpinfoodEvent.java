@@ -18,8 +18,8 @@ public class SpinfoodEvent {
     private List<Pair> pairs;
     private List<Group> groups;
     private final Location afterDinnerPartyLocation;
-    private List<Pair> successorPairs;
-    private List<Participant> successorParticipants;
+    private List<Pair> successorPairs = new ArrayList<>();
+    private List<Participant> successorParticipants = new ArrayList<>();
 
     public SpinfoodEvent(Location location) {
         this.participants = new ArrayList<>();
@@ -67,8 +67,10 @@ public class SpinfoodEvent {
     }
 
     public List<Participant> getSuccessorParticipants() { return PairAlgorithm.findParticipantsWithoutPartner(participants, pairs); }
+    public void setSuccessorParticipants(List<Participant> successorParticipants) { this.successorParticipants = successorParticipants; }
 
     public List<Pair> getSuccessorPairs() { return GroupAlgorithm.findPairsWithoutGroups(this.pairs, this.groups); }
+    public void setSuccessorPairs(List<Pair> successorPairs) { this.successorPairs = successorPairs; }
 
     /**
      * This function takes in parameters of a potential new kitchen and compares with the existing kitchens list.
@@ -467,30 +469,41 @@ public class SpinfoodEvent {
                 cancellingParticipant.add(p);
             }
         }
-        handelCancellingParticipant(cancellingParticipant);
+        handleCancellingParticipant(cancellingParticipant);
         return cancellingParticipant;
     }
 
-    public void handelCancellingParticipant(List<Participant> cancelling) {
+    public void handleCancellingParticipant(List<Participant> cancelling) {
+        List<Pair> pairsToRemove = new ArrayList<>();
+        Map<Pair, Participant> participantsToReplace = new HashMap<>();
+
         for (Participant par : cancelling) {
             for (Pair pair : pairs) {
                 if (pair.getParticipants().contains(par)) {
                     if (!pair.isRegisteredAsPair()) {
-                        replaceParticipant(pair, par);
+                        participantsToReplace.put(pair, par);
                     } else if (cancelling.containsAll(pair.getParticipants())) {
-                        replacePair(pair);
-                    } else if (cancelling.contains(pair.getParticipant1())) {
-                        //?????????
-                        replaceParticipant(pair, par);
-                    } else if (cancelling.contains(pair.getParticipant2())) {
-                        //????????
-                        replaceParticipant(pair, par);
+                        if(!pairsToRemove.contains(pair)) pairsToRemove.add(pair);
+                    } else {
+                        if (cancelling.contains(pair.getParticipant1()) || cancelling.contains(pair.getParticipant2())) {
+                            participantsToReplace.put(pair, par);
+                        }
                     }
                 }
             }
         }
 
+        // Remove pairs
+        for (Pair pair : pairsToRemove) {
+            replacePair(pair);
+        }
+
+        // Update participants in pairs
+        for (Map.Entry<Pair, Participant> entry : participantsToReplace.entrySet()) {
+            replaceParticipant(entry.getKey(), entry.getValue());
+        }
     }
+
 
     private void replacePair(Pair cancellingPair) {
         List<Pair> remainingPairs = new ArrayList<>();
@@ -503,35 +516,51 @@ public class SpinfoodEvent {
                 remainingGroups.add(group);
             }
         }
-        List<Pair> candidatePairs = GroupAlgorithm.findValidCandidatesForGroups(remainingPairs.getFirst(), getSuccessorPairs(), this.pairs);
-        for (Pair pair : remainingPairs) {
-            candidatePairs.retainAll(GroupAlgorithm.findValidCandidatesForGroups(pair, getSuccessorPairs(), this.pairs));
-        }
-        if (!candidatePairs.isEmpty()) {
-            newPair = candidatePairs.getFirst();
-            for (Group group : remainingGroups) {
-                group.getGroupPairs().add(newPair);
+
+        if(!successorPairs.isEmpty()) {
+            List<Pair> candidatePairs = GroupAlgorithm.findValidCandidatesForGroups(remainingPairs.getFirst(), successorPairs, this.pairs);
+            for (Pair pair : remainingPairs) {
+                candidatePairs.retainAll(GroupAlgorithm.findValidCandidatesForGroups(pair, successorPairs, this.pairs));
             }
-            successorPairs.remove(newPair);
-        } else {
-            groups.remove(remainingGroups);
+            if (!candidatePairs.isEmpty()) {
+                newPair = candidatePairs.getFirst();
+                for (Group group : remainingGroups) {
+                    group.getGroupPairs().add(newPair);
+                }
+                successorPairs.remove(newPair);
+            } else {
+                groups.removeAll(remainingGroups);
+                successorPairs.addAll(remainingPairs);
+            }
+        }else {
+            groups.removeAll(remainingGroups);
             successorPairs.addAll(remainingPairs);
         }
     }
 
     private void replaceParticipant(Pair pair, Participant cancellingPar) {
+        boolean remainingParIsFirstPar = false;
         Participant remainingPar;
         Participant newParticipant;
         if (!pair.getParticipant1().equals(cancellingPar)) {
             remainingPar = pair.getParticipant1();
-        } else remainingPar = pair.getParticipant2();
+            pair.setParticipant2(null);
+            remainingParIsFirstPar = true;
+        } else {
+            remainingPar = pair.getParticipant2();
+            pair.setParticipant1(null);
+        }
 
-        pair.getParticipants().remove(cancellingPar);
-        List<Participant> availableSuccPar = PairAlgorithm.findValidCandidates(remainingPar, getSuccessorParticipants());
+
+        List<Participant> availableSuccPar = PairAlgorithm.findValidCandidates(remainingPar, successorParticipants);
 
         if (!availableSuccPar.isEmpty()) {
             newParticipant = availableSuccPar.getFirst();
-            pair.getParticipants().add(newParticipant);
+            if(remainingParIsFirstPar) {
+                pair.setParticipant2(newParticipant);
+            } else {
+                pair.setParticipant1(newParticipant);
+            }
             successorParticipants.remove(newParticipant);
         } else {
             pairs.remove(pair);
