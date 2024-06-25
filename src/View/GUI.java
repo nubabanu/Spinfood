@@ -6,9 +6,8 @@ import Model.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GUI extends JFrame {
@@ -65,6 +64,9 @@ public class GUI extends JFrame {
         JButton btnShowParticipantsWithoutPartner = new JButton("Participants Without Partner");
         buttonPanel.add(btnShowParticipantsWithoutPartner);
 
+        JButton btnComparePairs = new JButton("Compare Pairs"); // Button für den Paarvergleich
+        buttonPanel.add(btnComparePairs);
+
         // ComboBox für Kriterien erstellen
         Integer[] priorityOptions = {1, 2, 3};
         foodPreferenceComboBox = new JComboBox<>(priorityOptions);
@@ -101,6 +103,18 @@ public class GUI extends JFrame {
         btnShowParticipants.addActionListener(e -> showParticipants());
         btnCreatePairs.addActionListener(e -> createPairs());
         btnShowParticipantsWithoutPartner.addActionListener(e -> showParticipantsWithoutPartner());
+
+        // Action Listener für den Vergleich von Paaren hinzufügen
+        btnComparePairs.addActionListener(e -> {
+            if (event == null || event.getPairs().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please create pairs first.");
+                return;
+            }
+
+            // Beispiel: Vergleichen Sie die vorhandenen Paare mit einer neuen Liste von Paaren
+            List<Pair> newPairsList = generateNewPairs(); // Ersetzen Sie dies durch Ihre tatsächliche Logik zur Erstellung neuer Paare
+            comparePairLists(event.getPairs(), newPairsList);
+        });
     }
 
     // Methode zum Laden von Teilnehmern aus einer CSV-Datei
@@ -228,10 +242,57 @@ public class GUI extends JFrame {
                     pair.getParticipant2().getName(),
                     pair.getAverageFoodPreferenceValue(),
                     pair.getAgeDifference(),
-                    //pair.getGenderDiversity()
+                    // pair.getGenderDiversity()  // Uncomment if applicable
             });
         }
 
         pairTable.setModel(tableModel); // Set table model to pair table
     }
+
+    // Method to compare two lists of pairs visually
+    private void comparePairLists(List<Pair> pairsList1, List<Pair> pairsList2) {
+        PairListCompair comparisonGUI = new PairListCompair(pairsList1, pairsList2);
+        comparisonGUI.setVisible(true);
+    }
+
+    // Beispiel-Methode: Ersetzen Sie dies durch Ihre tatsächliche Logik zur Erstellung neuer Paare
+    // Beispiel-Methode: Ersetzen Sie dies durch Ihre tatsächliche Logik zur Erstellung neuer Paare
+    private List<Pair> generateNewPairs() {
+        // Beispiel: Erstelle hier eine neue Liste von Paaren basierend auf Ihren Algorithmen
+        List<Pair> newPairs = new ArrayList<>();
+
+        // Fügen Sie hier Ihre Logik hinzu, um neue Paare zu erstellen
+        // Zum Beispiel:
+        for (Participant participant : event.getParticipants()) {
+            // Hier können Sie Ihren Paarungsalgorithmus anwenden
+            // Beispiel: Zufällige Paarbildung
+            Participant partner = findRandomPartner(participant, event.getPairs());
+            if (partner != null) {
+                Pair pair = new Pair(participant, partner,null,true);
+                newPairs.add(pair);
+            }
+        }
+
+        return newPairs;
+    }
+
+    // Beispiel-Methode: Ersetzen Sie dies durch Ihren tatsächlichen Paarungsalgorithmus
+    private Participant findRandomPartner(Participant participant, List<Pair> existingPairs) {
+        // Beispiel: Finde einen zufälligen Partner, der noch keinen Partner hat
+        for (Participant other : event.getParticipants()) {
+            if (other != participant && !hasPartner(other, existingPairs)) {
+                return other;
+            }
+        }
+        return null;
+    }
+    private boolean hasPartner(Participant participant, List<Pair> pairs) {
+        for (Pair pair : pairs) {
+            if (pair.getParticipant1() == participant || pair.getParticipant2() == participant) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
