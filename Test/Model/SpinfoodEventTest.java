@@ -285,7 +285,6 @@ class SpinfoodEventTest {
     }
     @Test
     public void testHandleCancellingPair_AvailableSuccessor() {
-        pair1.setRegisteredAsPair(true);
         spinfoodEvent.getPairs().add(pair1);
         spinfoodEvent.getPairs().add(pair2);
         spinfoodEvent.getPairs().add(pair3);
@@ -312,8 +311,35 @@ class SpinfoodEventTest {
     }
 
     @Test
+    public void testHandleCancellingPair_AvailableSuccessor_KitchenOwnerCancels() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        List<Pair> list2 = new ArrayList<>();
+        list2.add(pair4);
+        spinfoodEvent.setSuccessorPairs(list2);
+
+        List<Participant> cancelling = new ArrayList<>();
+        cancelling.add(Jane);
+        cancelling.add(Joe);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertFalse(group.getGroupPairs().contains(pair2));
+        assertTrue(group.getGroupPairs().contains(pair4));
+        assertEquals(pair4, group.getKitchenOwner());
+    }
+
+    @Test
     public void testHandleCancellingPair_NoAvailableSuccessor() {
-        pair1.setRegisteredAsPair(true);
         spinfoodEvent.getPairs().add(pair1);
         spinfoodEvent.getPairs().add(pair2);
         spinfoodEvent.getPairs().add(pair3);

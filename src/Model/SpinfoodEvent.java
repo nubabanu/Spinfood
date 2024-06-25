@@ -529,9 +529,7 @@ public class SpinfoodEvent {
         for (Participant par : cancelling) {
             for (Pair pair : pairs) {
                 if (pair.getParticipants().contains(par)) {
-                    if (!pair.isRegisteredAsPair()) {
-                        participantsToReplace.put(pair, par);
-                    } else if (cancelling.containsAll(pair.getParticipants())) {
+                    if (cancelling.containsAll(pair.getParticipants())) {
                         if(!pairsToRemove.contains(pair)) pairsToRemove.add(pair);
                     } else {
                         if (cancelling.contains(pair.getParticipant1()) || cancelling.contains(pair.getParticipant2())) {
@@ -583,6 +581,7 @@ public class SpinfoodEvent {
                 newPair = candidatePairs.getFirst();
                 for (Group group : remainingGroups) {
                     group.getGroupPairs().add(newPair);
+                    if(group.getKitchenOwner().equals(cancellingPair)) group.setKitchenOwner(newPair);
                 }
                 successorPairs.remove(newPair);
             } else {
