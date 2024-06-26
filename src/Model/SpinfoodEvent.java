@@ -494,26 +494,6 @@ public class SpinfoodEvent {
     }
 
     /**
-     * Retrieves all participants marked as cancelled from a list of participants.
-     * This method iterates over the participants, checks if they are marked as cancelled,
-     * and if so, adds them to a list of cancelling participants.
-     * It then processes these cancelling participants by updating or removing pairs
-     * they are involved in.
-     *
-     * @return A list of participants that are marked as cancelled.
-     */
-    public List<Participant> findCancellingParticipants() {
-        List<Participant> cancellingParticipant = new ArrayList<>();
-        for (Participant p : this.participants) {
-            if(p.isCancelled()) {
-                cancellingParticipant.add(p);
-            }
-        }
-        handleCancellingParticipant(cancellingParticipant);
-        return cancellingParticipant;
-    }
-
-    /**
      * Handles the effects on pairs when certain participants are cancelling.
      * This method checks each pair to determine if it contains a cancelling participant.
      * Depending on the registration status of the pair and whether other participants

@@ -186,6 +186,32 @@ class SpinfoodEventTest {
         assertThrows(IllegalArgumentException.class, () -> spinfoodEvent.createInitialParticipantsAndPairs(inputList));
     }
 
+    /**
+     * Tests the findDistance method with typical location points.
+     * This test verifies that the calculated distance matches the expected result
+     * for a known distance between two points.
+     */
+    @Test
+    public void testFindDistance_Basic() {
+        Location location1 = new Location(10.0, 10.0);  // Example coordinates
+        Location location2 = new Location(20.0, 20.0);  // Example coordinates
+        Double expectedDistance = Math.sqrt(200);  // Calculated manually for known coordinates
+        Double result = spinfoodEvent.findDistance(location1, location2);
+        assertEquals(expectedDistance, result, 0.001);
+    }
+
+    /**
+     * Tests the findDistance method with identical locations.
+     * The distance between the same points should be zero.
+     */
+    @Test
+    public void testFindDistance_IdenticalLocations() {
+        Location location1 = new Location(25.0, 25.0);
+        Location location2 = new Location(25.0, 25.0);
+        Double expectedDistance = 0.0;
+        Double result = spinfoodEvent.findDistance(location1, location2);
+        assertEquals(expectedDistance, result, 0.0);
+    }
 
 
     /**
@@ -257,6 +283,12 @@ class SpinfoodEventTest {
             assertEquals(i + 1, spinfoodEvent.getPairs().get(i).getNumber());
         }
     }
+
+    /**
+     * Tests the handling of cancelling a single participant when a successor is available.
+     * This method verifies that after handling cancellation, the cancelled participant is replaced
+     * by the available successor in the pair and confirms that the pair still exists in the event's list of pairs.
+     */
     @Test
     public void testHandleCancellingSingleParticipant_AvailableSuccessor() {
         spinfoodEvent.getPairs().add(pair1);
@@ -270,6 +302,13 @@ class SpinfoodEventTest {
         assertTrue(pair1.getParticipants().contains(Bob) && pair1.getParticipants().contains(Jane) && !pair1.getParticipants().contains(Alice));
         assertTrue(spinfoodEvent.getPairs().contains(pair1));
     }
+
+    /**
+     * Tests the handling of cancelling a single participant when no available successor exists.
+     * This test ensures that when there is no successor to replace the cancelled participant,
+     * the pair does not contain the cancelled participant nor any successor, and that the pair is removed
+     * from the event's list of pairs.
+     */
     @Test
     public void testHandleCancellingSingleParticipant_NoAvailableSuccessor() {
         spinfoodEvent.getPairs().add(pair1);
@@ -283,6 +322,12 @@ class SpinfoodEventTest {
         assertTrue(pair1.getParticipants().contains(Bob) && !pair1.getParticipants().contains(Joe) && !pair1.getParticipants().contains(Alice));
         assertFalse(spinfoodEvent.getPairs().contains(pair1));
     }
+
+    /**
+     * Tests the handling of cancelling a pair of participants when a successor pair is available.
+     * Verifies that the original pair is successfully replaced by the successor pair within the group,
+     * and ensures the group no longer contains the original pair but includes the successor pair.
+     */
     @Test
     public void testHandleCancellingPair_AvailableSuccessor() {
         spinfoodEvent.getPairs().add(pair1);
@@ -310,6 +355,12 @@ class SpinfoodEventTest {
         assertTrue(group.getGroupPairs().contains(pair4));
     }
 
+
+    /**
+     * Tests the handling of a scenario where the kitchen owner cancels, and a successor pair is available.
+     * This method checks if the group correctly replaces the pair containing the kitchen owner with the successor pair,
+     * and updates the kitchen owner to the successor pair.
+     */
     @Test
     public void testHandleCancellingPair_AvailableSuccessor_KitchenOwnerCancels() {
         spinfoodEvent.getPairs().add(pair1);
@@ -338,6 +389,12 @@ class SpinfoodEventTest {
         assertEquals(pair4, group.getKitchenOwner());
     }
 
+
+    /**
+     * Tests the handling of cancelling a pair when no available successor pair exists.
+     * This method verifies that the group properly removes the cancelled pair and, if no more pairs can replace it,
+     * removes the entire group from the event's list of groups.
+     */
     @Test
     public void testHandleCancellingPair_NoAvailableSuccessor() {
         spinfoodEvent.getPairs().add(pair1);
