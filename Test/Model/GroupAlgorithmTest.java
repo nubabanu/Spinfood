@@ -12,6 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GroupAlgorithmTest {
+    GroupAlgorithm groupAlgorithm = new GroupAlgorithm();
     private SpinfoodEvent spinfoodEvent;
     private Pair pair1, pair2, pair3;
 
@@ -24,47 +25,46 @@ public class GroupAlgorithmTest {
      * Tests the getKitchenUsage method.
      * Verifies that the kitchen usage count is correct after pairs have cooked.
      */
-//    @Test
-//    public void testGetKitchenUsage() {
-//        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
-//        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
-//
-//        Participant participant1 = new Participant("1", "Person1", FoodPreference.MEAT, 25, Gender.MALE, kitchen1);
-//        Participant participant2 = new Participant("2", "Person2", FoodPreference.VEGAN, 30, Gender.FEMALE, kitchen1);
-//        Participant participant3 = new Participant("3", "Person3", FoodPreference.VEGGIE, 28, Gender.MALE, kitchen2);
-//
-//        Pair pair1 = new Pair(participant1, participant2, FoodPreference.VEGAN, false);
-//        Pair pair2 = new Pair(participant3, participant2, FoodPreference.VEGGIE, false);
-//
-//        pair1.setHasCooked(true);
-//        pair2.setHasCooked(true);
-//
-//        spinfoodEvent.getPairs().add(pair1);
-//        spinfoodEvent.getPairs().add(pair2);
-//
-//        assertEquals(1, spinfoodEvent.getKitchenUsage(kitchen1));
-//        assertEquals(1, spinfoodEvent.getKitchenUsage(kitchen2));
-//    }
+    @Test
+    public void testGetKitchenUsage() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+
+        Participant participant1 = new Participant("1", "Person1", FoodPreference.MEAT, 25, Gender.MALE, kitchen1);
+        Participant participant2 = new Participant("2", "Person2", FoodPreference.VEGAN, 30, Gender.FEMALE, kitchen1);
+        Participant participant3 = new Participant("3", "Person3", FoodPreference.VEGGIE, 28, Gender.MALE, kitchen2);
+
+        Pair pair1 = new Pair(participant1, participant2, FoodPreference.VEGAN, false);
+        Pair pair2 = new Pair(participant3, participant2, FoodPreference.VEGGIE, false);//
+        pair1.setHasCooked(true);
+        pair2.setHasCooked(true);
+
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+
+        assertEquals(1, groupAlgorithm.getKitchenUsage(kitchen1, spinfoodEvent.getPairs()));
+        assertEquals(1, groupAlgorithm.getKitchenUsage(kitchen2, spinfoodEvent.getPairs()));
+    }
 
     /**
      * Tests the findPairsWithoutGroups method.
      * Verifies that pairs without groups are correctly identified.
      */
-//    @Test
-//    public void testFindPairsWithoutGroups() {
-//        Course course = Course.APPETIZER;
-//
-//        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
-//        Participant participant1 = new Participant("1", "Person1", FoodPreference.MEAT, 25, Gender.MALE, kitchen1);
-//        Participant participant2 = new Participant("2", "Person2", FoodPreference.VEGAN, 30, Gender.FEMALE, kitchen1);
-//        Pair pair1 = new Pair(participant1, participant2, FoodPreference.VEGAN, false);
-//
-//        spinfoodEvent.getPairs().add(pair1);
-//
-//        List<Pair> result = spinfoodEvent.findPairsWithoutGroups();
-//        assertEquals(1, result.size());
-//        assertTrue(result.contains(pair1));
-//    }
+    @Test
+    public void testFindPairsWithoutGroups() {
+        Course course = Course.APPETIZER;
+
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Participant participant1 = new Participant("1", "Person1", FoodPreference.MEAT, 25, Gender.MALE, kitchen1);
+        Participant participant2 = new Participant("2", "Person2", FoodPreference.VEGAN, 30, Gender.FEMALE, kitchen1);
+        Pair pair1 = new Pair(participant1, participant2, FoodPreference.VEGAN, false);
+
+        spinfoodEvent.getPairs().add(pair1);
+
+        List<Pair> result = groupAlgorithm.findPairsWithoutGroups(spinfoodEvent.getPairs(), spinfoodEvent.getGroups());
+        assertEquals(1, result.size());
+        assertTrue(result.contains(pair1));
+    }
 
     /**
      * Tests the method to find pairs already seen by a specific pair.
