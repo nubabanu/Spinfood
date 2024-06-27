@@ -541,6 +541,9 @@ public class SpinfoodEvent {
      * @param cancellingPair The pair that needs to be replaced due to cancellation.
      */
     private void replacePair(Pair cancellingPair) {
+        boolean solved = false;
+        List<Pair> toRemovePair = new ArrayList<>();
+        List<Group> toRemoveGroup = new ArrayList<>();
         List<Pair> remainingPairs = new ArrayList<>();
         List<Group> remainingGroups = new ArrayList<>();
         Pair newPair;
@@ -564,12 +567,25 @@ public class SpinfoodEvent {
                     if(group.getKitchenOwner().equals(cancellingPair)) group.setKitchenOwner(newPair);
                 }
                 successorPairs.remove(newPair);
+                solved = true;
             } else {
-                groups.removeAll(remainingGroups);
-                successorPairs.addAll(remainingPairs);
+                toRemovePair.addAll(remainingPairs);
+                toRemoveGroup.addAll(remainingGroups);
             }
         }else {
-            groups.removeAll(remainingGroups);
+            toRemovePair.addAll(remainingPairs);
+            toRemoveGroup.addAll(remainingGroups);
+        }
+        if(!solved) {
+            for (Pair pair : toRemovePair) {
+                for (Group group : groups) {
+                    if (group.getGroupPairs().contains(pair)) {
+                        toRemoveGroup.add(group);
+                        group.getGroupPairs().addAll(remainingPairs);
+                    }
+                }
+            }
+            groups.removeAll(toRemoveGroup);
             successorPairs.addAll(remainingPairs);
         }
     }
@@ -610,6 +626,7 @@ public class SpinfoodEvent {
         } else {
             pairs.remove(pair);
             successorParticipants.add(remainingPar);
+            replacePair(pair);
         }
 
     }

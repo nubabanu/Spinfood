@@ -66,32 +66,6 @@ public class GroupAlgorithmTest {
         assertTrue(result.contains(pair1));
     }
 
-    /**
-     * Tests the method to find pairs already seen by a specific pair.
-     * It ensures that the method correctly identifies pairs already seen by a specified pair.
-     */
-    /*
-    @Test
-    public void testAlreadySaw() {
-        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
-        Participant participant1 = new Participant("1", "Person1", FoodPreference.MEAT, 25, Gender.MALE, kitchen1);
-        Participant participant2 = new Participant("2", "Person2", FoodPreference.VEGAN, 30, Gender.FEMALE, kitchen1);
-        Participant participant3 = new Participant("3", "Person3", FoodPreference.VEGGIE, 28, Gender.MALE, kitchen1);
-        Participant participant4 = new Participant("4", "Person4", FoodPreference.VEGGIE, 28, Gender.FEMALE, kitchen1);
-
-        Pair pair1 = new Pair(participant1, participant2, FoodPreference.VEGAN, false);
-        Pair pair2 = new Pair(participant3, participant4, FoodPreference.VEGGIE, false);
-
-        // Specify an initial kitchen owner for the group
-        Group group = new Group(Arrays.asList(pair1, pair2), FoodPreference.VEGAN, Course.APPETIZER, pair1);
-        spinfoodEvent.getGroups().add(group);
-
-        List<Pair> result = spinfoodEvent.alreadySaw(pair1);
-        assertEquals(0, result.size());
-        assertFalse(result.contains(pair2));
-    }
-
-     */
 
     /**
      * Tests the findValidCandidatesForGroups method.

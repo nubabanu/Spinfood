@@ -400,7 +400,6 @@ class SpinfoodEventTest {
         spinfoodEvent.getPairs().add(pair1);
         spinfoodEvent.getPairs().add(pair2);
         spinfoodEvent.getPairs().add(pair3);
-        spinfoodEvent.getPairs().add(pair4);
         spinfoodEvent.getGroups().add(group);
 
         List<Pair> list = new ArrayList<>();
