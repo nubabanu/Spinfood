@@ -44,6 +44,11 @@ public class GroupAlgorithm {
         return pairsWithoutGroups;
     }
 
+    /**
+     * Finds all pairs associated with the given course that are part a group.
+     *
+     * @return A list of pairs that are in a group and taking the specified course.
+     */
     protected static List<Pair> findPairsWithGroups(List<Pair> eventPairs, List<Group> eventGroups) {
         List<Pair> pairsWithoutGroups = new ArrayList<>();
         for (Pair pair : eventPairs) {
@@ -89,9 +94,6 @@ public class GroupAlgorithm {
             if (kitchenCount(p.getKitchen(), eventPairs) > 2) {
                 valid = false;
             }
-//            if (Math.abs(pair.getAverageAgeGroup() - p.getAverageAgeGroup()) > 1) {
-//                valid = false;
-//            }
             if (valid)
                 result.add(p);
         }
@@ -99,6 +101,20 @@ public class GroupAlgorithm {
     }
 
 
+    /**
+     * Calculates the number of pairs using a specific kitchen based on its location.
+     * This method iterates through a list of pairs and increments a count for each pair
+     * that uses a kitchen located at the same place as the specified kitchen.
+     *
+     * @param kitchen The kitchen for which the count is to be performed. This parameter
+     *                should not be {@code null} and is expected to have a valid location.
+     * @param eventPairs A list of pairs, each potentially using a kitchen. This list
+     *                   should not be {@code null} but may be empty, in which case the
+     *                   result will be zero.
+     * @return The number of pairs that use the specified kitchen based on its location.
+     *         Returns zero if no pairs match the specified kitchen's location or if the
+     *         list of pairs is empty.
+     */
     private static int kitchenCount(Kitchen kitchen, List<Pair> eventPairs) {
         int result = 0;
         for(Pair pair : eventPairs) {
@@ -131,6 +147,23 @@ public class GroupAlgorithm {
             return FoodPreference.MEAT;
     }
 
+    /**
+     * Determines if a specific pair is eligible to cook for a given course based on multiple conditions.
+     *
+     * This method checks the following criteria to determine eligibility:
+     * 1. The pair must not have cooked yet.
+     * 2. The kitchen used by the pair must not have been used by three or more pairs already.
+     * 3. The kitchen must be available for the specified course, ensuring no other group has booked the
+     *    same kitchen for the same course.
+     *
+     * @param pair The pair to check for cooking eligibility.
+     * @param course The course for which cooking eligibility needs to be checked.
+     * @param eventPairs A list of all pairs participating in the event, used to check kitchen usage.
+     * @param eventGroups A list of all groups formed in the event, used to determine if the kitchen
+     *                    is available for the specified course.
+     * @return true if the pair can cook for the specified course, false otherwise.
+     */
+
     protected static boolean checkIfPairCanCook(Pair pair, Course course, List<Pair> eventPairs, List<Group> eventGroups) {
         if(!pair.hasCooked() && !(GroupAlgorithm.getKitchenUsage(pair.getKitchen(), eventPairs) >= 3)
                 && checkIfPairsKitchenAvailable(pair, course, eventGroups)) {
@@ -150,7 +183,7 @@ public class GroupAlgorithm {
      * @return true if an available kitchen exists, false otherwise
      */
 
-    private static boolean checkIfPairsKitchenAvailable(Pair pair, Course course, List<Group> eventGroups) {
+    protected static boolean checkIfPairsKitchenAvailable(Pair pair, Course course, List<Group> eventGroups) {
         for(Group group : eventGroups) {
             if(group.getKitchenOwner() != null && group.getKitchenOwner().getKitchenLocation().equals(pair.getKitchenLocation()) && group.getCourse() == course) {
                 return false;
@@ -190,6 +223,23 @@ public class GroupAlgorithm {
         return 0;
     }
 
+    /**
+     * Handles the creation of a new group with specified pairs and assigns a kitchen owner if eligible.
+     * This method first creates a group with specified pairs and a course, then attempts to assign
+     * one of the pairs as the kitchen owner based on their eligibility to cook (not having cooked before,
+     * kitchen not overly used, and kitchen available for the course). It also updates the cooking status
+     * for the pair assigned as kitchen owner.
+     *
+     * @param result The list where the newly created group will be added.
+     * @param pairCourseMap A map linking pairs to courses, potentially useful for extended logic.
+     * @param p1 The first pair to include in the group.
+     * @param p2 The second pair to include in the group.
+     * @param p3 The third pair to include in the group.
+     * @param course The course that the group will be preparing.
+     * @param eventPairs A list of all pairs at the event, used to check kitchen usage.
+     * @param eventGroups A list of all existing groups, used to verify kitchen availability.
+     */
+
     protected static void handleCreateGroup(List<Group> result, Map<Pair, Course> pairCourseMap, Pair p1, Pair p2, Pair p3, Course course, List<Pair> eventPairs, List<Group> eventGroups) {
         Group group = new Group(null, null, course, null);
         group.getGroupPairs().add(p1);
@@ -212,19 +262,38 @@ public class GroupAlgorithm {
         result.add(group);
     }
 
+    /**
+     * Assigns courses to pairs based on their order in the list, assuming the list is already sorted
+     * by some criteria like food preferences or age. The method is designed to work with at least nine
+     * pairs, assigning them to three courses: Dessert, Main, and Appetizer, in that order.
+     *
+     * @param sortedPairs A list of pairs sorted according to some criteria.
+     * @return A map linking each pair to a course, or null if there are fewer than nine pairs.
+     */
     protected static Map<Pair, Course> assignCourses(List<Pair> sortedPairs) {
         Map<Pair, Course> pairCourseMap = new HashMap<>();
-        pairCourseMap.put(sortedPairs.get(0), Course.DESSERT);
-        pairCourseMap.put(sortedPairs.get(1), Course.DESSERT);
-        pairCourseMap.put(sortedPairs.get(2), Course.DESSERT);
-        pairCourseMap.put(sortedPairs.get(3), Course.MAIN);
-        pairCourseMap.put(sortedPairs.get(4), Course.MAIN);
-        pairCourseMap.put(sortedPairs.get(5), Course.MAIN);
-        pairCourseMap.put(sortedPairs.get(6), Course.APPETIZER);
-        pairCourseMap.put(sortedPairs.get(7), Course.APPETIZER);
-        pairCourseMap.put(sortedPairs.get(8), Course.APPETIZER);
-        return pairCourseMap;
+        if(sortedPairs.size() >= 9) {
+            pairCourseMap.put(sortedPairs.get(0), Course.DESSERT);
+            pairCourseMap.put(sortedPairs.get(1), Course.DESSERT);
+            pairCourseMap.put(sortedPairs.get(2), Course.DESSERT);
+            pairCourseMap.put(sortedPairs.get(3), Course.MAIN);
+            pairCourseMap.put(sortedPairs.get(4), Course.MAIN);
+            pairCourseMap.put(sortedPairs.get(5), Course.MAIN);
+            pairCourseMap.put(sortedPairs.get(6), Course.APPETIZER);
+            pairCourseMap.put(sortedPairs.get(7), Course.APPETIZER);
+            pairCourseMap.put(sortedPairs.get(8), Course.APPETIZER);
+            return pairCourseMap;
+        } else return null;
     }
+
+    /**
+     * Sorts a list of pairs by their food preferences. It assumes a method getFoodPreferenceRank is
+     * available that assigns a numerical rank to each food preference, with lower numbers indicating
+     * higher priority.
+     *
+     * @param pairs The list of pairs to be sorted.
+     * @return A sorted list of pairs based on the food preference rank.
+     */
 
     protected static List<Pair> sortByPairFoodPreference(List<Pair> pairs) {
         Comparator<Pair> foodPreferenceComparator = (pair1, pair2) -> {
@@ -250,11 +319,29 @@ public class GroupAlgorithm {
         }
     }
 
+    /**
+     * Sorts a list of pairs by the average age within each pair. This is useful for clustering or
+     * organizing pairs by age similarity.
+     *
+     * @param pairs The list of pairs to be sorted by average age.
+     * @return A list of pairs sorted by the average age of members within each pair.
+     */
+
     protected static List<Pair> sortByAverageAgeGroup(List<Pair> pairs) {
         Comparator<Pair> ageGroupComparator = Comparator.comparingDouble(Pair::getAverageAgeGroup);
         Collections.sort(pairs, ageGroupComparator);
         return pairs;
     }
+
+
+    /**
+     * Calculates the average food preference value for a cluster of pairs.
+     * This value is computed as the average of individual food preference values
+     * for each pair in the cluster.
+     *
+     * @param cluster The list of pairs forming the cluster.
+     * @return The average food preference value of the cluster.
+     */
 
     private static double clusterAverageFoodPreferenceValue(List<Pair> cluster) {
         double sum = 0.0;
@@ -263,12 +350,29 @@ public class GroupAlgorithm {
         return sum / cluster.size();
     }
 
+
+    /**
+     * Computes the average age group for a cluster of pairs.
+     * This average is determined by averaging the age groups of each pair within the cluster.
+     *
+     * @param cluster The list of pairs forming the cluster.
+     * @return The average age group of the cluster.
+     */
+
     private static double clusterAverageAgeGroup(List<Pair> cluster) {
         double sum = 0.0;
         for (Pair pair : cluster)
             sum += pair.getAverageAgeGroup();
         return sum / cluster.size();
     }
+
+    /**
+     * Calculates the proportion of female participants within a cluster of pairs.
+     * This is determined by averaging the female proportion of each pair in the cluster.
+     *
+     * @param cluster The list of pairs forming the cluster.
+     * @return The average proportion of females in the cluster.
+     */
 
     private static double clusterFemaleProportion(List<Pair> cluster) {
         double sum = 0.0;
@@ -277,6 +381,14 @@ public class GroupAlgorithm {
         return sum / cluster.size();
     }
 
+    /**
+     * Determines the maximum distance of any pair's kitchen from a given party location within a cluster.
+     * This method finds the pair with the kitchen located the farthest from the specified location.
+     *
+     * @param cluster The cluster of pairs to evaluate.
+     * @param partyLocation The central party location to measure distance from.
+     * @return The maximum distance from the party location to the farthest pair's kitchen in the cluster.
+     */
     private static double clusterMaxDistance(List<Pair> cluster, Location partyLocation) {
         double maxDistance = 0.0;
         for (Pair pair : cluster) {
@@ -287,6 +399,19 @@ public class GroupAlgorithm {
         return maxDistance;
     }
 
+
+    /**
+     * Computes a score based on the path length change when adding new pairs to a cluster.
+     * The score reflects how much the maximum distance to the party location increases
+     * or remains stable when a new cluster configuration is compared to an old one.
+     *
+     * @param oldCluster The previous cluster configuration.
+     * @param newCluster The new cluster configuration including additional pairs.
+     * @param partyLocation The central location of the event.
+     * @return A score indicating the effect on path length: 1.0 if no increase, 0.0 if more than doubled,
+     *         or a calculated decrease in score if the distance increases but not doubled.
+     */
+
     private static double getPathLengthScore(List<Pair> oldCluster, List<Pair> newCluster, Location partyLocation) {
         double newDistance = clusterMaxDistance(newCluster, partyLocation);
         double oldDistance = clusterMaxDistance(oldCluster, partyLocation);
@@ -296,6 +421,14 @@ public class GroupAlgorithm {
             return 0.0;
         else return 1 - (newDistance - oldDistance) / oldDistance;
     }
+
+    /**
+     * Retrieves a weighting factor for scoring based on the given priority of criteria.
+     * Criteria priorities are predefined with specific weight percentages.
+     *
+     * @param givenPriority The priority level of the criteria.
+     * @return The weighting factor corresponding to the given priority.
+     */
 
     private static double getWeighting(int givenPriority) {
         //   1st criteria * 60%
@@ -310,6 +443,22 @@ public class GroupAlgorithm {
             default: return 0;
         }
     }
+
+    /**
+     * Calculates a composite score for a potential new pair candidate based on various criteria.
+     * The score is computed using predefined weightings and the differences between cluster averages
+     * and the new pair's values for food preference, age group, gender diversity, and path length.
+     *
+     * @param newPairCandidate The new pair being considered for addition to the cluster.
+     * @param cluster The current cluster of pairs.
+     * @param foodPreference The priority weighting for food preference.
+     * @param ageDifference The priority weighting for age difference.
+     * @param genderDiversity The priority weighting for gender diversity.
+     * @param pathLength The priority weighting for path length.
+     * @param numberOfElements The priority weighting for the number of elements in the cluster.
+     * @param partyLocation The central location of the event, used for distance calculations.
+     * @return A composite score representing the suitability of the new pair for addition to the cluster.
+     */
 
     private static double calculatePairScore(Pair newPairCandidate, List<Pair> cluster,
                                              int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements, Location partyLocation) {
@@ -329,6 +478,24 @@ public class GroupAlgorithm {
                 + getWeighting(numberOfElements) * numberOfElementsScore;
 //        return 0.0; // to remove optimization from algorithm
     }
+
+
+    /**
+     * Iteratively finds and adds pairs to a cluster based on a composite score calculated from several criteria.
+     * The method shuffles and sorts the valid candidate pairs to find the best match based on calculated
+     * scores and existing constraints within the cluster.
+     *
+     * @param validCandidates A list of pairs that are valid candidates for adding to the cluster.
+     * @param cluster The current cluster of pairs to which new pairs are being added.
+     * @param availablePairs A list of pairs available for clustering, used in validation checks.
+     * @param eventPairs A list of all pairs present at the event.
+     * @param foodPreference Weighting factor for the food preference criteria.
+     * @param ageDifference Weighting factor for the age difference criteria.
+     * @param genderDiversity Weighting factor for the gender diversity criteria.
+     * @param pathLength Weighting factor for the path length criteria.
+     * @param numberOfElements Weighting factor for the number of elements criteria.
+     * @param partyLocation The central location of the event, used in distance calculations.
+     */
 
     protected static void findPairsForCluster(List<Pair> validCandidates, List<Pair> cluster, List<Pair> availablePairs, List<Pair> eventPairs,
                                               int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements,
