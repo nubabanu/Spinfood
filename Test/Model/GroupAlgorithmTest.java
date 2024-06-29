@@ -19,19 +19,20 @@ public class GroupAlgorithmTest {
     List<Group> groups = new ArrayList<>();
     private Map<Pair, Course> pairCourseMap;
     private Map<Pair, Course> courseAssignments;
+    private Location partyLocation;
 
 
     @BeforeEach
     public void setUp() {
         spinfoodEvent = new SpinfoodEvent(new Location(0.0, 0.0));
-        Alice = new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
-        Bob = new Participant("2", "Bob", FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.718914539788807, 50.590899839788804));
+        Alice = new Participant("1", "Alice", FoodPreference.MEAT, 20, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
+        Bob = new Participant("2", "Bob", FoodPreference.MEAT, 20, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.718914539788807, 50.590899839788804));
         Jane = new Participant("3", "Jane", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
         Joe = new Participant("4", "Joe", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555808, 50.5941282715559));
-        Zuhal = new Participant("5", "Zuhal", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555831, 50.5941282715531));
-        Numan = new Participant("6", "Numan", FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555862, 50.5941282715562));
-        Dilek = new Participant("7", "Dilek", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
-        Ali = new Participant("8", "Ali", FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
+        Zuhal = new Participant("5", "Zuhal", FoodPreference.MEAT, 30, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555831, 50.5941282715531));
+        Numan = new Participant("6", "Numan", FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555862, 50.5941282715562));
+        Dilek = new Participant("7", "Dilek", FoodPreference.MEAT, 35, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
+        Ali = new Participant("8", "Ali", FoodPreference.MEAT, 35, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
 
 
         pair1 = new Pair(Alice, Bob, FoodPreference.MEAT, false);
@@ -55,6 +56,8 @@ public class GroupAlgorithmTest {
         groups = spinfoodEvent.getGroups();
 
         pairCourseMap = new HashMap<>();
+
+        partyLocation = new Location(0.0, 0.0);
 
     }
 
@@ -616,6 +619,8 @@ public class GroupAlgorithmTest {
     @Test
     public void testSortByPairFoodPreference_IdenticalPreferences() {
         List<Pair> identicalList = Arrays.asList(pair2, pair4); // Both have MEAT preference
+        pair2.setFoodPreference(FoodPreference.MEAT);
+        pair4.setFoodPreference(FoodPreference.MEAT);
         List<Pair> sortedList = GroupAlgorithm.sortByPairFoodPreference(identicalList);
         assertEquals(Arrays.asList(pair2, pair4), sortedList, "Sorted list should maintain the order of pairs.");
     }
@@ -634,6 +639,362 @@ public class GroupAlgorithmTest {
         List<Pair> sortedList = GroupAlgorithm.sortByPairFoodPreference(pairs);
         assertEquals(Arrays.asList(pair1, pair3, pair4, pair2), sortedList, "Pairs should be sorted by food preference assuming an inherent order.");
     }
+
+    /**
+     * Test to ensure that the MEAT food preference returns the correct rank.
+     */
+    @Test
+    public void testGetFoodPreferenceRank_MEAT() {
+        assertEquals(1, GroupAlgorithm.getFoodPreferenceRank(FoodPreference.MEAT), "MEAT should return rank 1.");
+    }
+
+    /**
+     * Test to ensure that the NONE food preference returns the correct rank.
+     */
+    @Test
+    public void testGetFoodPreferenceRank_NONE() {
+        assertEquals(2, GroupAlgorithm.getFoodPreferenceRank(FoodPreference.NONE), "NONE should return rank 2.");
+    }
+
+    /**
+     * Test to ensure that the VEGGIE food preference returns the correct rank.
+     */
+    @Test
+    public void testGetFoodPreferenceRank_VEGGIE() {
+        assertEquals(3, GroupAlgorithm.getFoodPreferenceRank(FoodPreference.VEGGIE), "VEGGIE should return rank 3.");
+    }
+
+    /**
+     * Test to ensure that the VEGAN food preference (handled by the default case) returns the correct rank.
+     */
+    @Test
+    public void testGetFoodPreferenceRank_VEGAN() {
+        assertEquals(4, GroupAlgorithm.getFoodPreferenceRank(FoodPreference.VEGAN), "VEGAN should return rank 4.");
+    }
+
+    /**
+     * Tests the behavior of sorting an empty list of pairs.
+     */
+    @Test
+    public void testSortByAverageAgeGroup_EmptyList() {
+        List<Pair> emptyList = Collections.emptyList();
+        assertTrue(GroupAlgorithm.sortByAverageAgeGroup(emptyList).isEmpty(), "Sorted empty list should remain empty.");
+    }
+
+    /**
+     * Tests the behavior of sorting a list containing a single pair.
+     */
+    @Test
+    public void testSortByAverageAgeGroup_SingleElement() {
+        List<Pair> singleList = Collections.singletonList(pair1);
+        assertEquals(singleList, GroupAlgorithm.sortByAverageAgeGroup(singleList), "Sorted single-element list should remain unchanged.");
+    }
+
+    /**
+     * Tests sorting stability with pairs having identical average ages.
+     */
+    @Test
+    public void testSortByAverageAgeGroup_IdenticalAges() {
+        List<Pair> identicalAges = Arrays.asList(pair1, pair4);
+        Dilek.setAge(20);
+        Ali.setAge(20);
+        List<Pair> sortedList = GroupAlgorithm.sortByAverageAgeGroup(identicalAges);
+        assertEquals(Arrays.asList(pair1, pair4), sortedList, "Sorted list should maintain the original order with identical ages.");
+    }
+
+    /**
+     * Tests sorting functionality with pairs having varying average ages.
+     */
+    @Test
+    public void testSortByAverageAgeGroup_VaryingAges() {
+        pairs.add(pair1);
+        pairs.add(pair2);
+        pairs.add(pair3);
+        pairs.add(pair4);
+        List<Pair> sortedList = GroupAlgorithm.sortByAverageAgeGroup(pairs);
+        assertEquals(Arrays.asList(pair1, pair2, pair3, pair4), sortedList, "Pairs should be sorted by average age in ascending order.");
+    }
+
+    /**
+     * Tests the average food preference value calculation on an empty cluster.
+     * Expected to handle empty input gracefully, potentially returning 0.0.
+     */
+    @Test
+    public void testClusterAverageFoodPreferenceValue_EmptyCluster() {
+        List<Pair> emptyCluster = Collections.emptyList();
+        double result = GroupAlgorithm.clusterAverageFoodPreferenceValue(emptyCluster);
+        assertEquals(0.0, result, "Average food preference value of an empty cluster should be 0.0.");
+    }
+
+    /**
+     * Tests the average food preference value calculation for a cluster containing a single pair.
+     * Expected to return the food preference value of the single pair.
+     */
+    @Test
+    public void testClusterAverageFoodPreferenceValue_SinglePair() {
+        List<Pair> singlePairCluster = Collections.singletonList(pair1);
+        double expectedValue = pair1.getAverageFoodPreferenceValue();
+        double result = GroupAlgorithm.clusterAverageFoodPreferenceValue(singlePairCluster);
+        assertEquals(expectedValue, result, "Average should match the single pair's food preference value.");
+    }
+
+    /**
+     * Tests the average food preference value calculation for a cluster with multiple pairs.
+     * Expected to return the correct average of all pairs' food preference values.
+     */
+    @Test
+    public void testClusterAverageFoodPreferenceValue_MultiplePairs() {
+        double expectedResult = (pair1.getAverageFoodPreferenceValue() + pair2.getAverageFoodPreferenceValue() +
+                pair3.getAverageFoodPreferenceValue() + pair4.getAverageFoodPreferenceValue()) / 4;
+        pairs.addAll(Arrays.asList(pair1, pair2, pair3, pair4));
+        double result = GroupAlgorithm.clusterAverageFoodPreferenceValue(pairs);
+        assertEquals(expectedResult, result, "Average should be the mean of all pairs' food preferences.");
+    }
+
+    /**
+     * Test the average age group calculation with an empty cluster.
+     */
+    @Test
+    public void testClusterAverageAgeGroup_EmptyCluster() {
+        List<Pair> emptyCluster = new ArrayList<>();
+        assertEquals(0.0, GroupAlgorithm.clusterAverageAgeGroup(emptyCluster), "Average age group for an empty cluster should be 0.0.");
+    }
+
+    /**
+     * Test the average age group calculation with a single pair in the cluster.
+     */
+    @Test
+    public void testClusterAverageAgeGroup_SinglePair() {
+        List<Pair> singlePairCluster = Arrays.asList(pair1);
+        assertEquals(1, GroupAlgorithm.clusterAverageAgeGroup(singlePairCluster), "Average age group for a single pair cluster should match the pair's age group.");
+    }
+
+    /**
+     * Test the average age group calculation with multiple pairs in the cluster.
+     */
+    @Test
+    public void testClusterAverageAgeGroup_MultiplePairs() {
+        pairs.addAll(Arrays.asList(pair1, pair2, pair3, pair4));
+        assertEquals(2.5, GroupAlgorithm.clusterAverageAgeGroup(pairs), "Average age should be correctly calculated for a cluster of multiple pairs.");
+    }
+
+    /**
+     * Tests the clusterFemaleProportion calculation with a cluster containing no female participants.
+     */
+    @Test
+    public void testClusterFemaleProportion_NoFemales() {
+        List<Pair> testPairs = Arrays.asList(new Pair(Bob, Numan, FoodPreference.MEAT, false),
+                new Pair(Ali, Joe, FoodPreference.VEGAN, false));
+        double proportion = GroupAlgorithm.clusterFemaleProportion(testPairs);
+        assertEquals(0.0, proportion, "Proportion should be 0.0 where there are no female participants.");
+    }
+
+    /**
+     * Tests the clusterFemaleProportion calculation with a cluster where all participants are female.
+     */
+    @Test
+    public void testClusterFemaleProportion_AllFemales() {
+        List<Pair> testPairs = Arrays.asList(new Pair(Alice, Jane, FoodPreference.MEAT, false),
+                new Pair(Dilek, Zuhal, FoodPreference.MEAT, false));
+        double proportion = GroupAlgorithm.clusterFemaleProportion(testPairs);
+        assertEquals(1.0, proportion, "Proportion should be 1.0 where all participants are female.");
+    }
+
+    /**
+     * Tests the clusterFemaleProportion calculation with a mixed-gender cluster.
+     */
+    @Test
+    public void testClusterFemaleProportion_MixedGenders() {
+        List<Pair> testPairs = Arrays.asList(new Pair(Alice, Bob, FoodPreference.MEAT, false),
+                new Pair(Jane, Joe, FoodPreference.MEAT, false));
+        double proportion = GroupAlgorithm.clusterFemaleProportion(testPairs);
+        assertEquals(0.5, proportion, "Proportion should be 0.5 in a mixed-gender cluster.");
+    }
+
+    /**
+     * Tests the clusterFemaleProportion calculation with an empty cluster.
+     */
+    @Test
+    public void testClusterFemaleProportion_EmptyCluster() {
+        List<Pair> testPairs = Arrays.asList();
+        double proportion = GroupAlgorithm.clusterFemaleProportion(testPairs);
+        assertEquals(0.0, proportion, "Proportion should be 0.0 in an empty cluster.");
+    }
+
+    /**
+     * Test the clusterMaxDistance method with an empty cluster.
+     * Expected to return 0.0 since there are no pairs to calculate the distance from.
+     */
+    @Test
+    public void testClusterMaxDistance_EmptyCluster() {
+        List<Pair> emptyCluster = new ArrayList<>();
+        double result = groupAlgorithm.clusterMaxDistance(emptyCluster, partyLocation);
+        assertEquals(0.0, result, 0.01, "Max distance for an empty cluster should be 0.0");
+    }
+
+    /**
+     * Test the clusterMaxDistance method with a cluster containing a single pair.
+     * Expected to return the distance from the pair's location to the party location.
+     */
+    @Test
+    public void testClusterMaxDistance_SinglePairCluster() {
+        List<Pair> singlePairCluster = Arrays.asList(pair1);
+        double expectedDistance = SpinfoodEvent.findDistance(pair1.getKitchenLocation(), partyLocation);
+        double result = groupAlgorithm.clusterMaxDistance(singlePairCluster, partyLocation);
+        assertEquals(expectedDistance, result, 0.01, "Max distance for a single pair cluster should be the pair's distance to the party");
+    }
+
+    /**
+     * Test the clusterMaxDistance method with a cluster containing multiple pairs where no pair's distance exceeds the initial maxDistance.
+     * Expected to return the distance from the farthest pair's location to the party location.
+     */
+    @Test
+    public void testClusterMaxDistance_MultiplePairsCluster() {
+        List<Pair> multiplePairCluster = Arrays.asList(pair1, pair2, pair3, pair4);
+        double maxExpectedDistance = Math.max(SpinfoodEvent.findDistance(pair1.getKitchenLocation(), partyLocation),
+                SpinfoodEvent.findDistance(pair2.getKitchenLocation(), partyLocation));
+        double result = groupAlgorithm.clusterMaxDistance(multiplePairCluster, partyLocation);
+        assertEquals(maxExpectedDistance, result, 0.01, "Max distance for multiple pairs should be the farthest pair's distance to the party");
+    }
+
+    /**
+     * Test to verify that the getPathLengthScore returns 1.0 when there is no increase in distance between old and new clusters.
+     * This tests the condition where the new cluster distance equals the old cluster distance.
+     */
+    @Test
+    public void testGetPathLengthScore_NoIncreaseInDistance() {
+        double score = GroupAlgorithm.getPathLengthScore(Arrays.asList(pair1), Arrays.asList(pair1), partyLocation);
+        assertEquals(1.0, score, "Score should be 1.0 when there is no increase in distance.");
+    }
+
+    /**
+     * Test to verify that the getPathLengthScore returns 0.0 when the new cluster distance is more than double the old cluster distance.
+     * This tests the condition where the new cluster distance significantly exceeds the old cluster distance.
+     */
+    @Test
+    public void testGetPathLengthScore_MoreThanDoubleOldDistance() {
+        pair1.getParticipant1().getKitchen().setLocation(new Location(0.0, 0.0));
+        pair2.getParticipant1().getKitchen().setLocation(new Location(0.0, 0.0));
+        pair3.getParticipant1().getKitchen().setLocation(new Location(50.0, 50.0));
+        pair4.getParticipant1().getKitchen().setLocation(new Location(50.0, 50.0));
+        double score = GroupAlgorithm.getPathLengthScore(Arrays.asList(pair1,pair2), Arrays.asList(pair3, pair4), partyLocation);
+        assertEquals(0.0, score, "Score should be 0.0 when new distance is more than double the old distance.");
+    }
+
+    /**
+     * Test to verify that the getPathLengthScore calculates a proportional score when the new cluster distance is greater than the old but not more than double.
+     * This tests the intermediate condition for distance increases.
+     */
+    @Test
+    public void testGetPathLengthScore_IncreaseButNotDouble() {
+        pair1.getParticipant1().getKitchen().setLocation(new Location(1.0, 0.0));
+        pair2.getParticipant1().getKitchen().setLocation(new Location(1.0, 0.0));
+        pair3.getParticipant1().getKitchen().setLocation(new Location(1.0, 1.0));
+        pair4.getParticipant1().getKitchen().setLocation(new Location(1.0, 1.0));
+        double score = GroupAlgorithm.getPathLengthScore(Arrays.asList(pair1, pair2), Arrays.asList(pair3, pair4), partyLocation);
+        assertTrue(score > 0.0 && score < 1.0, "Score should be between 0.0 and 1.0 when new distance increases but not more than double.");
+    }
+
+    /**
+     * Test to verify the weighting for the first priority.
+     * This method should return 0.6 as defined for the 1st priority.
+     */
+    @Test
+    public void testGetWeighting_FirstPriority() {
+        double weight = GroupAlgorithm.getWeighting(1);
+        assertEquals(0.6, weight, "Weight for first priority should be 0.6.");
+    }
+
+    /**
+     * Test to verify the weighting for the second priority.
+     * This method should return 0.25 as defined for the 2nd priority.
+     */
+    @Test
+    public void testGetWeighting_SecondPriority() {
+        double weight = GroupAlgorithm.getWeighting(2);
+        assertEquals(0.25, weight, "Weight for second priority should be 0.25.");
+    }
+
+    /**
+     * Test to verify the weighting for the third priority.
+     * This method should return 0.1 as defined for the 3rd priority.
+     */
+    @Test
+    public void testGetWeighting_ThirdPriority() {
+        double weight = GroupAlgorithm.getWeighting(3);
+        assertEquals(0.1, weight, "Weight for third priority should be 0.1.");
+    }
+
+    /**
+     * Test to verify the weighting for the fourth priority.
+     * This method should return 0.05 as defined for the 4th priority.
+     */
+    @Test
+    public void testGetWeighting_FourthPriority() {
+        double weight = GroupAlgorithm.getWeighting(4);
+        assertEquals(0.05, weight, "Weight for fourth priority should be 0.05.");
+    }
+
+    /**
+     * Test to verify the weighting for an undefined priority.
+     * This method should return 0.0 as defined for any priority not explicitly defined (default case).
+     */
+    @Test
+    public void testGetWeighting_UndefinedPriority() {
+        double weight = GroupAlgorithm.getWeighting(5); // Using 5 as an example of an undefined priority
+        assertEquals(0.0, weight, "Weight for undefined priority should be 0.0.");
+    }
+
+    /**
+     * Test calculatePairScore with maximum food preference deviation.
+     * Expecting a lower score due to the maximal deviation in food preference.
+     */
+    @Test
+    public void testCalculatePairScore_MaxFoodPreferenceDeviation() {
+        Pair newPair = new Pair(Jane, Ali, FoodPreference.VEGAN, false); // Maximally different food preference
+        double score = groupAlgorithm.calculatePairScore(newPair, Arrays.asList(pair1), 1, 0, 0, 0, 0, partyLocation);
+        assertTrue(score < 1.0, "Score should be less than 1.0 due to maximum food preference deviation.");
+    }
+
+    /**
+     * Test calculatePairScore with minimal age difference.
+     * Expecting a higher score due to minimal age difference.
+     */
+    @Test
+    public void testCalculatePairScore_MinimalAgeDifference() {
+        Pair newPair = new Pair(Alice, Joe, FoodPreference.MEAT, false); // Minimal age difference
+        double score = groupAlgorithm.calculatePairScore(newPair, Arrays.asList(pair1), 0, 1, 0, 0, 0, partyLocation);
+        assertTrue(score > 0.0, "Score should be higher due to minimal age difference.");
+    }
+
+    /**
+     * Test calculatePairScore for gender diversity impact.
+     * Adding a pair that improves gender balance should increase the score.
+     */
+    @Test
+    public void testCalculatePairScore_GenderDiversityImprovement() {
+        Pair newPair = new Pair(Alice, Jane, FoodPreference.MEAT, false); // Improves gender diversity
+        double score = groupAlgorithm.calculatePairScore(pair1, Arrays.asList(pair1, pair2), 0, 0, 1, 0, 0, partyLocation);
+        assertTrue(score > 0.5, "Score should be higher due to improved gender diversity.");
+    }
+
+    /**
+     * Test calculatePairScore for path length criterion.
+     * Expecting a score decrease when path length significantly increases.
+     */
+    @Test
+    public void testCalculatePairScore_PathLengthIncrease() {
+        Pair newPair = new Pair(Alice, Dilek, FoodPreference.MEAT, false); // Likely to increase path length significantly
+        double score = groupAlgorithm.calculatePairScore(newPair, Arrays.asList(pair1, pair3), 0, 0, 0, 1, 0, partyLocation);
+        assertTrue(score < 1.0, "Score should decrease due to significant increase in path length.");
+    }
+
+
+
+
+
+
+
 
 
 }

@@ -306,7 +306,21 @@ public class GroupAlgorithm {
         return pairs;
     }
 
-    private static int getFoodPreferenceRank(FoodPreference foodPreference) {
+    /**
+     * Converts a food preference into a numerical ranking.
+     *
+     * This method assigns a unique rank to each type of food preference. Lower numbers
+     * represent a higher priority or ranking. The rankings are as follows:
+     * - MEAT is ranked as 1.
+     * - NONE is ranked as 2.
+     * - VEGGIE is ranked as 3.
+     * - VEGAN, being the default case, is ranked as 4.
+     *
+     * @param foodPreference The food preference to rank.
+     * @return The integer rank associated with the given food preference.
+     */
+
+    protected static int getFoodPreferenceRank(FoodPreference foodPreference) {
         switch (foodPreference) {
             case MEAT:
                 return 1;
@@ -343,11 +357,13 @@ public class GroupAlgorithm {
      * @return The average food preference value of the cluster.
      */
 
-    private static double clusterAverageFoodPreferenceValue(List<Pair> cluster) {
+    protected static double clusterAverageFoodPreferenceValue(List<Pair> cluster) {
         double sum = 0.0;
-        for (Pair pair : cluster)
-            sum += pair.getAverageFoodPreferenceValue();
-        return sum / cluster.size();
+        if(!cluster.isEmpty()) {
+            for (Pair pair : cluster)
+                sum += pair.getAverageFoodPreferenceValue();
+            return sum / cluster.size();
+        } else return 0.0;
     }
 
 
@@ -359,11 +375,13 @@ public class GroupAlgorithm {
      * @return The average age group of the cluster.
      */
 
-    private static double clusterAverageAgeGroup(List<Pair> cluster) {
+    protected static double clusterAverageAgeGroup(List<Pair> cluster) {
         double sum = 0.0;
-        for (Pair pair : cluster)
-            sum += pair.getAverageAgeGroup();
-        return sum / cluster.size();
+        if(!cluster.isEmpty()) {
+            for (Pair pair : cluster)
+                sum += pair.getAverageAgeGroup();
+            return sum / cluster.size();
+        } else return 0.0;
     }
 
     /**
@@ -374,11 +392,13 @@ public class GroupAlgorithm {
      * @return The average proportion of females in the cluster.
      */
 
-    private static double clusterFemaleProportion(List<Pair> cluster) {
+    protected static double clusterFemaleProportion(List<Pair> cluster) {
         double sum = 0.0;
-        for (Pair pair : cluster)
-            sum += Metrics.measurePairFemaleProportion(pair);
-        return sum / cluster.size();
+        if(!cluster.isEmpty()) {
+            for (Pair pair : cluster)
+                sum += Metrics.measurePairFemaleProportion(pair);
+            return sum / cluster.size();
+        } else return 0.0;
     }
 
     /**
@@ -389,7 +409,7 @@ public class GroupAlgorithm {
      * @param partyLocation The central party location to measure distance from.
      * @return The maximum distance from the party location to the farthest pair's kitchen in the cluster.
      */
-    private static double clusterMaxDistance(List<Pair> cluster, Location partyLocation) {
+    protected static double clusterMaxDistance(List<Pair> cluster, Location partyLocation) {
         double maxDistance = 0.0;
         for (Pair pair : cluster) {
             double pairDistance = findDistance(pair.getKitchenLocation(), partyLocation);
@@ -412,7 +432,7 @@ public class GroupAlgorithm {
      *         or a calculated decrease in score if the distance increases but not doubled.
      */
 
-    private static double getPathLengthScore(List<Pair> oldCluster, List<Pair> newCluster, Location partyLocation) {
+    protected static double getPathLengthScore(List<Pair> oldCluster, List<Pair> newCluster, Location partyLocation) {
         double newDistance = clusterMaxDistance(newCluster, partyLocation);
         double oldDistance = clusterMaxDistance(oldCluster, partyLocation);
         if (newDistance <= oldDistance) // no increase in distance
@@ -430,7 +450,7 @@ public class GroupAlgorithm {
      * @return The weighting factor corresponding to the given priority.
      */
 
-    private static double getWeighting(int givenPriority) {
+    protected static double getWeighting(int givenPriority) {
         //   1st criteria * 60%
         // + 2nd criteria * 25%
         // + 3rd criteria * 10%
@@ -460,7 +480,7 @@ public class GroupAlgorithm {
      * @return A composite score representing the suitability of the new pair for addition to the cluster.
      */
 
-    private static double calculatePairScore(Pair newPairCandidate, List<Pair> cluster,
+    protected static double calculatePairScore(Pair newPairCandidate, List<Pair> cluster,
                                              int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements, Location partyLocation) {
 
         // calculate point between 0 and 1 for each criteria (We take 4 criteria: foodPreference, ageDifference, genderDiversity, pathLength)
