@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GroupAlgorithmTest {
     GroupAlgorithm groupAlgorithm = new GroupAlgorithm();
     private SpinfoodEvent spinfoodEvent;
-    private Participant Alice, Bob, Jane, Joe, Zuhal, Numan, Dilek, Ali;
+    private Participant Alice, Bob, Jane, Joe, Zuhal, Numan, Dilek, Ali, Ziyan, Zoe, Eman;
     private Pair pair1, pair2, pair3, pair4, pair5, pair6, pair7, pair8, pair9, pair10;
     private Group group1, group2;
     List<Pair> pairs = new ArrayList<>();
@@ -20,6 +20,9 @@ public class GroupAlgorithmTest {
     private Map<Pair, Course> pairCourseMap;
     private Map<Pair, Course> courseAssignments;
     private Location partyLocation;
+    private List<Pair> validCandidates, cluster, availablePairs, eventPairs;
+    private List<Group> eventGroups;
+    private int foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements;
 
 
     @BeforeEach
@@ -32,19 +35,22 @@ public class GroupAlgorithmTest {
         Zuhal = new Participant("5", "Zuhal", FoodPreference.MEAT, 30, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555831, 50.5941282715531));
         Numan = new Participant("6", "Numan", FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555862, 50.5941282715562));
         Dilek = new Participant("7", "Dilek", FoodPreference.MEAT, 35, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
-        Ali = new Participant("8", "Ali", FoodPreference.MEAT, 35, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456789, 8.123456789));
+        Ali = new Participant("8", "Ali", FoodPreference.MEAT, 35, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.123456780, 8.123456780));
+        Ziyan = new Participant("9", "Ziyan", FoodPreference.MEAT, 35, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 1.23456, 1.23456));
+        Zoe = new Participant("10", "Zoe", FoodPreference.MEAT, 35, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 6.54321, 6.54321));
+        Eman = new Participant("11", "Eman", FoodPreference.MEAT, 35, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 5.5, 5.5));
 
 
         pair1 = new Pair(Alice, Bob, FoodPreference.MEAT, false);
         pair2 = new Pair(Jane, Joe, FoodPreference.VEGAN, false);
-        pair3 = new Pair(Zuhal, Numan, FoodPreference.MEAT, false);
+        pair3 = new Pair(Numan, Zuhal, FoodPreference.MEAT, false);
         pair4 = new Pair(Dilek, Ali, FoodPreference.MEAT, false);
-        pair5 = new Pair(Alice, Bob, FoodPreference.MEAT, false);
-        pair6 = new Pair(Jane, Joe, FoodPreference.MEAT, false);
-        pair7 = new Pair(Zuhal, Numan, FoodPreference.MEAT, false);
-        pair8 = new Pair(Dilek, Ali, FoodPreference.MEAT, false);
-        pair9 = new Pair(Alice, Bob, FoodPreference.MEAT, false);
-        pair10 = new Pair(Jane, Joe, FoodPreference.MEAT, false);
+        pair5 = new Pair(Bob, Joe, FoodPreference.MEAT, false);
+        pair6 = new Pair(Joe, Bob, FoodPreference.MEAT, false);
+        pair7 = new Pair(Eman, Ziyan, FoodPreference.MEAT, false);
+        pair8 = new Pair(Zuhal, Eman, FoodPreference.MEAT, false);
+        pair9 = new Pair(Ziyan, Zuhal, FoodPreference.MEAT, false);
+        pair10 = new Pair(Zoe, Eman, FoodPreference.MEAT, false);
 
         group1 = new Group(Arrays.asList(pair1, pair2, pair3), FoodPreference.MEAT, Course.APPETIZER, pair2);
         group2 = new Group(Arrays.asList(pair1, pair2, pair4), FoodPreference.MEAT, Course.APPETIZER, pair4);
@@ -59,17 +65,20 @@ public class GroupAlgorithmTest {
 
         partyLocation = new Location(0.0, 0.0);
 
-    }
+        validCandidates = new ArrayList<>();
+        cluster = new ArrayList<>();
+        availablePairs = new ArrayList<>();
+        eventPairs = new ArrayList<>();
+        eventPairs.addAll(Arrays.asList(pair1,pair2,pair3,pair4,pair5,pair6,pair7,pair8,pair9,pair10));
+        eventGroups = new ArrayList<>();
+        eventGroups.addAll(Arrays.asList(group1, group2));
 
-    private void configurePairsForCooking(Pair cookablePair) {
-        // Reset cooking status
-        for (Pair pair : Arrays.asList(pair1, pair2, pair3, pair4)) {
-            pair.setHasCooked(false);
-        }
-        // Enable only the specified pair to cook
-        if (cookablePair != null) {
-            cookablePair.setHasCooked(true);
-        }
+        foodPreference = 5;
+        ageDifference = 1;
+        genderDiversity = 2;
+        pathLength = 3;
+        numberOfElements = 4;
+
     }
 
     /**
@@ -506,7 +515,6 @@ public class GroupAlgorithmTest {
      */
     @Test
     public void testHandleCreateGroup_FirstPairCanCook() {
-        configurePairsForCooking(pair1);
         List<Group> result = new ArrayList<>();
         groupAlgorithm.handleCreateGroup(result, pairCourseMap, pair1, pair2, pair3, Course.APPETIZER, pairs, groups);
         assertEquals(1, result.size());
@@ -518,7 +526,7 @@ public class GroupAlgorithmTest {
      */
     @Test
     public void testHandleCreateGroup_SecondPairCanCook() {
-        configurePairsForCooking(pair2);
+        pair1.setHasCooked(true);
         List<Group> result = new ArrayList<>();
         groupAlgorithm.handleCreateGroup(result, pairCourseMap, pair1, pair2, pair3, Course.APPETIZER, pairs, groups);
         assertEquals(pair2, result.get(0).getKitchenOwner());
@@ -529,7 +537,8 @@ public class GroupAlgorithmTest {
      */
     @Test
     public void testHandleCreateGroup_ThirdPairCanCook() {
-        configurePairsForCooking(pair3);
+        pair1.setHasCooked(true);
+        pair2.setHasCooked(true);
         List<Group> result = new ArrayList<>();
         groupAlgorithm.handleCreateGroup(result, pairCourseMap, pair1, pair2, pair3, Course.APPETIZER, pairs, groups);
         assertEquals(pair3, result.get(0).getKitchenOwner());
@@ -540,7 +549,9 @@ public class GroupAlgorithmTest {
      */
     @Test
     public void testHandleCreateGroup_NoPairCanCook() {
-        configurePairsForCooking(null); // No pair can cook
+        pair1.setHasCooked(true);
+        pair2.setHasCooked(true);
+        pair3.setHasCooked(true);
         List<Group> result = new ArrayList<>();
         groupAlgorithm.handleCreateGroup(result, pairCourseMap, pair1, pair2, pair3, Course.APPETIZER, pairs, groups);
         assertNull(result.get(0).getKitchenOwner());
@@ -989,12 +1000,55 @@ public class GroupAlgorithmTest {
         assertTrue(score < 1.0, "Score should decrease due to significant increase in path length.");
     }
 
+    /**
+     * Test the scenario when validCandidates is empty, which should not modify the cluster.
+     */
+    @Test
+    public void testFindPairsForCluster_EmptyValidCandidates() {
+        groupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, eventPairs,
+                foodPreference, ageDifference, genderDiversity,
+                pathLength, numberOfElements, partyLocation);
+        assertTrue(cluster.isEmpty());
+    }
 
+    /**
+     * Test adding a pair to the cluster when it is valid and there are no conflicting pairs.
+     */
+    @Test
+    public void testFindPairsForCluster_AddPairToCluster() {
+        validCandidates.add(new Pair(Alice, Bob, FoodPreference.MEAT, false));
+        groupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, eventPairs,
+                foodPreference, ageDifference, genderDiversity,
+                pathLength, numberOfElements, partyLocation);
+        assertEquals(1, cluster.size());
+    }
 
+    /**
+     * Test not adding a pair to the cluster due to conflict with an existing pair.
+     */
+    @Test
+    public void testFindPairsForCluster_ConflictingPair() {
+        cluster.add(new Pair(Jane, Joe, FoodPreference.MEAT, false));
+        Pair conflictingPair = new Pair(Alice, Bob, FoodPreference.VEGAN, false);
+        validCandidates.add(conflictingPair);
 
+        groupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, eventPairs,
+                foodPreference, ageDifference, genderDiversity,
+                pathLength, numberOfElements, partyLocation);
+        assertEquals(1, cluster.size());  // Only the original pair should be present
+        assertFalse(cluster.contains(conflictingPair));
+    }
 
-
-
-
-
+    /**
+     * Test the scenario when the cluster reaches its maximum size limit.
+     */
+    @Test
+    public void testFindPairsForCluster_MaxSizeCluster() {
+        validCandidates.addAll(Arrays.asList(pair1,pair2,pair3,pair4,pair5,pair6,pair7,pair8,pair9,pair10));
+        availablePairs.addAll(Arrays.asList(pair1,pair2,pair3,pair4,pair5,pair6,pair7,pair8,pair9,pair10));
+        groupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, eventPairs,
+                foodPreference, ageDifference, genderDiversity,
+                pathLength, numberOfElements, partyLocation);
+        assertEquals(9, cluster.size());
+    }
 }
