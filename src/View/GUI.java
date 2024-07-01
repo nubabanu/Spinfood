@@ -10,7 +10,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Participantliste extends JFrame {
+public class GUI extends JFrame {
     private SpinfoodEvent event;
     private JTable pairTable;
     private JTable participantTable;
