@@ -346,8 +346,8 @@ public class SpinfoodEvent {
      * @param foodPreference        Weight or priority given to matching food preferences within the group.
      * @param ageDifference         Weight or priority given to minimizing age differences within the group.
      * @param genderDiversity       Weight or priority given to achieving gender diversity within the group.
-     * @param pathLength            Weight or priority given to minimizing the path length to a common destination.
-     * @param numberOfElements      The desired number of elements (pairs) in each group to be formed.
+     * @param pathLength            Weight or priority given to minimizing the path length to After-Party Location.
+     * @param numberOfElements      Weight or priority given to maximizing the number of groups.
      */
     public void createGroups(int foodPreference, int ageDifference, int genderDiversity, int pathLength, int numberOfElements) {
         List<Pair> pairsWithoutGroups = GroupAlgorithm.findPairsWithoutGroups(this.pairs, this.groups);

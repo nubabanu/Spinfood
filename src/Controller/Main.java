@@ -101,12 +101,11 @@ public class Main {
              numberOfElements = 5;
          }
 
-         event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
-//         event1.numberTheGroups();
-//         for (Model.Group group : event1.getGroups()) {
-//             System.out.print(group.getCourse() + " Group " + group.getNumber() + " has kitchen owner: ");
-//             System.out.println(group.getKitchenOwner().getKitchenOwner().getName());
-//         }
+         if(numberOfElements != 1) {
+                 event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
+         } else while (event1.getGroups().size() != 144) {
+             event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
+         }
          event1.showMetricsOfGroups();
          event1.numberTheGroups();
 
