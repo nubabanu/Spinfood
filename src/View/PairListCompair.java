@@ -7,7 +7,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
-public class PairListCompair extends JFrame {
+public class PairListe extends JFrame {
     private List<Pair> pairsList1;
     private List<Pair> pairsList2;
     private JTable pairTable1;
