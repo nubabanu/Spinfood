@@ -7,6 +7,10 @@ import java.awt.*;
 import java.io.File;
 import java.util.ResourceBundle;
 
+/**
+ * GUI-Klasse für die Spinfood-Event-Anwendung.
+ * Diese Klasse erstellt die Hauptschnittstelle für die Verwaltung des Events.
+ */
 public class GUI extends JFrame {
     private ResourceBundle messages;
     private JButton languageButton;
@@ -15,19 +19,26 @@ public class GUI extends JFrame {
     private JButton yesButton;
     private JButton cancelButton;
     private JLabel questionLabel;
-    private JLabel fileNameLabel1; // 文件名标签1
-    private JLabel fileNameLabel2; // 文件名标签2
+    private JLabel fileNameLabel1; // Datei-Name-Label1
+    private JLabel fileNameLabel2; // Datei-Name-Label2
     private File selectedFile1;
     private File selectedFile2;
 
+    /**
+     * Konstruktor für das GUI.
+     * @param messages Das ResourceBundle für die Internationalisierung.
+     */
     public GUI(ResourceBundle messages) {
         this.messages = messages;
         initComponents();
     }
 
+    /**
+     * Initialisiert die Komponenten des GUI.
+     */
     private void initComponents() {
         setTitle(messages.getString("title"));
-        setSize(800, 400); // 调整窗口大小以适应两个文件名标签
+        setSize(800, 400); // Fenstergröße anpassen
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -38,10 +49,10 @@ public class GUI extends JFrame {
         yesButton = new JButton(messages.getString("yesButton"));
         cancelButton = new JButton(messages.getString("cancelButton"));
         questionLabel = new JLabel(messages.getString("questionLabel"), JLabel.CENTER);
-        fileNameLabel1 = new JLabel("", JLabel.CENTER); // 初始化文件名标签1
-        fileNameLabel2 = new JLabel("", JLabel.CENTER); // 初始化文件名标签2
+        fileNameLabel1 = new JLabel("", JLabel.CENTER); // Initialisieren des Datei-Name-Labels1
+        fileNameLabel2 = new JLabel("", JLabel.CENTER); // Initialisieren des Datei-Name-Labels2
 
-        // 顶部面板
+        // Oberes Panel
         JPanel topPanel = new JPanel(new BorderLayout());
         JPanel leftTopPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JPanel rightTopPanel = new JPanel(new GridBagLayout());
@@ -69,10 +80,10 @@ public class GUI extends JFrame {
         topPanel.add(rightTopPanel, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
 
-        // 提问标签
+        // Frage-Label
         add(questionLabel, BorderLayout.CENTER);
 
-        // 底部面板
+        // Unteres Panel
         JPanel bottomPanel = new JPanel(new FlowLayout());
         bottomPanel.add(yesButton);
         bottomPanel.add(cancelButton);
@@ -85,8 +96,10 @@ public class GUI extends JFrame {
         cancelButton.addActionListener(e -> System.exit(0));
     }
 
-
-
+    /**
+     * Zeigt das Sprachmenü an.
+     * @param button Der Sprachwahlknopf.
+     */
     private void showLanguageMenu(JButton button) {
         JPopupMenu languageMenu = new JPopupMenu();
         JMenuItem germanItem = new JMenuItem("Deutsch");
@@ -106,6 +119,10 @@ public class GUI extends JFrame {
         languageMenu.show(button, button.getWidth() / 2, button.getHeight() / 2);
     }
 
+    /**
+     * Importiert eine Datei basierend auf der gegebenen Dateinummer.
+     * @param fileNumber Die Nummer der Datei (1 oder 2).
+     */
     private void importFile(int fileNumber) {
         JFileChooser fileChooser = new JFileChooser();
         int result = fileChooser.showOpenDialog(this);
@@ -120,15 +137,23 @@ public class GUI extends JFrame {
         }
     }
 
+    /**
+     * Startet den Paarungsvorgang.
+     * Überprüft, ob beide Dateien ausgewählt wurden, und öffnet das Fenster für die Kriterienauswahl.
+     */
     private void startPairing() {
         if (selectedFile1 != null && selectedFile2 != null) {
             new CriteriaSelectionWindow(messages, selectedFile1.getPath(), selectedFile2.getPath());
-            dispose();  // Close the current window
+            dispose();  // Schließt das aktuelle Fenster
         } else {
             JOptionPane.showMessageDialog(this, messages.getString("noFileSelectedError"), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
+    /**
+     * Aktualisiert die Sprache des GUI.
+     * @param newMessages Das neue ResourceBundle mit den Sprachdaten.
+     */
     public void updateLanguage(ResourceBundle newMessages) {
         this.messages = newMessages;
         setTitle(messages.getString("title"));
