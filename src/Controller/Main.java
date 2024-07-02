@@ -3,6 +3,7 @@ package Controller;
 import Model.Kitchen;
 import Model.Location;
 import Model.SpinfoodEvent;
+import View.GUI;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -111,6 +112,8 @@ public class Main {
 
 
          event1.writeCsvMilestone2("Daten/output.csv");
+
+         GUI gui = new GUI();
     }
 
 
