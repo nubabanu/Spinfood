@@ -586,19 +586,22 @@ public class GUI {
 
         String[] columnNames;
         if (language.equals("Deutsch")) {
-            columnNames = new String[]{"Gang", "Gruppe Nr.", "Pärchen 1", "Pärchen 2", "Pärchen 3", "Wer kocht?"};
+            columnNames = new String[]{"Gang", "Gruppe Nr.", "Pärchen 1", "P1 Food Pref", "Pärchen 2", "P2 Food Pref", "Pärchen 3", "P3 Food Pref", "Wer kocht?"};
         } else {
-            columnNames = new String[]{"Course", "Group No.", "Pair 1", "Pair 2", "Pair 3", "Who cooks?"};
+            columnNames = new String[]{"Course", "Group No.", "Pair 1", "P1 Food Pref", "Pair 2", "P2 Food Pref", "Pair 3", "P3 Food Pref", "Who cooks?"};
         }
-        Object[][] rowData = new Object[event.getGroups().size()][6];
+        Object[][] rowData = new Object[event.getGroups().size()][9];
         int rowIndex = 0;
         for (Group group : event.getGroups()) {
             rowData[rowIndex][0] = group.getCourse();
             rowData[rowIndex][1] = group.getNumber();
             rowData[rowIndex][2] = group.getGroupPairs().get(0).getNumber();
-            rowData[rowIndex][3] = group.getGroupPairs().get(1).getNumber();
-            rowData[rowIndex][4] = group.getGroupPairs().get(2).getNumber();
-            rowData[rowIndex][5] = group.getKitchenOwner().getNumber();
+            rowData[rowIndex][3] = group.getGroupPairs().get(0).getFoodPreference();
+            rowData[rowIndex][4] = group.getGroupPairs().get(1).getNumber();
+            rowData[rowIndex][5] = group.getGroupPairs().get(1).getFoodPreference();
+            rowData[rowIndex][6] = group.getGroupPairs().get(2).getNumber();
+            rowData[rowIndex][7] = group.getGroupPairs().get(2).getFoodPreference();
+            rowData[rowIndex][8] = group.getKitchenOwner().getNumber();
             rowIndex++;
         }
 
@@ -609,19 +612,20 @@ public class GUI {
 
         String[] columnNames2;
         if (language.equals("Deutsch")) {
-            columnNames2 = new String[]{"Pärchen Nr.", "Teilnehmer 1", "Teilnehmer 2", "Essenspräferenz", "Eingetragen als Pärchen"};
+            columnNames2 = new String[]{"Pärchen Nr.", "Teilnehmer 1", "Teilnehmer 2", "Essenspräferenz", "Längengrad der Küche", "Breitengrad der Küche"};
         } else {
-            columnNames2 = new String[]{"Pair No.", "Participant 1", "Participant 2", "Food Preference", "Registered As Pair"};
+            columnNames2 = new String[]{"Pair No.", "Participant 1", "Participant 2", "Food Preference", "Kitchen Longitude", "Kitchen Latitude"};
         }
         List<Pair> successors = event.getSuccessorPairs();
-        Object[][] rowData2 = new Object[successors.size()][5];
+        Object[][] rowData2 = new Object[successors.size()][7];
         rowIndex = 0;
         for (Pair pair : successors) {
             rowData2[rowIndex][0] = pair.getNumber();
             rowData2[rowIndex][1] = pair.getParticipant1().getName();
             rowData2[rowIndex][2] = pair.getParticipant2().getName();
             rowData2[rowIndex][3] = pair.getFoodPreference();
-            rowData2[rowIndex][4] = pair.isRegisteredAsPair();
+            rowData2[rowIndex][4] = pair.getKitchen().getLocation().getLongitude();
+            rowData2[rowIndex][5] = pair.getKitchen().getLocation().getLatitude();
             rowIndex++;
         }
         JTable successorsTable = new JTable(rowData2, columnNames2);
