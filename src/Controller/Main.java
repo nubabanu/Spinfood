@@ -18,6 +18,7 @@ import java.util.List;
  */
 public class Main {
 
+
     /**
      * Reads a CSV file from the specified file path and returns the data as a list of lists of strings.
      * @param filepath the path to the CSV file.
@@ -38,6 +39,12 @@ public class Main {
             throw new RuntimeException("IO Exception.");
         }
         return output;
+    }
+
+    public static void startCreatingPairs(int foodPreference, int ageDifference, int genderDiversity) {
+        SpinfoodEvent event = new SpinfoodEvent(new Location(8.6746166676233, 50.5909317660173));
+        event.createPairs(foodPreference, ageDifference, genderDiversity);
+        event.numberThePairs();
     }
 
     /**
@@ -68,9 +75,9 @@ public class Main {
          int foodPreference = 1;
          int ageDifference = 2;
          int genderDiversity = 3;
-         event1.createPairs(foodPreference, ageDifference, genderDiversity);
-         event1.showMetricsOfPairs();
-         event1.numberThePairs();
+         //event1.createPairs(foodPreference, ageDifference, genderDiversity);
+         //event1.showMetricsOfPairs();
+         //event1.numberThePairs();
 
          int pathLength = 0;
          int numberOfElements = 0;
@@ -103,15 +110,18 @@ public class Main {
          }
 
          if(numberOfElements != 1) {
-                 event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
+                 //event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
          } else while (event1.getGroups().size() != 144) {
              event1.createGroups(foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements);
          }
          event1.showMetricsOfGroups();
          event1.numberTheGroups();
 
+         event1.numberThePairs();
+
 
          event1.writeCsvMilestone2("Daten/output.csv");
+         event1.writePairsInCSV("Daten/pairs.csv");
 
          GUI gui = new GUI();
     }

@@ -258,6 +258,34 @@ public class SpinfoodEvent {
         }
     }
 
+    public void writePairsInCSV(String filepath) {
+        try {
+            BufferedWriter bw = new BufferedWriter(new FileWriter(filepath));
+            StringBuilder content = new StringBuilder();
+            for (Pair pair:this.pairs) {
+                content.append(pair.getNumber()).append(",");
+                content.append(pair.getParticipant1().getName()).append(",");
+                content.append(pair.getParticipant2().getName()).append(",");
+                content.append(pair.isRegisteredAsPair()).append(",");
+                content.append(pair.getKitchenLocation().getLongitude()).append(",");
+                content.append(pair.getKitchenLocation().getLatitude()).append(",");
+                content.append(pair.getFoodPreference()).append(",");
+                content.append(pair.getNumber()).append(",");
+                content.append(pair.getPariticipant2IsKitchenOwner()).append(",");
+                content.append(pair.getAgeDifference()).append(",");
+                content.append(pair.getPreferenceDeviation()).append(",");
+                content.append(pair.getFemaleProportion()).append(",");
+                content.append("\n");
+            }
+
+
+            bw.write(content.toString());
+            bw.flush();
+        } catch (IOException e) {
+            throw new RuntimeException("IO Exception.");
+        }
+    }
+
     /**
      * Writes the results to a csv file for milestone 2.
      * @param filepath the given filepath to write the file.
@@ -267,19 +295,19 @@ public class SpinfoodEvent {
             BufferedWriter bw = new BufferedWriter(new FileWriter(filepath));
             StringBuilder content = new StringBuilder();
             for (Pair pair:this.pairs) {
-                content.append(pair.getParticipant1().getName()).append(";");
+                content.append(pair.getParticipant1().getName()).append(",");
 //                content.append(pair.getParticipant1().getFoodPreferenceValue()).append(","); // for checking only
 //                content.append(pair.getParticipant1().getAgeGroup()).append(","); // for checking only
 //                content.append(pair.getParticipant1().getGender()).append(","); // for checking only
-                content.append(pair.getParticipant2().getName()).append(";");
+                content.append(pair.getParticipant2().getName()).append(",");
 //                content.append(pair.getParticipant2().getFoodPreferenceValue()).append(","); // for checking only
 //                content.append(pair.getParticipant2().getAgeGroup()).append(","); // for checking only
 //                content.append(pair.getParticipant2().getGender()).append(","); // for checking only
-                content.append(pair.isRegisteredAsPair()).append(";");
-                content.append(pair.getKitchenLocation().getLongitude()).append(";");
-                content.append(pair.getKitchenLocation().getLatitude()).append(";");
-                content.append(pair.getFoodPreference()).append(";");
-                content.append(pair.getNumber()).append(";");
+                content.append(pair.isRegisteredAsPair()).append(",");
+                content.append(pair.getKitchenLocation().getLongitude()).append(",");
+                content.append(pair.getKitchenLocation().getLatitude()).append(",");
+                content.append(pair.getFoodPreference()).append(",");
+                content.append(pair.getNumber()).append(",");
                 Integer appetizerGroupNumber = null;
                 Integer mainGroupNumber = null;
                 Integer dessertGroupNumber = null;
@@ -296,10 +324,10 @@ public class SpinfoodEvent {
                     }
                 }
 
-                content.append(appetizerGroupNumber != null ? appetizerGroupNumber : "").append(";");
-                content.append(mainGroupNumber != null ? mainGroupNumber : "").append(";");
-                content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(";");
-                content.append(pair.getPariticipant2IsKitchenOwner()).append(";");
+                content.append(appetizerGroupNumber != null ? appetizerGroupNumber : "").append(",");
+                content.append(mainGroupNumber != null ? mainGroupNumber : "").append(",");
+                content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(",");
+                content.append(pair.getPariticipant2IsKitchenOwner()).append(",");
 
 
                 for(Group group : groups) {
