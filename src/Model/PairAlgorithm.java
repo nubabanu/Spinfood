@@ -10,7 +10,7 @@ public class PairAlgorithm {
      * Finds participants who do not belong to any pair.
      * @return the list of all participants in the event who are not found in this.pairs yet.
      */
-    protected static List<Participant> findParticipantsWithoutPartner(List<Participant> participants, List<Pair> pairs) {
+    public static List<Participant> findParticipantsWithoutPartner(List<Participant> participants, List<Pair> pairs) {
         List<Participant> participantsWithoutPartner = new ArrayList<>();
         for (Participant participant : participants) {
             boolean found = false;

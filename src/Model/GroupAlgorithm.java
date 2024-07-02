@@ -30,7 +30,7 @@ public class GroupAlgorithm {
      *
      * @return A list of pairs that are not in any group but are taking the specified course.
      */
-    protected static List<Pair> findPairsWithoutGroups(List<Pair> eventPairs, List<Group> eventGroups) {
+    public static List<Pair> findPairsWithoutGroups(List<Pair> eventPairs, List<Group> eventGroups) {
         List<Pair> pairsWithoutGroups = new ArrayList<>();
         for (Pair pair : eventPairs) {
             boolean found = false;
@@ -44,7 +44,7 @@ public class GroupAlgorithm {
         return pairsWithoutGroups;
     }
 
-    protected static List<Pair> findPairsWithGroups(List<Pair> eventPairs, List<Group> eventGroups) {
+    public static List<Pair> findPairsWithGroups(List<Pair> eventPairs, List<Group> eventGroups) {
         List<Pair> pairsWithoutGroups = new ArrayList<>();
         for (Pair pair : eventPairs) {
             boolean found = false;
