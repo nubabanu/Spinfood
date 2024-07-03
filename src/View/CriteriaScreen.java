@@ -130,6 +130,7 @@ public class CriteriaScreen {
                     adjustedCriteria = adjustCriteriaForPairs(criteriaImportance);
                     if (!change) {
                         event1.createPairs(adjustedCriteria[0], adjustedCriteria[1], adjustedCriteria[2]);
+                        event1.numberThePairs();
                         System.out.println("Original Criteria "+ adjustedCriteria[0]+" "+ adjustedCriteria[1]+ " "+adjustedCriteria[2]);
                         PairScreen pairScreen = new PairScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
                         pairScreen.showPairingResultsScreen();
@@ -138,6 +139,7 @@ public class CriteriaScreen {
                         newEvent.createInitialParticipantsAndPairs(inputParticipantsList);
                         System.out.println("New Criteria "+ adjustedCriteria[0]+" "+ adjustedCriteria[1]+ " "+adjustedCriteria[2]);
                         newEvent.createPairs(adjustedCriteria[0], adjustedCriteria[1], adjustedCriteria[2]);
+                        newEvent.numberThePairs();
                         PairScreen pairScreen = new PairScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
                         pairScreen.setTempNewEvent(newEvent);
                         pairScreen.showDoublePairingResultsScreen();

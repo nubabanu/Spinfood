@@ -1,11 +1,16 @@
 package View;
 
+import Model.FoodPreference;
 import Model.Pair;
 import Model.Participant;
 import Model.SpinfoodEvent;
 
 import javax.swing.*;
+import javax.swing.undo.AbstractUndoableEdit;
+import javax.swing.undo.UndoManager;
+import javax.swing.undo.UndoableEdit;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.List;
@@ -16,16 +21,22 @@ public class PairScreen {
     private SpinfoodEvent event1;
     private SpinfoodEvent tempNewEvent;
     private List<List<String>> inputParticipantsList;
+    private UndoManager undoManager;
 
     public PairScreen(JFrame frame, String language, SpinfoodEvent event1, List<List<String>> inputParticipantsList) {
         this.frame = frame;
         this.language = language;
         this.event1 = event1;
         this.inputParticipantsList = inputParticipantsList;
+        this.undoManager = new UndoManager();
     }
 
     public void setTempNewEvent(SpinfoodEvent tempNewEvent) {
         this.tempNewEvent = tempNewEvent;
+    }
+
+    public SpinfoodEvent getEvent1() {
+        return event1;
     }
 
     protected void showPairingResultsScreen() {
@@ -64,7 +75,6 @@ public class PairScreen {
         buttonsPanel.add(adjustManuallyButton);
         buttonsPanel.add(continueButton);
 
-
         panel.add(Box.createRigidArea(new Dimension(0, 20)));
         panel.add(buttonsPanel);
         panel.add(Box.createVerticalGlue());
@@ -84,11 +94,19 @@ public class PairScreen {
         PrintStream newPrintStream = new PrintStream(outputStream);
         System.setOut(newPrintStream);
         event.showMetricsOfPairs();
-        event.numberThePairs();
         System.setOut(originalPrintStream);
         String metricsOutput = outputStream.toString();
         metricsArea.setText(metricsOutput);
 
+        JScrollPane tableScrollPane = getPairsListScrollPane(event);
+        JScrollPane successorsScrollPane = getParticipantsSuccessorsScrollPane(event);
+
+        panel.add(metricsArea);
+        panel.add(tableScrollPane);
+        panel.add(successorsScrollPane);
+    }
+
+    private JScrollPane getPairsListScrollPane(SpinfoodEvent event) {
         String[] columnNames;
         if (language.equals("Deutsch")) {
             columnNames = new String[]{"Pärchen Nr.", "Teilnehmer 1", "Teilnehmer 2", "Essenspräferenz", "Eingetragen als Pärchen"};
@@ -110,6 +128,11 @@ public class PairScreen {
         pairsTable.setFillsViewportHeight(true);
         JScrollPane tableScrollPane = new JScrollPane(pairsTable);
         tableScrollPane.setBorder(BorderFactory.createTitledBorder(language.equals("Deutsch") ? "Pärchenliste" : "Pairs List"));
+        return tableScrollPane;
+    }
+
+    private JScrollPane getParticipantsSuccessorsScrollPane(SpinfoodEvent event) {
+        int rowIndex;
 
         String[] columnNames2;
         if (language.equals("Deutsch")) {
@@ -134,11 +157,9 @@ public class PairScreen {
         successorsTable.setFillsViewportHeight(true);
         JScrollPane successorsScrollPane = new JScrollPane(successorsTable);
         successorsScrollPane.setBorder(BorderFactory.createTitledBorder(language.equals("Deutsch") ? "Nachrückende" : "Successors"));
-
-        panel.add(metricsArea);
-        panel.add(tableScrollPane);
-        panel.add(successorsScrollPane);
+        return successorsScrollPane;
     }
+
 
     protected void showDoublePairingResultsScreen() {
         JPanel panel = new JPanel();
@@ -203,9 +224,184 @@ public class PairScreen {
         frame.repaint();
     }
 
-    private void showPairManualAdjustmentScreen() {
-        // Implement the screen where users can manually adjust the pairs.
-        // Placeholder for future manual adjustments
-        JOptionPane.showMessageDialog(frame, "Manual adjustment screen for pairs is not yet implemented.");
+    protected void showPairManualAdjustmentScreen() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Manuelle Anpassung der Pärchenliste" : "Manual Adjustment of Pairing List", SwingConstants.CENTER);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        panel.add(titleLabel);
+
+        JLabel numberOfPairsLabel = new JLabel(language.equals("Deutsch") ? "Anzahl der Pärchen: " + event1.getPairs().size() :
+                "Number of Pairs: " + event1.getPairs().size(), SwingConstants.CENTER);
+        numberOfPairsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        numberOfPairsLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        panel.add(numberOfPairsLabel);
+
+        JScrollPane tableScrollPane = getPairsListScrollPane(event1);
+        JScrollPane successorsScrollPane = getParticipantsSuccessorsScrollPane(event1);
+
+        panel.add(tableScrollPane);
+        panel.add(successorsScrollPane);
+
+        JButton undoButton = new JButton(language.equals("Deutsch") ? "Rückgängig" : "Undo");
+        JButton redoButton = new JButton(language.equals("Deutsch") ? "Wiederholen" : "Redo");
+
+        undoButton.addActionListener(e -> {
+            if (undoManager.canUndo()) {
+                undoManager.undo();
+                showPairManualAdjustmentScreen();
+            } else {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Keine weiteren Schritte zum Rückgängigmachen!" : "No more steps to undo!",
+                        language.equals("Deutsch") ? "Rückgängig" : "Undo",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        });
+
+        redoButton.addActionListener(e -> {
+            if (undoManager.canRedo()) {
+                undoManager.redo();
+                showPairManualAdjustmentScreen();
+            } else {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Keine weiteren Schritte zum Wiederholen!" : "No more steps to redo!",
+                        language.equals("Deutsch") ? "Wiederholen" : "Redo",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        });
+
+        JPanel controlPanel = new JPanel();
+        controlPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
+        controlPanel.add(undoButton);
+        controlPanel.add(redoButton);
+
+        JButton addButton = new JButton(language.equals("Deutsch") ? "Paar hinzufügen" : "Add Pair");
+        JButton removeButton = new JButton(language.equals("Deutsch") ? "Paar entfernen" : "Remove Pair");
+        JButton swapButton = new JButton(language.equals("Deutsch") ? "Teilnehmer tauschen" : "Swap Participants");
+
+        addButton.addActionListener(e -> {
+            // logic to add a pair
+        });
+
+        removeButton.addActionListener(e -> showRemovePairScreen());
+
+        swapButton.addActionListener(e -> {
+            // logic to swap participants between pairs
+        });
+
+        controlPanel.add(addButton);
+        controlPanel.add(removeButton);
+        controlPanel.add(swapButton);
+
+        JButton finishButton = new JButton(language.equals("Deutsch") ? "Fertig" : "Finish");
+        finishButton.addActionListener(e -> {
+            showPairingResultsScreen();
+        });
+
+        panel.add(controlPanel);
+        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+        panel.add(finishButton);
+
+        frame.getContentPane().removeAll();
+        frame.getContentPane().add(panel);
+        frame.revalidate();
+        frame.repaint();
     }
+
+    private void showRemovePairScreen() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Ein Paar entfernen" : "Remove a pair", SwingConstants.CENTER);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        panel.add(titleLabel);
+
+        JScrollPane tableScrollPane = getPairsListScrollPane(event1);
+        JScrollPane successorsScrollPane = getParticipantsSuccessorsScrollPane(event1);
+        panel.add(tableScrollPane);
+        panel.add(successorsScrollPane);
+
+        JLabel selectPairLabel = new JLabel(language.equals("Deutsch") ? "Pärchen Nr. auswählen:" : "Select Pair No.:");
+        JComboBox<Integer> pairNumberDropdown = new JComboBox<>();
+        for (Pair pair : event1.getPairs()) {
+            pairNumberDropdown.addItem(pair.getNumber());
+        }
+
+        JButton confirmRemoveButton = new JButton(language.equals("Deutsch") ? "Bestätigen, um zu entfernen" : "Confirm to Remove");
+        JButton cancelButton = new JButton(language.equals("Deutsch") ? "Abbrechen" : "Cancel");
+
+        confirmRemoveButton.addActionListener(confirmEvent -> {
+            int selectedPairNumber = (int) pairNumberDropdown.getSelectedItem();
+            Pair pairToRemove = null;
+            for (Pair pair : event1.getPairs()) {
+                if (pair.getNumber() == selectedPairNumber) {
+                    pairToRemove = pair;
+                    break;
+                }
+            }
+
+            if (pairToRemove != null) {
+                Participant participant1 = pairToRemove.getParticipant1();
+                Participant participant2 = pairToRemove.getParticipant2();
+                FoodPreference foodPreference = pairToRemove.getFoodPreference();
+                boolean isKitchenOwner = pairToRemove.getPariticipant2IsKitchenOwner();
+                int pairNumber = pairToRemove.getNumber();
+
+                event1.getPairs().remove(pairToRemove);
+
+                undoManager.addEdit(new AbstractUndoableEdit() {
+                    private final Pair removedPair = new Pair(participant1, participant2, foodPreference, isKitchenOwner);
+
+                    @Override
+                    public void undo() {
+                        super.undo();
+                        removedPair.setNumber(pairNumber);
+                        event1.getPairs().add(removedPair);
+                        showPairManualAdjustmentScreen();
+                    }
+
+                    @Override
+                    public void redo() {
+                        super.redo();
+                        event1.getPairs().remove(removedPair);
+                        showPairManualAdjustmentScreen();
+                    }
+
+                    @Override
+                    public String getPresentationName() {
+                        return language.equals("Deutsch") ? "Paar entfernen" : "Remove Pair";
+                    }
+                });
+
+                showPairManualAdjustmentScreen();
+            }
+        });
+
+        cancelButton.addActionListener(cancelEvent -> {
+            showPairManualAdjustmentScreen();
+        });
+
+        JPanel actionPanel = new JPanel();
+        actionPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
+        actionPanel.add(selectPairLabel);
+        actionPanel.add(pairNumberDropdown);
+        actionPanel.add(confirmRemoveButton);
+        actionPanel.add(cancelButton);
+
+        panel.add(actionPanel);
+        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+
+        frame.getContentPane().removeAll();
+        frame.getContentPane().add(panel);
+        frame.revalidate();
+        frame.repaint();
+    }
+
+
+
 }
