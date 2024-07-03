@@ -19,7 +19,7 @@ public class StartScreen {
         this.frame = frame;
     }
 
-    public void showLanguageSelectionScreen() {
+    protected void showLanguageSelectionScreen() {
         panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
@@ -56,7 +56,7 @@ public class StartScreen {
         frame.repaint();
     }
 
-    public void showFileSelectionScreen() {
+    protected void showFileSelectionScreen() {
         panel = new JPanel();
         panel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();

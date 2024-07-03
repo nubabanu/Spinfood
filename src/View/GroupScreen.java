@@ -28,7 +28,7 @@ public class GroupScreen {
         this.tempNewEvent = tempNewEvent;
     }
 
-    public void showGroupingResultsScreen() {
+    protected void showGroupingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
@@ -140,7 +140,7 @@ public class GroupScreen {
         panel.add(successorsScrollPane);
     }
 
-    public void showDoubleGroupingResultsScreen() {
+    protected void showDoubleGroupingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
@@ -183,6 +183,7 @@ public class GroupScreen {
         JLabel chooseListLabel = new JLabel(language.equals("Deutsch") ? "Bitte wählen Sie eine der Listen aus:" : "Please choose one of the lists:");
 
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        buttonsPanel.add(chooseListLabel);
         JButton takeOldListButton = new JButton(language.equals("Deutsch") ? "Originaleliste" : "Original List");
         JButton takeNewListButton = new JButton(language.equals("Deutsch") ? "Neue Liste" : "New List");
         takeOldListButton.addActionListener(e -> showGroupingResultsScreen());
@@ -194,7 +195,6 @@ public class GroupScreen {
         buttonsPanel.add(takeNewListButton);
 
         panel.add(Box.createRigidArea(new Dimension(0, 20)));
-        panel.add(chooseListLabel);
         panel.add(buttonsPanel);
 
         frame.getContentPane().removeAll();

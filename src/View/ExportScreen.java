@@ -17,7 +17,7 @@ public class ExportScreen {
         this.event1 = event1;
     }
 
-    public void exportFile() {
+    protected void exportFile() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
