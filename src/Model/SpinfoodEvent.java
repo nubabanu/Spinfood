@@ -167,7 +167,7 @@ public class SpinfoodEvent {
      * @param location2 second given location
      * @return euclidian distance between location1 and location2
      */
-    protected static Double findDistance(Location location1, Location location2) {
+    public static Double findDistance(Location location1, Location location2) {
         return Math.sqrt((location2.getLatitude() - location1.getLatitude()) * (location2.getLatitude() - location1.getLatitude())
                 + (location2.getLongitude() - location1.getLongitude()) * (location2.getLongitude() - location1.getLongitude()));
     }

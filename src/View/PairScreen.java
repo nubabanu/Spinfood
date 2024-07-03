@@ -1,9 +1,6 @@
 package View;
 
-import Model.FoodPreference;
-import Model.Pair;
-import Model.Participant;
-import Model.SpinfoodEvent;
+import Model.*;
 
 import javax.swing.*;
 import javax.swing.undo.AbstractUndoableEdit;
@@ -14,6 +11,8 @@ import java.awt.event.ActionEvent;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.List;
+
+import static Model.SpinfoodEvent.findDistance;
 
 public class PairScreen {
     private JFrame frame;
@@ -33,10 +32,6 @@ public class PairScreen {
 
     public void setTempNewEvent(SpinfoodEvent tempNewEvent) {
         this.tempNewEvent = tempNewEvent;
-    }
-
-    public SpinfoodEvent getEvent1() {
-        return event1;
     }
 
     protected void showPairingResultsScreen() {
@@ -283,12 +278,8 @@ public class PairScreen {
         JButton removeButton = new JButton(language.equals("Deutsch") ? "Paar entfernen" : "Remove Pair");
         JButton swapButton = new JButton(language.equals("Deutsch") ? "Teilnehmer tauschen" : "Swap Participants");
 
-        addButton.addActionListener(e -> {
-            // logic to add a pair
-        });
-
+        addButton.addActionListener(e -> showAddPairScreen());
         removeButton.addActionListener(e -> showRemovePairScreen());
-
         swapButton.addActionListener(e -> {
             // logic to swap participants between pairs
         });
@@ -298,9 +289,7 @@ public class PairScreen {
         controlPanel.add(swapButton);
 
         JButton finishButton = new JButton(language.equals("Deutsch") ? "Fertig" : "Finish");
-        finishButton.addActionListener(e -> {
-            showPairingResultsScreen();
-        });
+        finishButton.addActionListener(e -> showPairingResultsScreen());
 
         panel.add(controlPanel);
         panel.add(Box.createRigidArea(new Dimension(0, 20)));
@@ -316,34 +305,24 @@ public class PairScreen {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
-        JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Ein Paar entfernen" : "Remove a pair", SwingConstants.CENTER);
+        JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Bitte wählen Sie ein Pärchen zum Entfernen:" : "Please choose a pair to remove:", SwingConstants.CENTER);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
         panel.add(titleLabel);
 
         JScrollPane tableScrollPane = getPairsListScrollPane(event1);
-        JScrollPane successorsScrollPane = getParticipantsSuccessorsScrollPane(event1);
         panel.add(tableScrollPane);
-        panel.add(successorsScrollPane);
 
-        JLabel selectPairLabel = new JLabel(language.equals("Deutsch") ? "Pärchen Nr. auswählen:" : "Select Pair No.:");
-        JComboBox<Integer> pairNumberDropdown = new JComboBox<>();
-        for (Pair pair : event1.getPairs()) {
-            pairNumberDropdown.addItem(pair.getNumber());
-        }
+        JTable pairsListTable = (JTable) tableScrollPane.getViewport().getView();
+        pairsListTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        pairsListTable.setRowSelectionAllowed(true);
 
         JButton confirmRemoveButton = new JButton(language.equals("Deutsch") ? "Bestätigen, um zu entfernen" : "Confirm to Remove");
         JButton cancelButton = new JButton(language.equals("Deutsch") ? "Abbrechen" : "Cancel");
 
         confirmRemoveButton.addActionListener(confirmEvent -> {
-            int selectedPairNumber = (int) pairNumberDropdown.getSelectedItem();
-            Pair pairToRemove = null;
-            for (Pair pair : event1.getPairs()) {
-                if (pair.getNumber() == selectedPairNumber) {
-                    pairToRemove = pair;
-                    break;
-                }
-            }
+            int selectedRow = pairsListTable.getSelectedRow();
+            Pair pairToRemove = event1.getPairs().get(selectedRow);
 
             if (pairToRemove != null) {
                 Participant participant1 = pairToRemove.getParticipant1();
@@ -388,9 +367,132 @@ public class PairScreen {
 
         JPanel actionPanel = new JPanel();
         actionPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
-        actionPanel.add(selectPairLabel);
-        actionPanel.add(pairNumberDropdown);
         actionPanel.add(confirmRemoveButton);
+        actionPanel.add(cancelButton);
+
+        panel.add(actionPanel);
+        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+
+        frame.getContentPane().removeAll();
+        frame.getContentPane().add(panel);
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    private int getNextPairNumber() {
+        return event1.getPairs().stream()
+                .mapToInt(Pair::getNumber)
+                .max()
+                .orElse(0) + 1;
+    }
+
+    private void showAddPairScreen() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Bitte wählen Sie 2 Nachrückende aus, um ein Paar zu bilden:" : "Please choose 2 successors to form a pair:", SwingConstants.CENTER);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        panel.add(titleLabel);
+
+        JScrollPane successorsScrollPane = getParticipantsSuccessorsScrollPane(event1);
+        panel.add(successorsScrollPane);
+
+        JTable successorsTable = (JTable) successorsScrollPane.getViewport().getView();
+        successorsTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        successorsTable.setRowSelectionAllowed(true);
+
+        JButton confirmAddButton = new JButton(language.equals("Deutsch") ? "Bestätigen, um zu bilden" : "Confirm to Create");
+        JButton cancelButton = new JButton(language.equals("Deutsch") ? "Abbrechen" : "Cancel");
+
+        confirmAddButton.addActionListener(confirmEvent -> {
+            int[] selectedRows = successorsTable.getSelectedRows();
+
+            if (selectedRows.length != 2) {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Bitte wählen Sie genau 2 Teilnehmende aus!" : "Please select exactly 2 participants!",
+                        language.equals("Deutsch") ? "Fehler" : "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            Participant participant1 = event1.getSuccessorParticipants().get(selectedRows[0]);
+            Participant participant2 = event1.getSuccessorParticipants().get(selectedRows[1]);
+            if (((participant1.getFoodPreference().equals(FoodPreference.MEAT)) // criteria 6.1
+                    && ((participant2.getFoodPreference().equals(FoodPreference.VEGAN)) || (participant2.getFoodPreference().equals(FoodPreference.VEGGIE))))
+                    || ((participant2.getFoodPreference().equals(FoodPreference.MEAT))
+                    && ((participant1.getFoodPreference().equals(FoodPreference.VEGAN)) || (participant1.getFoodPreference().equals(FoodPreference.VEGGIE))))) {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Essenpräferenzen passen nicht!" : "Food preferences are not compatible!",
+                        language.equals("Deutsch") ? "Fehler" : "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+            if (participant1.getKitchen() == null && participant2.getKitchen() == null) {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Keine Küche von den beiden vorhanden!" : "No kitchen is available for the pair!",
+                        language.equals("Deutsch") ? "Fehler" : "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+            if ((participant1.getKitchen() != null) && (participant2.getKitchen() != null)
+                    && (participant1.getKitchen().equals(participant2.getKitchen()))) { // criteria 6.5 same address (kitchen) is not allowed
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Die wohnen in derselben WG!" : "They live in the same shared apartment!",
+                        language.equals("Deutsch") ? "Fehler" : "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            // Create a new pair
+            Integer kitchenOwner = 1;
+            if (participant1.getKitchen() == null)
+                kitchenOwner = 2;
+            if (participant1.getKitchen() != null && participant2.getKitchen() != null) // criteria 6.3
+                if (findDistance(participant2.getKitchen().getLocation(), event1.getAfterDinnerPartyLocation())
+                        < findDistance(participant1.getKitchen().getLocation(), event1.getAfterDinnerPartyLocation()))
+                    kitchenOwner = 2;
+            Pair newPair = new Pair(participant1, participant2, PairAlgorithm.findPairFoodPreference(participant1, participant2), kitchenOwner==2);
+            newPair.setNumber(getNextPairNumber());
+            event1.getPairs().add(newPair);
+
+            undoManager.addEdit(new AbstractUndoableEdit() {
+                private final Pair addedPair = newPair;
+
+                @Override
+                public void undo() {
+                    super.undo();
+                    event1.getPairs().remove(addedPair);
+                    showPairManualAdjustmentScreen();
+                }
+
+                @Override
+                public void redo() {
+                    super.redo();
+                    event1.getPairs().add(addedPair);
+                    showPairManualAdjustmentScreen();
+                }
+
+                @Override
+                public String getPresentationName() {
+                    return language.equals("Deutsch") ? "Paar hinzufügen" : "Add Pair";
+                }
+            });
+
+            showPairManualAdjustmentScreen();
+        });
+
+        cancelButton.addActionListener(cancelEvent -> {
+            showPairManualAdjustmentScreen();
+        });
+
+        JPanel actionPanel = new JPanel();
+        actionPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
+        actionPanel.add(confirmAddButton);
         actionPanel.add(cancelButton);
 
         panel.add(actionPanel);
