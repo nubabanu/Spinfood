@@ -510,10 +510,6 @@ class SpinfoodEventTest {
         assertFalse(spinfoodEvent.getGroups().contains(group));
     }
 
-//////////////////////////////////////////////////////////////777
-//
-
-
 
     /**
      * Test when there are no pairs available.
