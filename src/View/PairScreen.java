@@ -313,6 +313,16 @@ public class PairScreen {
         int selectedRow = pairsListTable.getSelectedRow();
         if (selectedRow != -1) { // Check if a row is selected
             Pair pairToRemove = event1.getPairs().get(selectedRow);
+
+            if (pairToRemove.isRegisteredAsPair()) {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Die haben als Pärchen ins Event angemeldet!" : "They registered as a pair to the event!",
+                        language.equals("Deutsch") ? "Fehler" : "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
             Participant participant1 = pairToRemove.getParticipant1();
             Participant participant2 = pairToRemove.getParticipant2();
             FoodPreference foodPreference = pairToRemove.getFoodPreference();
