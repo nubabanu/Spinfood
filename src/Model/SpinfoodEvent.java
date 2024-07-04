@@ -267,23 +267,9 @@ public class SpinfoodEvent {
             BufferedWriter bw = new BufferedWriter(new FileWriter(filepath));
             StringBuilder content = new StringBuilder();
             for (Pair pair:this.pairs) {
-                content.append(pair.getParticipant1().getName()).append(";");
-//                content.append(pair.getParticipant1().getFoodPreferenceValue()).append(","); // for checking only
-//                content.append(pair.getParticipant1().getAgeGroup()).append(","); // for checking only
-//                content.append(pair.getParticipant1().getGender()).append(","); // for checking only
-                content.append(pair.getParticipant2().getName()).append(";");
-//                content.append(pair.getParticipant2().getFoodPreferenceValue()).append(","); // for checking only
-//                content.append(pair.getParticipant2().getAgeGroup()).append(","); // for checking only
-//                content.append(pair.getParticipant2().getGender()).append(","); // for checking only
-                content.append(pair.isRegisteredAsPair()).append(";");
-                content.append(pair.getKitchenLocation().getLongitude()).append(";");
-                content.append(pair.getKitchenLocation().getLatitude()).append(";");
-                content.append(pair.getFoodPreference()).append(";");
-                content.append(pair.getNumber()).append(";");
                 Integer appetizerGroupNumber = null;
                 Integer mainGroupNumber = null;
                 Integer dessertGroupNumber = null;
-
                 for (Group group : this.groups) {
                     if (group.getGroupPairs().contains(pair)) {
                         if (group.getCourse() == Course.APPETIZER) {
@@ -295,30 +281,32 @@ public class SpinfoodEvent {
                         }
                     }
                 }
+                if (appetizerGroupNumber != null){
+                    content.append(pair.getParticipant1().getName()).append(";");
+                    content.append(pair.getParticipant2().getName()).append(";");
+                    content.append(pair.isRegisteredAsPair()).append(";");
+                    content.append(pair.getKitchenLocation().getLongitude()).append(";");
+                    content.append(pair.getKitchenLocation().getLatitude()).append(";");
+                    content.append(pair.getFoodPreference() == FoodPreference.NONE ? "ANY" : pair.getFoodPreference()).append(";");
+                    content.append(pair.getNumber()).append(";");
+                    content.append(appetizerGroupNumber != null ? appetizerGroupNumber : "").append(";");
+                    content.append(mainGroupNumber != null ? mainGroupNumber : "").append(";");
+                    content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(";");
+                    content.append(pair.getPariticipant2IsKitchenOwner()).append(";");
 
-                content.append(appetizerGroupNumber != null ? appetizerGroupNumber : "").append(";");
-                content.append(mainGroupNumber != null ? mainGroupNumber : "").append(";");
-                content.append(dessertGroupNumber != null ? dessertGroupNumber : "").append(";");
-                content.append(pair.getPariticipant2IsKitchenOwner()).append(";");
-
-
-                for(Group group : groups) {
-                    if(group.getKitchenOwner() != null && group.getKitchenOwner().equals(pair)) content.append(GroupAlgorithm.findWhichCourse(pair, this.groups));
+                    for (Group group : groups) {
+                        if (group.getKitchenOwner() != null && group.getKitchenOwner().equals(pair))
+                            content.append(GroupAlgorithm.findWhichCourse(pair, this.groups));
+                    }
+                    content.append("\n");
                 }
-
-
-                content.append("\n");
             }
-
-
             bw.write(content.toString());
             bw.flush();
         } catch (IOException e) {
             throw new RuntimeException("IO Exception.");
         }
     }
-
-
 
     /**
      * Numbers each group sequentially starting from 1.
@@ -330,7 +318,6 @@ public class SpinfoodEvent {
             this.groups.get(i).setNumber(i + 1);
         }
     }
-
 
     /**
      * Organizes pairs without existing groups into new groups based on specified criteria.
