@@ -151,7 +151,7 @@ public class GroupScreen {
         return successorsScrollPane;
     }
 
-        protected void showDoubleGroupingResultsScreen() {
+    protected void showDoubleGroupingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
