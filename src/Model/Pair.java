@@ -18,7 +18,6 @@ public class Pair {
     private int preferenceDeviation;
     private double femaleProportion;
     private Integer number;
-    List<Participant> participants;
 
     public Pair(Participant participant1, Participant participant2, FoodPreference foodPreference, boolean pariticipant2IsKitchenOwner) {
         this.participant1 = participant1;
@@ -38,7 +37,6 @@ public class Pair {
     public List<Participant> getParticipants() {
         return Arrays.asList(participant1, participant2);
     }
-    public void setParticipants(List<Participant> participants) { this.participants = participants; }
 
     public void setParticipant1(Participant participant1) {
         this.participant1 = participant1;

@@ -244,7 +244,7 @@ public class PairAlgorithm {
      * @param participant2 the second participant
      * @return food preference for the pair
      */
-    protected static FoodPreference findPairFoodPreference(Participant participant1, Participant participant2) {
+    public static FoodPreference findPairFoodPreference(Participant participant1, Participant participant2) {
         if (participant1.getFoodPreference().equals(participant2.getFoodPreference()))
             return participant1.getFoodPreference();
         else if ((participant1.getFoodPreference().equals(FoodPreference.MEAT)) || (participant2.getFoodPreference().equals(FoodPreference.MEAT))) {

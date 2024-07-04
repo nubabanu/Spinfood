@@ -167,7 +167,7 @@ public class SpinfoodEvent {
      * @param location2 second given location
      * @return euclidian distance between location1 and location2
      */
-    protected static Double findDistance(Location location1, Location location2) {
+    public static Double findDistance(Location location1, Location location2) {
         return Math.sqrt((location2.getLatitude() - location1.getLatitude()) * (location2.getLatitude() - location1.getLatitude())
                 + (location2.getLongitude() - location1.getLongitude()) * (location2.getLongitude() - location1.getLongitude()));
     }
@@ -213,7 +213,7 @@ public class SpinfoodEvent {
      * Displays the metrics of all the pairs (Pärchenkennzahlen).
      */
     public void showMetricsOfPairs() {
-        System.out.println("\n====================Metrics of Pairs=====================");
+        System.out.println("====================Metrics of Pairs=====================");
         System.out.println(" Number of Pairs: " + this.pairs.size());
         System.out.println(" Number of Successors(Nachrückende): " + PairAlgorithm.findParticipantsWithoutPartner(this.participants, this.pairs).size());
         double sumFemaleProportion = 0.0;
@@ -246,7 +246,7 @@ public class SpinfoodEvent {
         System.out.println(" Average Gender Diversity: " + (double) sumFemaleProportion/pairList.size());
         System.out.println(" Average Age Difference: " + (double) sumAgeDifference/pairList.size());
         System.out.println(" Average Food Preference deviation: " + (double) sumFoodPreferenceDifference/pairList.size());
-        System.out.println("=========================================================\n");
+        System.out.println("=========================================================");
     }
 
     /**
