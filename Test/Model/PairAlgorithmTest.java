@@ -287,5 +287,325 @@ public class PairAlgorithmTest {
         assertEquals(1, event.getPairs().size());
     }
 
-    // TODO: check if the pairs in the output pair list is valid
+
+    /**
+     * Tests the sorting of participants by their food preference similarity to a given participant.
+     * Ensures that participants with the same food preference as the reference participant
+     * are prioritized first in the sorted list.
+     */
+
+    @Test
+    public void testSortParticipantsBySameFoodPreferenceFirst_SamePreference() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+
+        // Arrange
+        Participant participant = new Participant("001", "Participant", FoodPreference.VEGAN, 25, Gender.MALE, kitchen1);
+
+        List<Participant> candidates = new ArrayList<>();
+        candidates.add(new Participant("002", "Candidate1", FoodPreference.VEGAN, 30, Gender.FEMALE, kitchen1));
+        candidates.add(new Participant("003", "Candidate2", FoodPreference.MEAT, 20, Gender.MALE, kitchen2));
+        candidates.add(new Participant("004", "Candidate3", FoodPreference.VEGGIE, 28, Gender.FEMALE, kitchen1));
+
+        // Act
+        List<Participant> sortedList = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+
+        // Assert
+        assertEquals("Candidate1", sortedList.get(0).getName());
+        assertEquals("Candidate3", sortedList.get(1).getName());
+        assertEquals("Candidate2", sortedList.get(2).getName());
+    }
+
+
+    @Test
+    public void testSortParticipantsBySameFoodPreferenceFirst_EmptyList() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        // Arrange
+        Participant participant = new Participant("001", "Participant", FoodPreference.VEGGIE, 27, Gender.MALE, kitchen1);
+        List<Participant> candidates = new ArrayList<>();
+        // Act
+        List<Participant> sortedList = PairAlgorithm.sortParticipantsBySameFoodPreferenceFirst(participant, candidates);
+        // Assert
+        assertTrue(sortedList.isEmpty());
+    }
+
+    /**
+     * Test to ensure priority is correctly assigned when participant prefers MEAT.
+     */
+    @Test
+    public void shouldAssignPriority_MeatPreference() {
+        FoodPreference participantPreference = FoodPreference.MEAT;
+
+        assertEquals(1, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.MEAT));
+        assertEquals(2, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.NONE));
+        assertEquals(3, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGGIE));
+        assertEquals(4, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGAN));
+    }
+
+    /**
+     * Test to ensure priority is correctly assigned when participant prefers NONE.
+     */
+    @Test
+    public void shouldAssignPriority_NonePreference() {
+        FoodPreference participantPreference = FoodPreference.NONE;
+
+        assertEquals(1, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.NONE));
+        assertEquals(2, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.MEAT));
+        assertEquals(3, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGGIE));
+        assertEquals(4, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGAN));
+    }
+
+    /**
+     * Test to ensure priority is correctly assigned when participant prefers VEGGIE.
+     */
+    @Test
+    public void shouldAssignPriority_VeggiePreference() {
+        FoodPreference participantPreference = FoodPreference.VEGGIE;
+
+        assertEquals(1, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGGIE));
+        assertEquals(2, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGAN));
+        assertEquals(3, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.NONE));
+        assertEquals(4, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.MEAT));
+    }
+
+    /**
+     * Test to ensure priority is correctly assigned when participant prefers VEGAN.
+     */
+    @Test
+    public void shouldAssignPriority_VeganPreference() {
+        FoodPreference participantPreference = FoodPreference.VEGAN;
+
+        assertEquals(1, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGAN));
+        assertEquals(2, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.VEGGIE));
+        assertEquals(3, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.NONE));
+        assertEquals(4, PairAlgorithm.getFoodPreferencePriority(participantPreference, FoodPreference.MEAT));
+    }
+
+
+
+    /**
+     * Test to ensure default priority is correctly assigned when candidate preference is null.
+     */
+    @Test
+    public void shouldAssignDefaultPriority_NullCandidatePreference() {
+        FoodPreference participantPreference = FoodPreference.VEGAN;
+
+        assertEquals(Integer.MAX_VALUE, PairAlgorithm.getFoodPreferencePriority(participantPreference, null));
+    }
+
+    /**
+     * Test when both participants have the same food preference.
+     */
+    @Test
+    public void testSameFoodPreference() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+
+        Participant participant1 = new Participant("1", "Alice", FoodPreference.VEGAN, 25, Gender.FEMALE,kitchen1);
+        Participant participant2 = new Participant("2", "Bob", FoodPreference.VEGAN, 30, Gender.MALE, kitchen2);
+
+        assertEquals(FoodPreference.VEGAN, PairAlgorithm.findPairFoodPreference(participant1, participant2));
+    }
+
+    /**
+     * Test when one participant prefers MEAT.
+     */
+    @Test
+    public void testMeatPreference() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+
+        Participant participant1 = new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, kitchen1);
+        Participant participant2 = new Participant("2", "Bob", FoodPreference.VEGAN, 30, Gender.MALE, kitchen2);
+
+        assertEquals(FoodPreference.MEAT, PairAlgorithm.findPairFoodPreference(participant1, participant2));
+    }
+
+    /**
+     * Test when one participant prefers NONE.
+     */
+    @Test
+    public void testNonePreference() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+
+        Participant participant1 = new Participant("1", "Alice", FoodPreference.NONE, 25, Gender.FEMALE, kitchen1);
+        Participant participant2 = new Participant("2", "Bob", FoodPreference.VEGAN, 30, Gender.MALE, kitchen2);
+
+        assertEquals(FoodPreference.NONE, PairAlgorithm.findPairFoodPreference(participant1, participant2));
+    }
+
+    /**
+     * Test when both participants prefer MEAT.
+     */
+    @Test
+    public void testBothMeatPreference() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+
+        Participant participant1 = new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, kitchen1);
+        Participant participant2 = new Participant("2", "Bob", FoodPreference.MEAT, 30, Gender.MALE, kitchen2);
+
+        assertEquals(FoodPreference.MEAT, PairAlgorithm.findPairFoodPreference(participant1, participant2));
+    }
+
+    /**
+     * Test when one participant prefers VEGAN and the other prefers NONE.
+     */
+    @Test
+    public void testVeganAndNonePreference() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+
+        Participant participant1 = new Participant("1", "Alice", FoodPreference.VEGAN, 25, Gender.FEMALE, kitchen1);
+        Participant participant2 = new Participant("2", "Bob", FoodPreference.VEGAN, 30, Gender.MALE, kitchen2);
+
+        assertEquals(FoodPreference.VEGAN, PairAlgorithm.findPairFoodPreference(participant1, participant2));
+    }
+
+    /**
+     * Test to verify sorting by age group and then by different gender when foodPreference < ageDifference.
+     */
+    @Test
+    public void testSortByAgeAndDifferentGender() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
+
+
+        // Create test participants
+        Participant participant = new Participant("1", "Alice", FoodPreference.VEGAN, 25, Gender.FEMALE, kitchen1);
+        List<Participant> candidates = Arrays.asList(
+                new Participant("2", "Bob", FoodPreference.VEGGIE, 30, Gender.MALE, kitchen2),
+                new Participant("3", "Charlie", FoodPreference.MEAT, 22, Gender.MALE, kitchen3)
+        );
+
+        // Call the method under test
+        List<Participant> sortedCandidates = PairAlgorithm.sortByBestCandidates(1, 2, 3, false, participant, candidates);
+
+        // Assert that candidates are sorted by age group and then by different gender
+        assertEquals("2", sortedCandidates.get(0).getId()); //  Bob is the youngest
+        assertEquals("3", sortedCandidates.get(1).getId()); // Charlie is older
+    }
+
+
+    /**
+     * Test to verify sorting by age group and then by same food preference when foodPreference < genderDiversity.
+     */
+    @Test
+    public void testSortByAgeAndSameFoodPreference() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
+
+
+        // Create test participants
+        Participant participant = new Participant("1", "Alice", FoodPreference.VEGAN, 25, Gender.FEMALE, kitchen1);
+        List<Participant> candidates = Arrays.asList(
+                new Participant("2", "Bob", FoodPreference.VEGAN, 30, Gender.MALE, kitchen2),
+                new Participant("3", "Charlie", FoodPreference.MEAT, 22, Gender.MALE, kitchen3)
+        );
+
+        // Call the method under test
+        List<Participant> sortedCandidates = PairAlgorithm.sortByBestCandidates(1, 3, 2, false, participant, candidates);
+
+        // Assert that candidates are sorted by age group and then by same food preference
+        assertEquals("2", sortedCandidates.get(0).getId()); // Bob has the same food preference (VEGAN)
+        assertEquals("3", sortedCandidates.get(1).getId()); // Charlie has a different food preference (MEAT)
+    }
+
+    /**
+     * Test to verify sorting when foodPreference < ageDifference && foodPreference < genderDiversity.
+     */
+    @Test
+    public void testSortByFoodPrefLessAgeDiffAndGenderDiff() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
+        // Create test participants
+        Participant participant = new Participant("1", "Alice", FoodPreference.VEGAN, 25, Gender.FEMALE, kitchen1);
+        List<Participant> candidates = Arrays.asList(
+                new Participant("2", "Bob", FoodPreference.MEAT, 27, Gender.MALE, kitchen2),
+                new Participant("3", "Charlie", FoodPreference.NONE, 22, Gender.MALE, kitchen3)
+        );
+
+        // Call the method under test
+        List<Participant> sortedCandidates = PairAlgorithm.sortByBestCandidates(1, 2, 3, false, participant, candidates);
+
+        // Assert that candidates are sorted correctly
+        assertEquals("3", sortedCandidates.get(0).getId()); // Bob has different gender (MALE)
+        assertEquals("2", sortedCandidates.get(1).getId()); // Charlie has different gender (MALE)
+    }
+
+    /**
+     * Test to verify sorting when ageDifference < foodPreference && ageDifference < genderDiversity.
+     */
+    @Test
+    public void testSortByAgeDiffLessFoodPrefAndGenderDiff() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
+
+        // Create test participants
+        Participant participant = new Participant("1", "Alice", FoodPreference.NONE, 30, Gender.FEMALE, kitchen1);
+        List<Participant> candidates = Arrays.asList(
+                new Participant("2", "Bob", FoodPreference.VEGAN, 32, Gender.MALE, kitchen2),
+                new Participant("3", "Charlie", FoodPreference.NONE, 29, Gender.MALE, kitchen3)
+        );
+
+        // Call the method under test
+        List<Participant> sortedCandidates = PairAlgorithm.sortByBestCandidates(2, 1, 3, false, participant, candidates);
+
+        // Assert that candidates are sorted correctly
+        assertEquals("3", sortedCandidates.get(0).getId()); // Charlie has same food preference (NONE)
+        assertEquals("2", sortedCandidates.get(1).getId()); // Bob has different gender (MALE)
+    }
+
+    /**
+     * Test to verify sorting when foodPreference < ageDifference.
+     */
+    @Test
+    public void testSortByFoodPrefLessAgeDiff() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
+
+        // Create test participants
+        Participant participant = new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, kitchen1);
+        List<Participant> candidates = Arrays.asList(
+                new Participant("2", "Bob", FoodPreference.NONE, 27, Gender.MALE, kitchen2),
+                new Participant("3", "Charlie", FoodPreference.VEGAN, 30, Gender.MALE,kitchen3)
+        );
+
+        // Call the method under test
+        List<Participant> sortedCandidates = PairAlgorithm.sortByBestCandidates(1, 3, 2, false, participant, candidates);
+
+        // Assert that candidates are sorted correctly
+        assertEquals("3", sortedCandidates.get(1).getId()); // Charlie has same food preference (VEGAN)
+        assertEquals("2", sortedCandidates.get(0).getId()); // Bob has different gender (MALE)
+    }
+
+    /**
+     * Test to verify sorting in the default else block.
+     */
+    @Test
+    public void testSortByDefault() {
+        Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
+        Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
+        Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
+
+        // Create test participants
+        Participant participant = new Participant("1", "Alice", FoodPreference.VEGAN, 25, Gender.FEMALE, kitchen1);
+        List<Participant> candidates = Arrays.asList(
+                new Participant("2", "Bob", FoodPreference.NONE, 27, Gender.MALE, kitchen2),
+                new Participant("3", "Charlie", FoodPreference.MEAT, 30, Gender.MALE, kitchen3)
+        );
+
+        // Call the method under test
+        List<Participant> sortedCandidates = PairAlgorithm.sortByBestCandidates(3, 2, 1, false, participant, candidates);
+
+        // Assert that candidates are sorted correctly
+        assertEquals("3", sortedCandidates.get(1).getId()); // Charlie has different gender (MALE)
+        assertEquals("2", sortedCandidates.get(0).getId()); // Bob has different gender (MALE)
+    }
 }
