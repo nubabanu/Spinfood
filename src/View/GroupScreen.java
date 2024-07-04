@@ -10,6 +10,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.List;
 
+
+/**
+ * The GroupScreen class represents the screen where users can view and adjust groups of participants
+ * in the Spinfood Event application.
+ */
 public class GroupScreen {
     private JFrame frame;
     private String language = "Deutsch";
@@ -17,6 +22,14 @@ public class GroupScreen {
     private SpinfoodEvent tempNewEvent;
     private List<List<String>> inputParticipantsList;
 
+    /**
+     * Constructs a GroupScreen with the specified parameters.
+     *
+     * @param frame the JFrame used to display the screen
+     * @param language the language selected by the user
+     * @param event1 the current SpinfoodEvent containing the groups
+     * @param inputParticipantsList the list of input participants
+     */
     public GroupScreen(JFrame frame, String language, SpinfoodEvent event1, List<List<String>> inputParticipantsList) {
         this.frame = frame;
         this.language = language;
@@ -24,10 +37,18 @@ public class GroupScreen {
         this.inputParticipantsList = inputParticipantsList;
     }
 
+    /**
+     * Sets the temporary new event for comparison.
+     *
+     * @param tempNewEvent the new SpinfoodEvent for comparison
+     */
     public void setTempNewEvent(SpinfoodEvent tempNewEvent) {
         this.tempNewEvent = tempNewEvent;
     }
 
+    /**
+     * Displays the grouping results screen where users can view the groups created.
+     */
     protected void showGroupingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -72,6 +93,12 @@ public class GroupScreen {
     }
 
 
+    /**
+     * Helper method to display the grouping results.
+     *
+     * @param event the SpinfoodEvent containing the groups
+     * @param panel the JPanel to which the components are added
+     */
     private void helpShowGroupingResultsScreen(SpinfoodEvent event, JPanel panel) {
         JTextArea metricsArea = new JTextArea();
         metricsArea.setEditable(false);
@@ -94,6 +121,12 @@ public class GroupScreen {
         panel.add(successorsScrollPane);
     }
 
+    /**
+     * Creates a JScrollPane containing the groups list.
+     *
+     * @param event the SpinfoodEvent containing the groups
+     * @return a JScrollPane containing the groups list
+     */
     private JScrollPane getGroupsListScrollPane(SpinfoodEvent event) {
         String[] columnNames;
         if (language.equals("Deutsch")) {
@@ -123,6 +156,12 @@ public class GroupScreen {
         return tableScrollPane;
     }
 
+    /**
+     * Creates a JScrollPane containing the pairs' successors list.
+     *
+     * @param event the SpinfoodEvent containing the successors
+     * @return a JScrollPane containing the pairs' successors list
+     */
     private JScrollPane getPairsSuccessorsScrollPane(SpinfoodEvent event) {
         int rowIndex;
 
@@ -151,6 +190,9 @@ public class GroupScreen {
         return successorsScrollPane;
     }
 
+    /**
+     * Displays the screen comparing the original and new grouping results.
+     */
     protected void showDoubleGroupingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -214,6 +256,9 @@ public class GroupScreen {
         frame.repaint();
     }
 
+    /**
+     * Displays a message indicating that the manual adjustment screen for groups is not yet implemented.
+     */
     private void showGroupManualAdjustmentScreen() {
         JOptionPane.showMessageDialog(frame, "Manual adjustment screen for groups is not yet implemented.");
     }

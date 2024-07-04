@@ -12,6 +12,10 @@ import java.util.List;
 
 import static Model.SpinfoodEvent.findDistance;
 
+/**
+ * The PairScreen class represents the screen where users can view and adjust pairs of participants
+ * in the Spinfood Event application.
+ */
 public class PairScreen {
     private JFrame frame;
     private String language;
@@ -20,6 +24,14 @@ public class PairScreen {
     private List<List<String>> inputParticipantsList;
     private UndoManager undoManager;
 
+    /**
+     * Constructs a PairScreen with the specified parameters.
+     *
+     * @param frame the JFrame used to display the screen
+     * @param language the language selected by the user
+     * @param event1 the current SpinfoodEvent containing the pairs
+     * @param inputParticipantsList the list of input participants
+     */
     public PairScreen(JFrame frame, String language, SpinfoodEvent event1, List<List<String>> inputParticipantsList) {
         this.frame = frame;
         this.language = language;
@@ -28,10 +40,18 @@ public class PairScreen {
         this.undoManager = new UndoManager();
     }
 
+    /**
+     * Sets the temporary new event for comparison.
+     *
+     * @param tempNewEvent the new SpinfoodEvent for comparison
+     */
     public void setTempNewEvent(SpinfoodEvent tempNewEvent) {
         this.tempNewEvent = tempNewEvent;
     }
 
+    /**
+     * Displays the pairing results screen where users can view the pairs created.
+     */
     protected void showPairingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -78,6 +98,12 @@ public class PairScreen {
         frame.repaint();
     }
 
+    /**
+     * Helper method to display the pairing results.
+     *
+     * @param event the SpinfoodEvent containing the pairs
+     * @param panel the JPanel to which the components are added
+     */
     private void helpShowPairingResultsScreen(SpinfoodEvent event, JPanel panel) {
         JTextArea metricsArea = new JTextArea();
         metricsArea.setEditable(false);
@@ -99,6 +125,12 @@ public class PairScreen {
         panel.add(successorsScrollPane);
     }
 
+    /**
+     * Creates a JScrollPane containing the pairs list.
+     *
+     * @param event the SpinfoodEvent containing the pairs
+     * @return a JScrollPane containing the pairs list
+     */
     private JScrollPane getPairsListScrollPane(SpinfoodEvent event) {
         String[] columnNames;
         if (language.equals("Deutsch")) {
@@ -124,6 +156,12 @@ public class PairScreen {
         return tableScrollPane;
     }
 
+    /**
+     * Creates a JScrollPane containing the participants' successors list.
+     *
+     * @param event the SpinfoodEvent containing the successors
+     * @return a JScrollPane containing the participants' successors list
+     */
     private JScrollPane getParticipantsSuccessorsScrollPane(SpinfoodEvent event) {
         int rowIndex;
 
@@ -153,7 +191,9 @@ public class PairScreen {
         return successorsScrollPane;
     }
 
-
+    /**
+     * Displays the screen comparing the original and new pairing results.
+     */
     protected void showDoublePairingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -217,6 +257,9 @@ public class PairScreen {
         frame.repaint();
     }
 
+    /**
+     * Displays the screen for manually adjusting the pairs.
+     */
     protected void showPairManualAdjustmentScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -309,6 +352,11 @@ public class PairScreen {
         frame.repaint();
     }
 
+    /**
+     * Removes a pair from the list based on the selection in the table.
+     *
+     * @param pairsListTable the JTable containing the list of pairs
+     */
     private void removePair(JTable pairsListTable) {
         int selectedRow = pairsListTable.getSelectedRow();
         if (selectedRow != -1) { // Check if a row is selected
@@ -365,6 +413,11 @@ public class PairScreen {
         }
     }
 
+    /**
+     * Adds a pair to the list based on the selection in the successors table.
+     *
+     * @param successorsTable the JTable containing the list of successors
+     */
     private void addPair(JTable successorsTable) {
         int[] selectedRows = successorsTable.getSelectedRows();
 
@@ -446,6 +499,11 @@ public class PairScreen {
         showPairManualAdjustmentScreen();
     }
 
+    /**
+     * Gets the next pair number.
+     *
+     * @return the next pair number
+     */
     private int getNextPairNumber() {
         return event1.getPairs().stream()
                 .mapToInt(Pair::getNumber)

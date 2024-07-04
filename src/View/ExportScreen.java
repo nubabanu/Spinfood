@@ -6,17 +6,31 @@ import javax.swing.*;
 import java.awt.*;
 import java.io.File;
 
+/**
+ * The ExportScreen class represents the screen where users can export event data to a CSV file
+ * in the Spinfood Event application.
+ */
 public class ExportScreen {
     private JFrame frame;
     private String language;
     private SpinfoodEvent event1;
 
+    /**
+     * Constructs an ExportScreen with the specified parameters.
+     *
+     * @param frame the JFrame used to display the screen
+     * @param language the language selected by the user
+     * @param event1 the current SpinfoodEvent containing the data to be exported
+     */
     public ExportScreen(JFrame frame, String language, SpinfoodEvent event1) {
         this.frame = frame;
         this.language = language;
         this.event1 = event1;
     }
 
+    /**
+     * Displays the export file screen where users can choose a file path and name to export the event data.
+     */
     protected void exportFile() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
