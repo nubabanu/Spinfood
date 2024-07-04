@@ -223,7 +223,7 @@ public class PairScreen {
 
         JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Manuelle Anpassung der Pärchenliste" : "Manual Adjustment of Pairing List", SwingConstants.CENTER);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(titleLabel);
 
         JLabel instructionLabel = new JLabel(language.equals("Deutsch") ?
@@ -236,12 +236,12 @@ public class PairScreen {
                         "To undo: Please click \"Undo\".<br>" +
                         "To redo: Please click \"Redo\".</html>", SwingConstants.CENTER);
         instructionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        instructionLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        instructionLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(instructionLabel);
 
         JLabel numberOfPairsLabel = new JLabel(language.equals("Deutsch") ? "Anzahl der Pärchen: " + event1.getPairs().size() : "Number of Pairs: " + event1.getPairs().size(), SwingConstants.CENTER);
         numberOfPairsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        numberOfPairsLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        numberOfPairsLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(numberOfPairsLabel);
 
         JScrollPane tableScrollPane = getPairsListScrollPane(event1);
