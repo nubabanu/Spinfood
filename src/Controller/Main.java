@@ -43,9 +43,9 @@ public class Main {
     /**
      * The main method initializes the SpinFood event by reading participant data from a CSV file.
      */
-     public static void main(String[] args) {
-         GUI gui = new GUI();
-         gui.createAndShowGUI();
+    public static void main(String[] args) {
+        GUI gui = new GUI();
+        gui.createAndShowGUI();
 
 //         // read the input files of participants list and after party location
 //         String filepath_inputList = "Daten/teilnehmerliste.csv";

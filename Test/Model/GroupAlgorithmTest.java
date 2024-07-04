@@ -1051,4 +1051,6 @@ public class GroupAlgorithmTest {
                 pathLength, numberOfElements, partyLocation);
         assertEquals(9, cluster.size());
     }
+
+
 }
