@@ -159,64 +159,10 @@ public class CriteriaScreen {
                 int pathDistance = Integer.parseInt((String) pathDistanceComboBox.getSelectedItem());
                 int numberOfElements = Integer.parseInt((String) elementsComboBox.getSelectedItem());
 
-                if (pairMatching) {
-                    int[] criteriaImportance = new int[]{foodPreference, ageDifference, genderDiversity};
-                    int[] adjustedCriteria;
-                    adjustedCriteria = adjustCriteriaForPairs(criteriaImportance);
-                    if (!change) {
-                        event1.createPairs(adjustedCriteria[0], adjustedCriteria[1], adjustedCriteria[2]);
-                        event1.numberThePairs();
-                        System.out.println("Original Criteria "+ adjustedCriteria[0]+" "+ adjustedCriteria[1]+ " "+adjustedCriteria[2]);
-                        PairScreen pairScreen = new PairScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
-                        pairScreen.showPairingResultsScreen();
-                    } else {
-                        SpinfoodEvent newEvent = new SpinfoodEvent(event1.getAfterDinnerPartyLocation());
-                        newEvent.createInitialParticipantsAndPairs(inputParticipantsList);
-                        System.out.println("New Criteria "+ adjustedCriteria[0]+" "+ adjustedCriteria[1]+ " "+adjustedCriteria[2]);
-                        newEvent.createPairs(adjustedCriteria[0], adjustedCriteria[1], adjustedCriteria[2]);
-                        newEvent.numberThePairs();
-                        PairScreen pairScreen = new PairScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
-                        pairScreen.setTempNewEvent(newEvent);
-                        pairScreen.showDoublePairingResultsScreen();
-                    }
-                } else {
-                    boolean done = false;
-                    SpinfoodEvent newEvent = new SpinfoodEvent(event1.getAfterDinnerPartyLocation());;
-                    while (!done) {
-                        newEvent = new SpinfoodEvent(event1.getAfterDinnerPartyLocation());
-                        newEvent.createInitialParticipantsAndPairs(inputParticipantsList);
-                        newEvent.setPairs(new ArrayList<>());
-                        for (Pair pair : event1.getPairs()) {
-                            Participant participant1 = null;
-                            Participant participant2 = null;
-                            for (Participant p : newEvent.getParticipants()) {
-                                if (pair.getParticipant1().getId().equals(p.getId()))
-                                    participant1 = p;
-                                if (pair.getParticipant2().getId().equals(p.getId()))
-                                    participant2 = p;
-                            }
-                            List<Pair> updatedPairs = newEvent.getPairs();
-                            updatedPairs.add(new Pair(participant1, participant2, pair.getFoodPreference(), pair.getPariticipant2IsKitchenOwner()));
-                            newEvent.setPairs(updatedPairs);
-                        }
-                        newEvent.numberThePairs();
-                        newEvent.createGroups(foodPreference, ageDifference, genderDiversity, pathDistance, numberOfElements);
-                        if (numberOfElements < 3 && newEvent.getGroups().size() >= 144)
-                            done = true;
-                        if (numberOfElements >= 3 && newEvent.getGroups().size() >= 126)
-                            done = true;
-                    }
-
-                    if (!change) {
-                        this.event1 = newEvent;
-                        GroupScreen groupScreen = new GroupScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
-                        groupScreen.showGroupingResultsScreen();
-                    } else {
-                        GroupScreen groupScreen = new GroupScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
-                        groupScreen.setTempNewEvent(newEvent);
-                        groupScreen.showDoubleGroupingResultsScreen();
-                    }
-                }
+                if (pairMatching)
+                    handlePairMatching(foodPreference, ageDifference, genderDiversity);
+                else
+                    handleGroupMatching(foodPreference, ageDifference, genderDiversity, pathDistance, numberOfElements);
             } else {
                 String message = language.equals("Deutsch") ? "Bitte wählen Sie jede Bewertung von 1 bis 5 genau einmal aus!" : "Please make sure to choose each ranking from 1 to 5 exactly once!";
                 JOptionPane.showMessageDialog(frame, message, "Warnung", JOptionPane.WARNING_MESSAGE);
@@ -235,6 +181,85 @@ public class CriteriaScreen {
         frame.getContentPane().add(panel);
         frame.revalidate();
         frame.repaint();
+    }
+
+    /**
+     * Build participants into pairs based on the importance of criteria. (1 - most important, 5 - least important)
+     * The smallest number among the three would become 1, the biggest would become 3, and the middle would become 2.
+     * Path distance and number of elements are irrelevant to pair matching.
+     * @param foodPreference how important similar food preference is
+     * @param ageDifference how important similar age is
+     * @param genderDiversity how important diverse gender is
+     */
+    private void handlePairMatching(int foodPreference, int ageDifference, int genderDiversity) {
+        int[] criteriaImportance = new int[]{foodPreference, ageDifference, genderDiversity};
+        int[] adjustedCriteria;
+        adjustedCriteria = adjustCriteriaForPairs(criteriaImportance);
+        if (!change) {
+            event1.createPairs(adjustedCriteria[0], adjustedCriteria[1], adjustedCriteria[2]);
+            event1.numberThePairs();
+            System.out.println("Original Criteria "+ adjustedCriteria[0]+" "+ adjustedCriteria[1]+ " "+adjustedCriteria[2]);
+            PairScreen pairScreen = new PairScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
+            pairScreen.showPairingResultsScreen();
+        } else {
+            SpinfoodEvent newEvent = new SpinfoodEvent(event1.getAfterDinnerPartyLocation());
+            newEvent.createInitialParticipantsAndPairs(inputParticipantsList);
+            System.out.println("New Criteria "+ adjustedCriteria[0]+" "+ adjustedCriteria[1]+ " "+adjustedCriteria[2]);
+            newEvent.createPairs(adjustedCriteria[0], adjustedCriteria[1], adjustedCriteria[2]);
+            newEvent.numberThePairs();
+            PairScreen pairScreen = new PairScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
+            pairScreen.setTempNewEvent(newEvent);
+            pairScreen.showDoublePairingResultsScreen();
+        }
+    }
+
+    /**
+     * Build pairs into groups based on the importance of criteria. (1 - most important, 5 - least important)
+     * @param foodPreference how important similar food preference is
+     * @param ageDifference how important similar age is
+     * @param genderDiversity how important diverse gender is
+     * @param pathDistance how important short path distance is
+     * @param numberOfElements how important number of elements is
+     */
+    private void handleGroupMatching(int foodPreference, int ageDifference, int genderDiversity, int pathDistance, int numberOfElements) {
+        boolean done = false;
+        SpinfoodEvent newEvent = new SpinfoodEvent(event1.getAfterDinnerPartyLocation());
+        ;
+        while (!done) {
+            newEvent = new SpinfoodEvent(event1.getAfterDinnerPartyLocation());
+            newEvent.createInitialParticipantsAndPairs(inputParticipantsList);
+            newEvent.setPairs(new ArrayList<>());
+            for (Pair pair : event1.getPairs()) {
+                Participant participant1 = null;
+                Participant participant2 = null;
+                for (Participant p : newEvent.getParticipants()) {
+                    if (pair.getParticipant1().getId().equals(p.getId()))
+                        participant1 = p;
+                    if (pair.getParticipant2().getId().equals(p.getId()))
+                        participant2 = p;
+                }
+                List<Pair> updatedPairs = newEvent.getPairs();
+                updatedPairs.add(new Pair(participant1, participant2, pair.getFoodPreference(), pair.getPariticipant2IsKitchenOwner()));
+                newEvent.setPairs(updatedPairs);
+            }
+            newEvent.numberThePairs();
+            newEvent.createGroups(foodPreference, ageDifference, genderDiversity, pathDistance, numberOfElements);
+            int numPairsInEvent = newEvent.getPairs().size();
+            if (numberOfElements < 3 && newEvent.getGroups().size() >= numPairsInEvent-10)
+                done = true;
+            if (numberOfElements >= 3 && newEvent.getGroups().size() >= numPairsInEvent-28)
+                done = true;
+        }
+
+        if (!change) {
+            this.event1 = newEvent;
+            GroupScreen groupScreen = new GroupScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
+            groupScreen.showGroupingResultsScreen();
+        } else {
+            GroupScreen groupScreen = new GroupScreen(this.frame, this.language, this.event1, this.inputParticipantsList);
+            groupScreen.setTempNewEvent(newEvent);
+            groupScreen.showDoubleGroupingResultsScreen();
+        }
     }
 
     /**

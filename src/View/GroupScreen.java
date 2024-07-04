@@ -43,7 +43,7 @@ public class GroupScreen {
 
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
-        JButton changeImportanceButton = new JButton(language.equals("Deutsch") ? "Wichtigkeit ändern" : "Change Importance");
+        JButton changeImportanceButton = new JButton(language.equals("Deutsch") ? "Wichtigkeit ändern / Nochmal probieren" : "Change Importance / Try Again");
         JButton adjustManuallyButton = new JButton(language.equals("Deutsch") ? "Manuell anpassen" : "Adjust Manually");
         JButton exportButton = new JButton(language.equals("Deutsch") ? "Gruppenliste exportieren" : "Export Groups List");
 
@@ -86,6 +86,15 @@ public class GroupScreen {
         String metricsOutput = outputStream.toString();
         metricsArea.setText(metricsOutput);
 
+        JScrollPane tableScrollPane = getGroupsListScrollPane(event);
+        JScrollPane successorsScrollPane = getPairsSuccessorsScrollPane(event);
+
+        panel.add(metricsArea);
+        panel.add(tableScrollPane);
+        panel.add(successorsScrollPane);
+    }
+
+    private JScrollPane getGroupsListScrollPane(SpinfoodEvent event) {
         String[] columnNames;
         if (language.equals("Deutsch")) {
             columnNames = new String[]{"Gang", "Gruppe Nr.", "Pärchen 1", "P1 Food Pref", "Pärchen 2", "P2 Food Pref", "Pärchen 3", "P3 Food Pref", "Wer kocht?"};
@@ -111,6 +120,11 @@ public class GroupScreen {
         groupsTable.setFillsViewportHeight(true);
         JScrollPane tableScrollPane = new JScrollPane(groupsTable);
         tableScrollPane.setBorder(BorderFactory.createTitledBorder(language.equals("Deutsch") ? "Gruppenliste" : "Groups List"));
+        return tableScrollPane;
+    }
+
+    private JScrollPane getPairsSuccessorsScrollPane(SpinfoodEvent event) {
+        int rowIndex;
 
         String[] columnNames2;
         if (language.equals("Deutsch")) {
@@ -134,13 +148,10 @@ public class GroupScreen {
         successorsTable.setFillsViewportHeight(true);
         JScrollPane successorsScrollPane = new JScrollPane(successorsTable);
         successorsScrollPane.setBorder(BorderFactory.createTitledBorder(language.equals("Deutsch") ? "Nachrückende" : "Successors"));
-
-        panel.add(metricsArea);
-        panel.add(tableScrollPane);
-        panel.add(successorsScrollPane);
+        return successorsScrollPane;
     }
 
-    protected void showDoubleGroupingResultsScreen() {
+        protected void showDoubleGroupingResultsScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
