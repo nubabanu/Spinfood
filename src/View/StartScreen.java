@@ -8,6 +8,11 @@ import java.awt.*;
 import java.io.File;
 import java.util.List;
 
+/**
+ * The StartScreen class represents the initial screen of the Spinfood Event application.
+ * It allows users to select a language, choose files for participants and party location,
+ * and proceed with reading and processing the files.
+ */
 public class StartScreen {
     private JFrame frame;
     private JPanel panel;
@@ -15,10 +20,18 @@ public class StartScreen {
     private SpinfoodEvent event1;
     private List<List<String>> inputParticipantsList;
 
+    /**
+     * Constructs a StartScreen with the specified JFrame.
+     *
+     * @param frame the JFrame used to display the screens
+     */
     public StartScreen(JFrame frame) {
         this.frame = frame;
     }
 
+    /**
+     * Displays the language selection screen.
+     */
     protected void showLanguageSelectionScreen() {
         panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -56,6 +69,9 @@ public class StartScreen {
         frame.repaint();
     }
 
+    /**
+     * Displays the file selection screen where users can select files for participants and party location.
+     */
     protected void showFileSelectionScreen() {
         panel = new JPanel();
         panel.setLayout(new GridBagLayout());
@@ -102,6 +118,11 @@ public class StartScreen {
         frame.repaint();
     }
 
+    /**
+     * Opens a file chooser dialog and sets the selected file's path in the given text field.
+     *
+     * @param textField the JTextField to set the selected file's path
+     */
     private void chooseFile(JTextField textField) {
         JFileChooser fileChooser = new JFileChooser();
         int result = fileChooser.showOpenDialog(frame);
@@ -111,6 +132,12 @@ public class StartScreen {
         }
     }
 
+    /**
+     * Reads the participant and party location files and initializes the SpinfoodEvent.
+     *
+     * @param filepathInputList the file path of the participant list
+     * @param filepathPartyLocation the file path of the party location
+     */
     private void readFiles(String filepathInputList, String filepathPartyLocation) {
         try {
             inputParticipantsList = Main.readCsv(filepathInputList);
@@ -130,6 +157,11 @@ public class StartScreen {
         }
     }
 
+    /**
+     * Displays the screen indicating that files were successfully read and shows the event details.
+     *
+     * @param event1 the SpinfoodEvent initialized with the read files
+     */
     private void showSuccessfulStartScreen(SpinfoodEvent event1) {
         panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));

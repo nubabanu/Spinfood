@@ -9,6 +9,10 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
+/**
+ * The CriteriaScreen class represents the screen where users can set the importance of various criteria
+ * for either matching pairs or building groups in the Spinfood Event application.
+ */
 public class CriteriaScreen {
     private JFrame frame;
     private String language;
@@ -17,6 +21,16 @@ public class CriteriaScreen {
     private boolean change;
     private boolean pairMatching;
 
+    /**
+     * Constructs a CriteriaScreen with the specified parameters.
+     *
+     * @param frame the JFrame used to display the screens
+     * @param language the language selected by the user
+     * @param event1 the current SpinfoodEvent
+     * @param inputParticipantsList the list of input participants
+     * @param change whether the criteria are being changed
+     * @param pairMatching whether the criteria are for pair matching or group building
+     */
     public CriteriaScreen(JFrame frame, String language, SpinfoodEvent event1, List<List<String>> inputParticipantsList, boolean change, boolean pairMatching) {
         this.frame = frame;
         this.language = language;
@@ -26,6 +40,14 @@ public class CriteriaScreen {
         this.pairMatching = pairMatching;
     }
 
+    /**
+     * Constructs a CriteriaScreen with the specified parameters, with default values for change and pairMatching.
+     *
+     * @param frame the JFrame used to display the screens
+     * @param language the language selected by the user
+     * @param event1 the current SpinfoodEvent
+     * @param inputParticipantsList the list of input participants
+     */
     public CriteriaScreen(JFrame frame, String language, SpinfoodEvent event1, List<List<String>> inputParticipantsList) {
         this.frame = frame;
         this.language = language;
@@ -33,14 +55,27 @@ public class CriteriaScreen {
         this.inputParticipantsList = inputParticipantsList;
     }
 
+    /**
+     * Sets the change flag.
+     *
+     * @param change the new value for the change flag
+     */
     public void setChange(boolean change) {
         this.change = change;
     }
 
+    /**
+     * Sets the pairMatching flag.
+     *
+     * @param pairMatching the new value for the pairMatching flag
+     */
     public void setPairMatching(boolean pairMatching) {
         this.pairMatching = pairMatching;
     }
 
+    /**
+     * Displays the criteria selection screen where users can set the importance of various criteria.
+     */
     protected void showCriteriaScreen() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -202,6 +237,16 @@ public class CriteriaScreen {
         frame.repaint();
     }
 
+    /**
+     * Checks if the criteria selections are valid.
+     *
+     * @param foodPreferenceComboBox the JComboBox for food preference
+     * @param ageDifferenceComboBox the JComboBox for age difference
+     * @param genderDiversityComboBox the JComboBox for gender diversity
+     * @param pathDistanceComboBox the JComboBox for path distance
+     * @param elementsComboBox the JComboBox for number of elements
+     * @return true if the selections are valid, false otherwise
+     */
     private boolean checkCriteriaSelection(
             JComboBox<String> foodPreferenceComboBox,
             JComboBox<String> ageDifferenceComboBox,
@@ -219,6 +264,13 @@ public class CriteriaScreen {
         return selectedCriteria.size() == 5 && selectedCriteria.containsAll(Set.of("1", "2", "3", "4", "5"));
     }
 
+
+    /**
+     * Adjusts the criteria importance for pairs.
+     *
+     * @param criteria an array of criteria importance values
+     * @return an array of adjusted criteria importance values
+     */
     private int[] adjustCriteriaForPairs(int[] criteria) {
         if (criteria == null || criteria.length == 0) {
             return new int[0];
