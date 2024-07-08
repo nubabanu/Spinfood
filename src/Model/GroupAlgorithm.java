@@ -14,7 +14,7 @@ public class GroupAlgorithm {
      * @param kitchen The kitchen to check usage for.
      * @return The number of times the specified kitchen is used.
      */
-    protected static Integer getKitchenUsage(Kitchen kitchen, List<Pair> eventPairs) {
+    public static Integer getKitchenUsage(Kitchen kitchen, List<Pair> eventPairs) {
         Integer result = 0;
         for(Pair pair : eventPairs) {
             if(pair.hasCooked() && pair.getKitchen().equals(kitchen)) {
@@ -138,7 +138,7 @@ public class GroupAlgorithm {
      * @param pair3 The third pair in the group.
      * @return The determined food preference for the group (VEGAN, VEGGIE, or MEAT).
      */
-    protected static FoodPreference findGroupFoodPreference(Pair pair1, Pair pair2, Pair pair3) {
+    public static FoodPreference findGroupFoodPreference(Pair pair1, Pair pair2, Pair pair3) {
         if ((pair1.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair2.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair3.getFoodPreference().equals(FoodPreference.VEGAN))) {
             return FoodPreference.VEGAN;
         } else if ((pair1.getFoodPreference().equals(FoodPreference.VEGGIE)) || (pair2.getFoodPreference().equals(FoodPreference.VEGGIE)) || (pair3.getFoodPreference().equals(FoodPreference.VEGGIE)))  {
@@ -432,7 +432,7 @@ public class GroupAlgorithm {
      *         or a calculated decrease in score if the distance increases but not doubled.
      */
 
-    protected static double getPathLengthScore(List<Pair> oldCluster, List<Pair> newCluster, Location partyLocation) {
+    public static double getPathLengthScore(List<Pair> oldCluster, List<Pair> newCluster, Location partyLocation) {
         double newDistance = clusterMaxDistance(newCluster, partyLocation);
         double oldDistance = clusterMaxDistance(oldCluster, partyLocation);
         if (newDistance <= oldDistance) // no increase in distance

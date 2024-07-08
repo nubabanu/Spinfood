@@ -282,7 +282,7 @@ public class PairScreen {
         instructionLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(instructionLabel);
 
-        JLabel numberOfPairsLabel = new JLabel(language.equals("Deutsch") ? "Anzahl der Pärchen: " + event1.getPairs().size() : "Number of Pairs: " + event1.getPairs().size(), SwingConstants.CENTER);
+        JLabel numberOfPairsLabel = new JLabel(language.equals("Deutsch") ? "Anzahl der Pärchen: " + event1.getPairs().size() : "Number of Pairs : " + event1.getPairs().size(), SwingConstants.CENTER);
         numberOfPairsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         numberOfPairsLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(numberOfPairsLabel);
