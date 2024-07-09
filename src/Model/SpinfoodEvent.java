@@ -521,7 +521,7 @@ public class SpinfoodEvent {
      *
      * @param cancellingPair The pair that needs to be replaced due to cancellation.
      */
-    private void replacePair(Pair cancellingPair) {
+    protected void replacePair(Pair cancellingPair) {
         boolean solved = false;
         List<Pair> toRemovePair = new ArrayList<>();
         List<Group> toRemoveGroup = new ArrayList<>();

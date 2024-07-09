@@ -20,6 +20,7 @@ class SpinfoodEventTest {
 
     private SpinfoodEvent spinfoodEvent;
     private Location testLocation;
+    private final String testDirectory = System.getProperty("java.io.tmpdir");
 
 
 
@@ -378,140 +379,6 @@ class SpinfoodEventTest {
     }
 
     /**
-     * Tests the handling of cancelling a single participant when a successor is available.
-     * This method verifies that after handling cancellation, the cancelled participant is replaced
-     * by the available successor in the pair and confirms that the pair still exists in the event's list of pairs.
-     */
-    @Test
-    public void testHandleCancellingSingleParticipant_AvailableSuccessor() {
-        spinfoodEvent.getPairs().add(pair1);
-        List<Participant> cancelling = new ArrayList<>();
-        List<Participant> list = new ArrayList<>();
-        list.add(Jane);
-        spinfoodEvent.setSuccessorParticipants(list);
-        cancelling.add(Alice);
-        spinfoodEvent.handleCancellingParticipant(cancelling);
-
-        assertTrue(pair1.getParticipants().contains(Bob) && pair1.getParticipants().contains(Jane) && !pair1.getParticipants().contains(Alice));
-        assertTrue(spinfoodEvent.getPairs().contains(pair1));
-    }
-
-    /**
-     * Tests the handling of cancelling a single participant when no available successor exists.
-     * This test ensures that when there is no successor to replace the cancelled participant,
-     * the pair does not contain the cancelled participant nor any successor, and that the pair is removed
-     * from the event's list of pairs.
-     */
-    @Test
-    public void testHandleCancellingSingleParticipant_NoAvailableSuccessor() {
-        spinfoodEvent.getPairs().add(pair1);
-        List<Participant> cancelling = new ArrayList<>();
-        List<Participant> list = new ArrayList<>();
-        list.add(Joe);
-        spinfoodEvent.setSuccessorParticipants(list);
-        cancelling.add(Alice);
-        spinfoodEvent.handleCancellingParticipant(cancelling);
-
-        assertTrue(pair1.getParticipants().contains(Bob) && !pair1.getParticipants().contains(Joe) && !pair1.getParticipants().contains(Alice));
-        assertFalse(spinfoodEvent.getPairs().contains(pair1));
-    }
-
-    /**
-     * Tests the handling of cancelling a pair of participants when a successor pair is available.
-     * Verifies that the original pair is successfully replaced by the successor pair within the group,
-     * and ensures the group no longer contains the original pair but includes the successor pair.
-     */
-    @Test
-    public void testHandleCancellingPair_AvailableSuccessor() {
-        spinfoodEvent.getPairs().add(pair1);
-        spinfoodEvent.getPairs().add(pair2);
-        spinfoodEvent.getPairs().add(pair3);
-        spinfoodEvent.getPairs().add(pair4);
-        spinfoodEvent.getGroups().add(group);
-
-        List<Pair> list = new ArrayList<>();
-        list.add(pair1);
-        list.add(pair2);
-        list.add(pair3);
-        group.setGroupPairs(list);
-
-        List<Pair> list2 = new ArrayList<>();
-        list2.add(pair4);
-        spinfoodEvent.setSuccessorPairs(list2);
-
-        List<Participant> cancelling = new ArrayList<>();
-        cancelling.add(Alice);
-        cancelling.add(Bob);
-        spinfoodEvent.handleCancellingParticipant(cancelling);
-
-        assertFalse(group.getGroupPairs().contains(pair1));
-        assertTrue(group.getGroupPairs().contains(pair4));
-    }
-
-
-    /**
-     * Tests the handling of a scenario where the kitchen owner cancels, and a successor pair is available.
-     * This method checks if the group correctly replaces the pair containing the kitchen owner with the successor pair,
-     * and updates the kitchen owner to the successor pair.
-     */
-    @Test
-    public void testHandleCancellingPair_AvailableSuccessor_KitchenOwnerCancels() {
-        spinfoodEvent.getPairs().add(pair1);
-        spinfoodEvent.getPairs().add(pair2);
-        spinfoodEvent.getPairs().add(pair3);
-        spinfoodEvent.getPairs().add(pair4);
-        spinfoodEvent.getGroups().add(group);
-
-        List<Pair> list = new ArrayList<>();
-        list.add(pair1);
-        list.add(pair2);
-        list.add(pair3);
-        group.setGroupPairs(list);
-
-        List<Pair> list2 = new ArrayList<>();
-        list2.add(pair4);
-        spinfoodEvent.setSuccessorPairs(list2);
-
-        List<Participant> cancelling = new ArrayList<>();
-        cancelling.add(Jane);
-        cancelling.add(Joe);
-        spinfoodEvent.handleCancellingParticipant(cancelling);
-
-        assertFalse(group.getGroupPairs().contains(pair2));
-        assertTrue(group.getGroupPairs().contains(pair4));
-        assertEquals(pair4, group.getKitchenOwner());
-    }
-
-
-    /**
-     * Tests the handling of cancelling a pair when no available successor pair exists.
-     * This method verifies that the group properly removes the cancelled pair and, if no more pairs can replace it,
-     * removes the entire group from the event's list of groups.
-     */
-    @Test
-    public void testHandleCancellingPair_NoAvailableSuccessor() {
-        spinfoodEvent.getPairs().add(pair1);
-        spinfoodEvent.getPairs().add(pair2);
-        spinfoodEvent.getPairs().add(pair3);
-        spinfoodEvent.getGroups().add(group);
-
-        List<Pair> list = new ArrayList<>();
-        list.add(pair1);
-        list.add(pair2);
-        list.add(pair3);
-        group.setGroupPairs(list);
-
-        List<Participant> cancelling = new ArrayList<>();
-        cancelling.add(Alice);
-        cancelling.add(Bob);
-        spinfoodEvent.handleCancellingParticipant(cancelling);
-
-        assertFalse(group.getGroupPairs().contains(pair1));
-        assertFalse(spinfoodEvent.getGroups().contains(group));
-    }
-
-
-    /**
      * Test when there are no pairs available.
      */
     @Test
@@ -752,7 +619,7 @@ class SpinfoodEventTest {
      * This tests if an exception is correctly thrown when the file path is invalid.
      */
     @Test
-    void testWriteCsvMilestone2WithInvalidFilepath() {
+    void testWriteCsvMilestone2_WithInvalidFilepath() {
         spinfoodEvent.setPairs(Arrays.asList(pair1, pair2));
         spinfoodEvent.setGroups(Arrays.asList(group1, group2, group3));
 
@@ -766,7 +633,7 @@ class SpinfoodEventTest {
 
 
     @Test
-    public void testWriteCsvMilestone2Basic() {
+    public void testWriteCsvMilestone2_Basic() {
         String filepath = "test_output.csv";
 
         // Set up spinfoodEvent with necessary pairs and groups
@@ -781,6 +648,106 @@ class SpinfoodEventTest {
         assertTrue(outputFile.exists());
 
     }
+
+    /**
+     * Test CSV output when all pairs belong to groups but one group has no kitchen owner.
+     */
+    @Test
+    public void testWriteCsvMilestone2_WithNoKitchenOwnerInOneGroup() {
+        Group groupWithNoOwner = new Group(Arrays.asList(pair4), FoodPreference.VEGAN, Course.DESSERT, null);
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair2, pair3, pair4));
+        spinfoodEvent.setGroups(Arrays.asList(group1, group2, groupWithNoOwner));
+
+        String filepath = testDirectory + "/no_kitchen_owner.csv";
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        File file = new File(filepath);
+        assertTrue(file.exists());
+        // Further file content verification could be added here
+    }
+
+    /**
+     * Test writing CSV when some pairs do not have any assigned group.
+     */
+    @Test
+    public void testWriteCsvMilestone2_WithUnassignedPairs() {
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair4));
+        spinfoodEvent.setGroups(Arrays.asList(group1));  // Only group1 is set, pair1 will be assigned
+
+        String filepath = testDirectory + "/unassigned_pairs.csv";
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        File file = new File(filepath);
+        assertTrue(file.exists());
+        // This should be checked to ensure unassigned pairs are not written
+    }
+
+    /**
+     * Test writing to a CSV file with a pair assigned to multiple groups covering different courses.
+     * Ensures course numbers are correctly recorded for each pair across multiple group assignments.
+     */
+    @Test
+    void testWriteCsv_MultipleGroupAssignments() throws IOException {
+        Group multiCourseGroup = new Group(Arrays.asList(pair4), FoodPreference.MEAT, Course.DESSERT, pair4);
+        spinfoodEvent.setGroups(Arrays.asList(multiCourseGroup));
+
+        String filepath = testDirectory + "/multi_group_assignments.csv";
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        File file = new File(filepath);
+        assertTrue(file.exists());
+        // Check content for multiple course assignments
+    }
+
+
+
+    @AfterEach
+    public void tearDown() {
+        // Clean up test environment, remove files, etc.
+        File dir = new File(testDirectory);
+        for (File file : dir.listFiles()) {
+            if (file.getName().startsWith("test_output") || file.getName().startsWith("no_kitchen_owner") || file.getName().startsWith("unassigned_pairs")) {
+                file.delete();
+            }
+        }
+    }
+
+    /**
+     * Tests numbering groups when there are no groups in the event.
+     * Expected behavior: method should handle empty group list gracefully without errors.
+     */
+    @Test
+    public void testNumberTheGroups_emptyGroupList() {
+        spinfoodEvent.numberTheGroups();
+        assertTrue(spinfoodEvent.getGroups().isEmpty(), "Group list should remain empty");
+    }
+
+    /**
+     * Tests numbering groups when there is exactly one group in the event.
+     * Expected behavior: the single group should be numbered as 1.
+     */
+    @Test
+    public void testNumberTheGroups_singleGroup() {
+        spinfoodEvent.getGroups().add(group1);
+        spinfoodEvent.numberTheGroups();
+        assertEquals(1, group1.getNumber(), "Group should be numbered as 1");
+    }
+
+    /**
+     * Tests numbering groups when there are multiple groups in the event.
+     * Expected behavior: each group should be numbered sequentially starting from 1.
+     */
+    @Test
+    public void testNumberTheGroups_multipleGroups() {
+        spinfoodEvent.getGroups().addAll(Arrays.asList(group1, group2, group3));
+        spinfoodEvent.numberTheGroups();
+        assertEquals(1, group1.getNumber(), "First group should be numbered as 1");
+        assertEquals(2, group2.getNumber(), "Second group should be numbered as 2");
+        assertEquals(3, group3.getNumber(), "Third group should be numbered as 3");
+    }
+
+
+
 
     /**
      * Test method to verify the behavior of `showMetricsOfAlgorithmCreatedGroups()` in the `spinfoodEvent` class.
@@ -934,9 +901,9 @@ class SpinfoodEventTest {
     }
 
 
- /**
-// Verifies replacement of participant with available successor
-**/
+    /**
+     *Verifies replacement of participant with available successor
+     */
     @Test
     @DisplayName("Replace participant with available successor")
     void testReplaceParticipantWithAvailableSuccessor() {
@@ -951,25 +918,262 @@ class SpinfoodEventTest {
         assertFalse(spinfoodEvent.getSuccessorParticipants().contains(Bob));
     }
 
+    /**
+     * Tests the handling of cancelling a single participant when a successor is available.
+     * This method verifies that after handling cancellation, the cancelled participant is replaced
+     * by the available successor in the pair and confirms that the pair still exists in the event's list of pairs.
+     */
+    @Test
+    public void testHandleCancellingSingleParticipant_AvailableSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        List<Participant> cancelling = new ArrayList<>();
+        List<Participant> list = new ArrayList<>();
+        list.add(Jane);
+        spinfoodEvent.setSuccessorParticipants(list);
+        cancelling.add(Alice);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertTrue(pair1.getParticipants().contains(Bob) && pair1.getParticipants().contains(Jane) && !pair1.getParticipants().contains(Alice));
+        assertTrue(spinfoodEvent.getPairs().contains(pair1));
+    }
+
+    /**
+     * Tests the handling of cancelling a single participant when no available successor exists.
+     * This test ensures that when there is no successor to replace the cancelled participant,
+     * the pair does not contain the cancelled participant nor any successor, and that the pair is removed
+     * from the event's list of pairs.
+     */
+    @Test
+    public void testHandleCancellingSingleParticipant_NoAvailableSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        List<Participant> cancelling = new ArrayList<>();
+        List<Participant> list = new ArrayList<>();
+        list.add(Joe);
+        spinfoodEvent.setSuccessorParticipants(list);
+        cancelling.add(Alice);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertTrue(pair1.getParticipants().contains(Bob) && !pair1.getParticipants().contains(Joe) && !pair1.getParticipants().contains(Alice));
+        assertFalse(spinfoodEvent.getPairs().contains(pair1));
+    }
+
+    /**
+     * Tests the handling of cancelling a pair of participants when a successor pair is available.
+     * Verifies that the original pair is successfully replaced by the successor pair within the group,
+     * and ensures the group no longer contains the original pair but includes the successor pair.
+     */
+    @Test
+    public void testHandleCancellingPair_AvailableSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        List<Pair> list2 = new ArrayList<>();
+        list2.add(pair4);
+        spinfoodEvent.setSuccessorPairs(list2);
+
+        List<Participant> cancelling = new ArrayList<>();
+        cancelling.add(Alice);
+        cancelling.add(Bob);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertFalse(group.getGroupPairs().contains(pair1));
+        assertTrue(group.getGroupPairs().contains(pair4));
+    }
+
+
+    /**
+     * Tests the handling of a scenario where the kitchen owner cancels, and a successor pair is available.
+     * This method checks if the group correctly replaces the pair containing the kitchen owner with the successor pair,
+     * and updates the kitchen owner to the successor pair.
+     */
+    @Test
+    public void testHandleCancellingPair_AvailableSuccessor_KitchenOwnerCancels() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        List<Pair> list2 = new ArrayList<>();
+        list2.add(pair4);
+        spinfoodEvent.setSuccessorPairs(list2);
+
+        List<Participant> cancelling = new ArrayList<>();
+        cancelling.add(Jane);
+        cancelling.add(Joe);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertFalse(group.getGroupPairs().contains(pair2));
+        assertTrue(group.getGroupPairs().contains(pair4));
+        assertEquals(pair4, group.getKitchenOwner());
+    }
+
+
+    /**
+     * Tests the handling of cancelling a pair when no available successor pair exists.
+     * This method verifies that the group properly removes the cancelled pair and, if no more pairs can replace it,
+     * removes the entire group from the event's list of groups.
+     */
+    @Test
+    public void testHandleCancellingPair_NoAvailableSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        List<Participant> cancelling = new ArrayList<>();
+        cancelling.add(Alice);
+        cancelling.add(Bob);
+        spinfoodEvent.handleCancellingParticipant(cancelling);
+
+        assertFalse(group.getGroupPairs().contains(pair1));
+        assertFalse(spinfoodEvent.getGroups().contains(group));
+    }
 
 
 
+    /**
+     * Tests the scenario where a cancelling pair is successfully replaced by a valid successor pair.
+     */
+    @Test
+    public void testReplacePair_WithValidSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        List<Pair> list2 = new ArrayList<>();
+        list2.add(pair4);
+        spinfoodEvent.setSuccessorPairs(list2);
 
 
+        spinfoodEvent.replacePair(pair1);
+
+        assertFalse(group.getGroupPairs().contains(pair1), "pair1 should be removed from group");
+        assertTrue(group.getGroupPairs().contains(pair4), "pair3 should be added to group");
+    }
+
+    /**
+     * Tests the scenario where no valid successor pairs are available and the group needs to be dissolved.
+     */
+    @Test
+    public void testReplacePair_WithNoValidSuccessor() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
+
+        spinfoodEvent.replacePair(pair1);
+
+        assertTrue(spinfoodEvent.getGroups().isEmpty(), "Group should be dissolved");
+        assertTrue(spinfoodEvent.getSuccessorPairs().contains(pair1), "pair1 should be added to successorPairs");
+    }
+
+    /**
+     * Tests the scenario where multiple groups are affected by the cancellation of a single pair.
+     */
+    @Test
+    public void testReplacePair_AffectingMultipleGroups() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group1);
+        spinfoodEvent.getGroups().add(group2);
+
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group1.setGroupPairs(list);
+
+        List<Pair> list2 = new ArrayList<>();
+        list2.add(pair1);
+        list2.add(pair2);
+        list2.add(pair4);
+        group2.setGroupPairs(list2);
 
 
+        spinfoodEvent.replacePair(pair1);
 
+        assertTrue(spinfoodEvent.getGroups().isEmpty(), "Both groups should be dissolved");
+    }
 
+    /**
+     * Tests the scenario where no groups contain the cancelling pair.
+     */
+    @Test
+    public void testReplacePairNotInAnyGroup() {
+        spinfoodEvent.setGroups(Arrays.asList(group2)); // group2 does not contain pair1
 
+        spinfoodEvent.replacePair(pair1);
 
+        assertEquals(1, spinfoodEvent.getGroups().size(), "No group should be affected");
+        assertFalse(spinfoodEvent.getSuccessorPairs().contains(pair1), "pair1 should not be added to successorPairs");
+    }
 
+    /**
+     * Tests the scenario where the replacing pair is the kitchen owner of the group.
+     */
+    @Test
+    public void testReplacePair_ThatIsKitchenOwner() {
+        spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getPairs().add(pair2);
+        spinfoodEvent.getPairs().add(pair3);
+        spinfoodEvent.getPairs().add(pair4);
+        spinfoodEvent.getGroups().add(group);
 
+        List<Pair> list = new ArrayList<>();
+        list.add(pair1);
+        list.add(pair2);
+        list.add(pair3);
+        group.setGroupPairs(list);
 
+        List<Pair> list2 = new ArrayList<>();
+        list2.add(pair4);
+        spinfoodEvent.setSuccessorPairs(list2);
 
+        group.setKitchenOwner(pair2);
 
+        spinfoodEvent.replacePair(pair2);
 
-
-
+        assertEquals(pair4, group.getKitchenOwner(), "pair4 should become the new kitchen owner");
+    }
 
 
 

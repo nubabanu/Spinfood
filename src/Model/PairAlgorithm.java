@@ -176,7 +176,7 @@ public class PairAlgorithm {
      * @param candidatePreference the food preference of
      * @return the priority of the candidate (1/2/3/4) based on the participant's and the candidate's food preference.
      */
-    public static int getFoodPreferencePriority(FoodPreference participantPreference, FoodPreference candidatePreference) {
+    protected static int getFoodPreferencePriority(FoodPreference participantPreference, FoodPreference candidatePreference) {
         Map<FoodPreference, Integer> priorityMap = new HashMap<>();
         switch (participantPreference) {
             case MEAT:
@@ -330,7 +330,7 @@ public class PairAlgorithm {
         }
     }
 
-    public static List<Participant> sortByBestCandidates(int foodPreference, int ageDifference, int genderDiversity, boolean restrictedToPriorityOnePreference, Participant participant, List<Participant> candidates) {
+    protected static List<Participant> sortByBestCandidates(int foodPreference, int ageDifference, int genderDiversity, boolean restrictedToPriorityOnePreference, Participant participant, List<Participant> candidates) {
         if (foodPreference < ageDifference && foodPreference < genderDiversity) {
             if (ageDifference < genderDiversity) {
                 candidates = PairAlgorithm.sortParticipantsByDifferentGenderFirst(participant, candidates);
@@ -366,6 +366,5 @@ public class PairAlgorithm {
         }
         return candidates;
     }
-
 
 }
