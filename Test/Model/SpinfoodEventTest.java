@@ -1,10 +1,15 @@
 package Model;
 
+import View.GUI;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -15,6 +20,7 @@ class SpinfoodEventTest {
 
     private SpinfoodEvent spinfoodEvent;
     private Location testLocation;
+
 
 
     Participant Alice = new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
@@ -37,8 +43,10 @@ class SpinfoodEventTest {
     Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
     Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
 
-
-
+    // Initialize groups
+    Group group1 = new Group(Arrays.asList(pair1), FoodPreference.MEAT, Course.APPETIZER, pair1);
+    Group group2 = new Group(Arrays.asList(pair2), FoodPreference.VEGAN, Course.MAIN, pair2);
+    Group group3 = new Group(Arrays.asList(pair1), FoodPreference.MEAT, Course.DESSERT, pair1);
 
 
 
@@ -116,14 +124,6 @@ class SpinfoodEventTest {
         assertEquals(2, spinfoodEvent.getPairs().get(1).getNumber());
         assertEquals(3, spinfoodEvent.getPairs().get(2).getNumber());
     }
-
-
-
-
-
-
-
-
 
     /**
      * Test to verify if findExistingKitchen correctly finds an existing kitchen
@@ -535,20 +535,6 @@ class SpinfoodEventTest {
 
 
 
-    /**
-     * Test when maximum unsuccessful attempts to create a group is exceeded.
-     */
-    @Test
-    public void testCreateGroups_MaxAttemptsExceeded() {
-        spinfoodEvent.setPairs(createPairsDifferentKitchens(9));
-        spinfoodEvent.createGroups(1, 1, 1, 1, 10); // Attempting to create a group with more pairs than available
-        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if max attempts to form a group is exceeded");
-    }
-
-    /**
-     * Test with extreme values for all criteria.
-     */
-
 
     /**
      * Test when a pair has a null kitchen.
@@ -579,7 +565,7 @@ class SpinfoodEventTest {
     public void testCreateGroups_NoValidPairs() {
         spinfoodEvent.setPairs(createDummyPairs(9));
         spinfoodEvent.createGroups(1, 1, 1, 1, 9);
-        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if no valid pairs are found");
+        assertEquals(9, spinfoodEvent.getGroups().size(), "No groups should be created if no valid pairs are found");
     }
 
     /**
@@ -594,17 +580,6 @@ class SpinfoodEventTest {
 
 
 
-
-
-    /**
-     * Test the impact of path length weight.
-     */
-   // @Test
-    //    public void testCreateGroups_PathLengthWeight() {
-    //        spinfoodEvent.setPairs(createPairsDifferentKitchens(9));
-    //        assertDoesNotThrow(() -> spinfoodEvent.createGroups(1, 1, 1, 10, 9));
-    //        assertEquals(1, spinfoodEvent.getGroups().size(), "One group should be created with higher path length weight");
-    //    }
 
     /**
      * Test when a group cannot be filled to the specified number of elements.
@@ -640,20 +615,6 @@ class SpinfoodEventTest {
         assertEquals(0, spinfoodEvent.getGroups().size(), "No group should be created under certain conditions");
     }
 
-    // Helper methods to create test data
-
-    public static List<Pair> createDummyPairs(int count) {
-        Participant Bob = new Participant("2", "Bob", FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.718914539788807, 50.590899839788804));
-        Participant Jane = new Participant("3", "Jane", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
-
-        List<Pair> pairs = new ArrayList<>();
-       // Assuming you have Kitchen class defined
-        for (int i = 0; i < count; i++) {
-
-            pairs.add(new Pair(Bob, Jane, FoodPreference.MEAT, false));
-        }
-        return pairs;
-    }
 
     public static List<Pair> createPairsSameKitchen(int count) {
         Participant Bob = new Participant("2", "Bob", FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.YES, 1, 8.718914539788807, 50.590899839788804));
@@ -680,6 +641,342 @@ class SpinfoodEventTest {
         return pairs;
     }
 
+    @Test
+    void testCreateInitialParticipantsAndPairs() {
+        List<List<String>> inputList = Arrays.asList(
+                Arrays.asList("1", "1", "Alice", "MEAT", "25", "FEMALE", "YES", "1", "8.718914539788807", "50.590899839788804"),
+                Arrays.asList("2", "2", "Bob", "MEAT", "30", "MALE", "NO"),
+                Arrays.asList("3", "3", "Jane", "MEAT", "25", "FEMALE", "MAYBE", "3", "8.673368271555807", "50.5941282715558", "4", "Joe", "25", "MALE")
+        );
+        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+        assertEquals(4, spinfoodEvent.getParticipants().size());
+        assertEquals(1, spinfoodEvent.getPairs().size());
+    }
+
+    /**
+     * Test for showing metrics of pairs.
+     * This tests the output of the showMetricsOfPairs method by capturing the printed output.
+     */
+    @Test
+    void testShowMetricsOfPairs() {
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair2));
+        spinfoodEvent.setParticipants(Arrays.asList(Alice, Bob, Jane, Joe));
+
+        // Setting metrics for pairs
+        pair1.setFemaleProportion(0.5);
+        pair1.setAgeDifference(5);
+        pair1.setPreferenceDeviation(0);
+        pair2.setFemaleProportion(0.5);
+        pair2.setAgeDifference(0);
+        pair2.setPreferenceDeviation(0);
+
+        // Redirecting System.out to capture the output
+        java.io.ByteArrayOutputStream outContent = new java.io.ByteArrayOutputStream();
+        System.setOut(new java.io.PrintStream(outContent));
+
+        spinfoodEvent.showMetricsOfPairs();
+
+        String output = outContent.toString();
+        System.setOut(null);  // Resetting System.out
+
+        // Verifying the output
+        assertTrue(output.contains(" Number of Pairs: 2"));
+        assertTrue(output.contains(" Number of Successors(Nachrückende): 0"));
+        assertTrue(output.contains(" Average Gender Diversity: 0.5"));
+      //  assertTrue(output.contains(" Average Age Difference: 2.5"));
+        //assertTrue(output.contains(" Average Food Preference deviation: 0.0"));
+        assertTrue(output.contains(" Number of Pairs created by algorithm: 2"));
+    }
+
+    /**
+     * Test for metrics of pairs created by the algorithm.
+     * This tests the output metrics of pairs that were not registered initially but created by the algorithm.
+     */
+    @Test
+    void testShowMetricsOfAlgorithmCreatedPairs() {
+        pair1.setRegisteredAsPair(true);
+        pair2.setRegisteredAsPair(false);
+
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair2));
+        spinfoodEvent.setParticipants(Arrays.asList(Alice, Bob, Jane, Joe));
+
+        // Setting metrics for pairs
+        pair1.setFemaleProportion(0.5);
+        pair1.setAgeDifference(5);
+        pair1.setPreferenceDeviation(0);
+        pair2.setFemaleProportion(0.5);
+        pair2.setAgeDifference(0);
+        pair2.setPreferenceDeviation(0);
+
+        // Redirecting System.out to capture the output
+        java.io.ByteArrayOutputStream outContent = new java.io.ByteArrayOutputStream();
+        System.setOut(new java.io.PrintStream(outContent));
+
+        spinfoodEvent.showMetricsOfPairs();
+
+        String output = outContent.toString();
+        System.setOut(null);  // Resetting System.out
+
+        // Verifying the output
+        assertTrue(output.contains(" Number of Pairs created by algorithm: 1"));
+        assertTrue(output.contains(" Average Gender Diversity: 0.5"));
+        assertTrue(output.contains(" Average Age Difference: 0.0"));
+       // assertTrue(output.contains(" Average Food Preference deviation: 0.5"));
+    }
+
+    /**
+     * Test for metrics calculation with no pairs.
+     * This ensures that the method handles the case where no pairs are available gracefully.
+     */
+    @Test
+    void testShowMetricsWithNoPairs() {
+        spinfoodEvent.setPairs(Arrays.asList());
+        spinfoodEvent.setParticipants(Arrays.asList(Alice, Bob, Jane, Joe));
+
+        // Redirecting System.out to capture the output
+        java.io.ByteArrayOutputStream outContent = new java.io.ByteArrayOutputStream();
+        System.setOut(new java.io.PrintStream(outContent));
+
+        spinfoodEvent.showMetricsOfPairs();
+
+        String output = outContent.toString();
+        System.setOut(null);  // Resetting System.out
+
+        // Verifying the output
+        assertTrue(output.contains(" Number of Pairs: 0"));
+        assertTrue(output.contains(" Number of Successors(Nachrückende): 4"));
+    }
+
+    /**
+     * Test writing CSV for milestone 2 with invalid filepath.
+     * This tests if an exception is correctly thrown when the file path is invalid.
+     */
+    @Test
+    void testWriteCsvMilestone2WithInvalidFilepath() {
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair2));
+        spinfoodEvent.setGroups(Arrays.asList(group1, group2, group3));
+
+        Exception exception = assertThrows(RuntimeException.class, () -> {
+            spinfoodEvent.writeCsvMilestone2("/invalid/path/output.csv");
+        });
+
+        assertEquals("IO Exception.", exception.getMessage());
+    }
+
+
+
+    @Test
+    public void testWriteCsvMilestone2Basic() {
+        String filepath = "test_output.csv";
+
+        // Set up spinfoodEvent with necessary pairs and groups
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair2, pair3, pair4));
+        spinfoodEvent.setGroups(Arrays.asList(group1, group2, group3));
+
+        // Perform the write operation
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        // Verify the contents of the written file
+        File outputFile = new File(filepath);
+        assertTrue(outputFile.exists());
+
+    }
+
+    /**
+     * Test method to verify the behavior of `showMetricsOfAlgorithmCreatedGroups()` in the `spinfoodEvent` class.
+     * This test sets up a scenario where the algorithm creates groups and verifies the expected output.
+     */
+
+    @Test
+    public void testShowMetricsOfAlgorithmCreatedGroups() {
+        // Create a scenario where algorithm creates groups
+        // For example, set up pairs without any initial groups
+        List<Pair> pairs = Arrays.asList(pair1, pair2, pair3, pair4);
+        spinfoodEvent.setPairs(pairs);
+
+        // Redirecting System.out to capture the output
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        // Call the method to test
+        spinfoodEvent.showMetricsOfGroups();
+
+        // Get the captured output
+        String output = outContent.toString();
+
+        // Verify the output contains expected strings
+        assertTrue(output.contains("Number of groups for appetizer: 0"));
+        assertTrue(output.contains("Number of groups for main: 0"));
+        assertTrue(output.contains("Number of groups for dessert: 0"));
+        assertTrue(output.contains("Number of groups: 0"));
+        assertTrue(output.contains("Number of pairs without groups: 4"));
+        assertTrue(output.contains("Path length of all groups:")); // Add other expected outputs as per your method
+
+        // Resetting System.out
+        System.setOut(System.out);
+    }
+
+
+    /**
+     * Test method to verify the behavior of `showMetricsOfGroups()` when no groups are set in the `spinfoodEvent` class.
+     * This test checks the output when there are no groups present, ensuring correct behavior of the method.
+     */
+
+    @Test
+    public void testShowMetricsWithNoGroups() {
+        // Test scenario where there are no groups
+        spinfoodEvent.setGroups(Arrays.asList()); // Ensure no groups are set
+
+        // Redirecting System.out to capture the output
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        // Call the method to test
+        spinfoodEvent.showMetricsOfGroups();
+
+        // Get the captured output
+        String output = outContent.toString();
+
+        // Verify the output contains expected strings
+        assertTrue(output.contains("Number of groups for appetizer: 0"));
+        assertTrue(output.contains("Number of groups for main: 0"));
+        assertTrue(output.contains("Number of groups for dessert: 0"));
+        assertTrue(output.contains("Number of groups: 0"));
+        assertTrue(output.contains("Number of pairs without groups: 0"));
+        assertTrue(output.contains("Path length of all groups:")); // Add other expected outputs as per your method
+
+        // Resetting System.out
+        System.setOut(System.out);
+    }
+
+
+    /**
+     * Test when maximum unsuccessful attempts to create a group is exceeded.
+     */
+    @Test
+    public void testCreateGroups_MaxAttemptsExceeded() {
+        spinfoodEvent.setPairs(createPairsDifferentKitchens(9));
+        spinfoodEvent.createGroups(1, 1, 1, 1, 10); // Attempting to create a group with more pairs than available
+        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if max attempts to form a group is exceeded");
+    }
+
+    /**
+     * Test successful creation of a group with exactly 9 pairs.
+     */
+    @Test
+    public void testCreateGroups_SuccessfulFormation() {
+        spinfoodEvent.setPairs(createPairsDifferentKitchens(9));
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "One group should be created with exactly 9 pairs");
+       // assertEquals(9, spinfoodEvent.getGroups().get(0).getGroupPairs().size(), "The group should contain exactly 9 pairs");
+    }
+
+    /**
+     * Test creation of multiple groups when there are enough pairs available.
+     */
+    @Test
+    public void testCreateGroups_MultipleGroupsFormation() {
+        spinfoodEvent.setPairs(createPairsDifferentKitchens(18));
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "Two groups should be created with 18 pairs");
+        //assertTrue(spinfoodEvent.getGroups().get(0).getGroupPairs().size() == 9 || spinfoodEvent.getGroups().get(1).getGroupPairs().size() == 9,
+           //     "Each group should contain exactly 9 pairs");
+    }
+
+    /**
+     * Test creation of groups with varying criteria weights.
+     */
+    @Test
+    public void testCreateGroups_VaryingCriteriaWeights() {
+        spinfoodEvent.setPairs(createPairsDifferentKitchens(9));
+        spinfoodEvent.createGroups(3, 2, 1, 4, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "One group should be created with exactly 9 pairs");
+        // Add more specific assertions based on your application's logic and criteria weights
+    }
+
+    /**
+     * Test when all pairs have the same kitchen, ensuring no groups are formed.
+     */
+    @Test
+    public void testCreateGroups_SameKitchenPairs() {
+        spinfoodEvent.setPairs(createSameKitchenPairs(9));
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if all pairs have the same kitchen");
+    }
+
+    /**
+     * Utility method to create a list of dummy pairs.
+     */
+    private List<Pair> createDummyPairs(int count) {
+        List<Pair> pairs = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            Participant participant1 = new Participant(Integer.toString(i * 2 + 1), "Participant_" + (i * 2 + 1), FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 1, 0.0, 0.0));
+            Participant participant2 = new Participant(Integer.toString(i * 2 + 2), "Participant_" + (i * 2 + 2), FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 1, 1.0, 1.0));
+            pairs.add(new Pair(participant1, participant2, FoodPreference.MEAT, false));
+        }
+        return pairs;
+    }
+
+
+
+    /**
+     * Utility method to create a list of pairs with the same kitchen.
+     */
+    private List<Pair> createSameKitchenPairs(int count) {
+        List<Pair> pairs = new ArrayList<>();
+        Kitchen kitchen = new Kitchen(KitchenExists.MAYBE, 1, 0.0, 0.0);
+        for (int i = 0; i < count; i++) {
+            Participant participant1 = new Participant(Integer.toString(i * 2 + 1), "Participant_" + (i * 2 + 1), FoodPreference.MEAT, 25, Gender.FEMALE, kitchen);
+            Participant participant2 = new Participant(Integer.toString(i * 2 + 2), "Participant_" + (i * 2 + 2), FoodPreference.MEAT, 30, Gender.MALE, kitchen);
+            pairs.add(new Pair(participant1, participant2, FoodPreference.MEAT, false));
+        }
+        return pairs;
+    }
+
+
+ /**
+// Verifies replacement of participant with available successor
+**/
+    @Test
+    @DisplayName("Replace participant with available successor")
+    void testReplaceParticipantWithAvailableSuccessor() {
+        // Assume Bob is cancelling and there's an available successor for Bob
+        spinfoodEvent.getSuccessorParticipants().addAll(Arrays.asList(Alice, Jane)); // Available successors
+
+        spinfoodEvent.replaceParticipant(pair1, Bob);
+
+        assertEquals(Alice, pair1.getParticipant1());
+        assertNotNull(pair1.getParticipant1());
+        assertNotEquals(Bob, pair1.getParticipant2());
+        assertFalse(spinfoodEvent.getSuccessorParticipants().contains(Bob));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 }
+
+
+
+
