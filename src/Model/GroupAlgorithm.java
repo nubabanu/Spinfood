@@ -138,7 +138,7 @@ public class GroupAlgorithm {
      * @param pair3 The third pair in the group.
      * @return The determined food preference for the group (VEGAN, VEGGIE, or MEAT).
      */
-    protected static FoodPreference findGroupFoodPreference(Pair pair1, Pair pair2, Pair pair3) {
+    public static FoodPreference findGroupFoodPreference(Pair pair1, Pair pair2, Pair pair3) {
         if ((pair1.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair2.getFoodPreference().equals(FoodPreference.VEGAN)) || (pair3.getFoodPreference().equals(FoodPreference.VEGAN))) {
             return FoodPreference.VEGAN;
         } else if ((pair1.getFoodPreference().equals(FoodPreference.VEGGIE)) || (pair2.getFoodPreference().equals(FoodPreference.VEGGIE)) || (pair3.getFoodPreference().equals(FoodPreference.VEGGIE)))  {
