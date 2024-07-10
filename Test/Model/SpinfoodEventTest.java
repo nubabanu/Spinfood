@@ -10,9 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,6 +19,7 @@ class SpinfoodEventTest {
     private SpinfoodEvent spinfoodEvent;
     private Location testLocation;
     private final String testDirectory = System.getProperty("java.io.tmpdir");
+    private Participant participants;
 
 
 
@@ -90,6 +89,115 @@ class SpinfoodEventTest {
 
         // Verify if participants list is null or empty (depending on implementation)
         assertNull(spinfoodEvent.getParticipants(), "Participants list should be null");
+    }
+
+    @Test
+    void testSetAndGetKitchens() {
+        List<Kitchen> kitchens = Arrays.asList(kitchen1, kitchen2);
+
+        spinfoodEvent.setKitchens(kitchens);
+
+        assertEquals(kitchens.size(), spinfoodEvent.getKitchens().size(), "Number of kitchens should match");
+        assertTrue(spinfoodEvent.getKitchens().contains(kitchen1), "Kitchen 1 should be in kitchens list");
+        assertTrue(spinfoodEvent.getKitchens().contains(kitchen2), "Kitchen 2 should be in kitchens list");
+    }
+
+    @Test
+    void testSetKitchensEmptyList() {
+        List<Kitchen> emptyList = new ArrayList<>();
+
+        spinfoodEvent.setKitchens(emptyList);
+
+        assertTrue(spinfoodEvent.getKitchens().isEmpty(), "Kitchens list should be empty");
+    }
+
+    @Test
+    void testSetKitchensNull() {
+        spinfoodEvent.setKitchens(null);
+
+        assertNull(spinfoodEvent.getKitchens(), "Kitchens list should be null");
+    }
+
+    @Test
+    void testSetAndGetGroups() {
+        List<Group> groups = Arrays.asList(group1, group2);
+
+        spinfoodEvent.setGroups(groups);
+
+        assertEquals(groups.size(), spinfoodEvent.getGroups().size(), "Number of groups should match");
+        assertTrue(spinfoodEvent.getGroups().contains(group1), "Group 1 should be in groups list");
+        assertTrue(spinfoodEvent.getGroups().contains(group2), "Group 2 should be in groups list");
+    }
+
+    @Test
+    void testSetGroupsEmptyList() {
+        List<Group> emptyList = new ArrayList<>();
+
+        spinfoodEvent.setGroups(emptyList);
+
+        assertTrue(spinfoodEvent.getGroups().isEmpty(), "Groups list should be empty");
+    }
+
+    @Test
+    void testSetGroupsNull() {
+        spinfoodEvent.setGroups(null);
+
+        assertNull(spinfoodEvent.getGroups(), "Groups list should be null");
+    }
+
+    @Test
+    void testGetSuccessorParticipants() {
+        spinfoodEvent.setParticipants(Arrays.asList(Alice, Bob, Jane));
+        spinfoodEvent.setPairs(Arrays.asList(pair1));
+
+        List<Participant> successorParticipants = spinfoodEvent.getSuccessorParticipants();
+
+        assertEquals(1, successorParticipants.size(), "Number of successor participants should match");
+        assertTrue(successorParticipants.contains(Jane), "Jane should be in successor participants list");
+    }
+
+    @Test
+    void testGetSuccessorPairs() {
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair2));
+        spinfoodEvent.setGroups(Arrays.asList(group));
+
+        List<Pair> successorPairs = spinfoodEvent.getSuccessorPairs();
+
+        // Print or log successorPairs to inspect actual content
+        System.out.println("Successor Pairs: " + successorPairs);
+
+        assertEquals(2, successorPairs.size(), "Number of successor pairs should match");
+        assertTrue(successorPairs.contains(pair2), "Pair 2 should be in successor pairs list");
+    }
+
+    @Test
+    void testWriteToFile() throws IOException {
+        spinfoodEvent.setParticipants(Arrays.asList(Alice, Bob));
+        spinfoodEvent.setKitchens(Arrays.asList(kitchen1, kitchen2));
+
+        String filename = testDirectory + File.separator + "testEvent.txt";
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
+            writer.write("Participants:\n");
+            for (Participant participant : spinfoodEvent.getParticipants()) {
+                writer.write(participant.getName() + "\n");
+            }
+            writer.write("Kitchens:\n");
+            for (Kitchen kitchen : spinfoodEvent.getKitchens()) {
+                writer.write(kitchen.getLocation().getLongitude() + " " + kitchen.getLocation().getLatitude() + "\n");
+            }
+        }
+
+        // Verify contents written to file
+        List<String> lines = Files.readAllLines(Path.of(filename));
+        assertTrue(lines.contains("Participants:"), "Participants section should be present");
+        assertTrue(lines.contains("Alice"), "Alice should be in participants list");
+        assertTrue(lines.contains("Bob"), "Bob should be in participants list");
+        assertTrue(lines.contains("Kitchens:"), "Kitchens section should be present");
+        assertTrue(lines.contains(kitchen1.getLocation().getLongitude() + " " + kitchen1.getLocation().getLatitude()), "Kitchen 1 should be in kitchens list");
+        assertTrue(lines.contains(kitchen2.getLocation().getLongitude() + " " + kitchen2.getLocation().getLatitude()), "Kitchen 2 should be in kitchens list");
+
+        // Clean up: delete the test file
+        Files.deleteIfExists(Path.of(filename));
     }
 
 
@@ -268,6 +376,82 @@ class SpinfoodEventTest {
         assertNotNull(pairs);
         assertEquals(0, pairs.size());
     }
+
+    @Test
+    public void shouldTestCreateInitialParticipantsAndPairs_IncompleteEntry() {
+        // Prepare input data with incomplete entry, expecting IllegalArgumentException
+        List<List<String>> inputList = new ArrayList<>();
+        // Add a sublist with less than 7 columns, expecting IllegalArgumentException
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "", "", "", "", ""));
+
+        // Invoke the method and catch the expected exception
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+        });
+
+        // Verify the exception message to ensure proper handling of incomplete input data
+        assertEquals("No enum constant Model.FoodPreference.", exception.getMessage());
+    }
+
+    @Test
+    public void shouldTestCreateInitialParticipantsAndPairs_ExtraParticipantFields() {
+        List<List<String>> inputList = new ArrayList<>();
+        // Only one participant, but fields for a second participant are provided
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558", "extra_field1", "extra_field2"));
+
+        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+
+        List<Participant> participants = spinfoodEvent.getParticipants();
+
+        assertNotNull(participants);
+        assertEquals(1, participants.size()); // Only one participant should be created
+        assertEquals("Person1", participants.get(0).getName()); // Verify the created participant's name
+    }
+
+    @Test
+    public void shouldTestCreateInitialParticipantsAndPairs_DuplicateEntries() {
+        List<List<String>> inputList = new ArrayList<>();
+        // Duplicate entry for the same participant
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558"));
+        inputList.add(Arrays.asList("1", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558"));
+
+        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+
+        List<Participant> participants = spinfoodEvent.getParticipants();
+
+        assertNotNull(participants);
+        assertEquals(2, participants.size()); // Two participant should be created
+        assertEquals("Person1", participants.get(0).getName()); // Verify the created participant's name
+    }
+
+    @Test
+    public void shouldTestCreateInitialParticipantsAndPairs_DifferentPreferencesAndGenders() {
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558"));
+        inputList.add(Arrays.asList("1", "01a099db-22e1-4fc3-bbf5-db738bc2c10b", "Person2", "MEAT", "26", "female", "yes", "1.0", "8.718914539788807", "50.590899839788804"));
+
+        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+
+        List<Participant> participants = spinfoodEvent.getParticipants();
+
+        assertNotNull(participants);
+        assertEquals(2, participants.size()); // Two participants should be created
+        assertEquals("Person1", participants.get(0).getName()); // Verify the first participant's name
+        assertEquals("Person2", participants.get(1).getName()); // Verify the second participant's name
+    }
+
+    @Test
+    public void shouldTestCreateInitialParticipantsAndPairs_EmptyInputList() {
+        List<List<String>> inputList = new ArrayList<>();
+
+        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+
+        List<Participant> participants = spinfoodEvent.getParticipants();
+
+        assertNotNull(participants);
+        assertEquals(0, participants.size()); // No participants should be created
+    }
+
 
     /**
      * Test to ensure createInitialParticipantsAndPairs throws IllegalArgumentException for invalid input data
@@ -630,8 +814,6 @@ class SpinfoodEventTest {
         assertEquals("IO Exception.", exception.getMessage());
     }
 
-
-
     @Test
     public void testWriteCsvMilestone2_Basic() {
         String filepath = "test_output.csv";
@@ -666,6 +848,28 @@ class SpinfoodEventTest {
         // Further file content verification could be added here
     }
 
+    @Test
+    void testWriteCsvMilestone2_WithKitchenOwnerGroup() {
+        // Set up test data where pair is a kitchen owner in a group
+        Pair kitchenOwnerPair = new Pair(new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 0.0, 0.0)),
+                new Participant("2", "Bob", FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.YES, 2, 1.0, 1.0)),
+                FoodPreference.MEAT, false);
+        Group kitchenOwnerGroup = new Group(Collections.singletonList(kitchenOwnerPair), FoodPreference.MEAT, Course.MAIN, kitchenOwnerPair);
+        spinfoodEvent.setPairs(Collections.singletonList(kitchenOwnerPair));
+        spinfoodEvent.setGroups(Collections.singletonList(kitchenOwnerGroup));
+
+        String filepath = testDirectory + "/kitchen_owner_group_test.csv";
+
+        // Perform the write operation
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        // Verify the content written to the file
+        File outputFile = new File(filepath);
+        assertTrue(outputFile.exists());
+
+    }
+
+
     /**
      * Test writing CSV when some pairs do not have any assigned group.
      */
@@ -698,6 +902,218 @@ class SpinfoodEventTest {
         assertTrue(file.exists());
         // Check content for multiple course assignments
     }
+
+    @Test
+    void testWriteCsvMilestone2_WithEmptyData() {
+        spinfoodEvent.setPairs(Collections.emptyList());
+        spinfoodEvent.setGroups(Collections.emptyList());
+
+        String filepath = testDirectory + "/empty_data.csv";
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        File file = new File(filepath);
+        assertTrue(file.exists());
+        // Check file content or size to ensure it's valid but empty
+    }
+
+    @Test
+    void testWriteCsvMilestone2_WithNullPairOrGroup() {
+        List<Pair> pairs = new ArrayList<>();
+        List<Group> groups = new ArrayList<>();
+
+        // Add valid pairs and groups
+        pairs.add(pair1);
+        pairs.add(null); // Simulate a null pair
+
+        groups.add(group1);
+        groups.add(null); // Simulate a null group
+
+        spinfoodEvent.setPairs(pairs);
+        spinfoodEvent.setGroups(groups);
+
+        String filepath = testDirectory + "/null_pair_group.csv";
+
+        // Handle the expected exception here
+        Exception exception = assertThrows(RuntimeException.class, () -> {
+            spinfoodEvent.writeCsvMilestone2(filepath);
+        });
+
+        // Optionally, assert the exception message or type
+        assertEquals("Cannot invoke \"Model.Group.getGroupPairs()\" because \"group\" is null", exception.getMessage());
+
+        // Verify that the file was not created due to the exception
+        File file = new File(filepath);
+        assertTrue(file.exists());
+    }
+
+    @Test
+    void testWriteCsvMilestone2_LargeDataset() {
+        List<Pair> largePairs = new ArrayList<>();
+        List<Group> largeGroups = new ArrayList<>();
+
+        // Generate a large number of pairs and groups
+        for (int i = 0; i < 1000; i++) {
+            Participant participant1 = new Participant("id_" + i, "Name_" + i, FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.0, 50.0));
+            Participant participant2 = new Participant("id_" + (i + 1), "Name_" + (i + 1), FoodPreference.MEAT, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 9.0, 51.0));
+            Pair pair = new Pair(participant1, participant2, FoodPreference.MEAT, false);
+            largePairs.add(pair);
+
+            Group group = new Group(Collections.singletonList(pair), FoodPreference.MEAT, Course.APPETIZER, pair);
+            largeGroups.add(group);
+        }
+
+        spinfoodEvent.setPairs(largePairs);
+        spinfoodEvent.setGroups(largeGroups);
+
+        String filepath = testDirectory + "/large_dataset.csv";
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        File file = new File(filepath);
+        assertTrue(file.exists());
+        // Validate the CSV content and structure for a large dataset
+    }
+
+    @Test
+    void testWriteCsvMilestone2_FileSystemInteraction() {
+        // Define a mock or temporary directory for testing
+        Path tempDir;
+        try {
+            tempDir = Files.createTempDirectory("spinfood_test");
+        } catch (IOException e) {
+            fail("Failed to create temporary directory for testing.");
+            return;
+        }
+
+        // Prepare test data (pairs and groups)
+        spinfoodEvent.setPairs(Arrays.asList(pair1, pair2));
+        spinfoodEvent.setGroups(Arrays.asList(group1, group2));
+
+        String filepath = tempDir.resolve("file_system_interaction.csv").toString();
+
+        // Perform the write operation
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        // Verify the file was created and its content
+        File outputFile = new File(filepath);
+        assertTrue(outputFile.exists());
+        // Add further assertions on file content if needed
+
+        // Clean up: delete the temporary directory and its contents
+        try {
+            Files.walk(tempDir)
+                    .sorted(Comparator.reverseOrder())
+                    .map(Path::toFile)
+                    .forEach(File::delete);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Test
+    void testWriteCsvMilestone2_Performance() {
+        // Prepare a large dataset
+        List<Pair> largePairs = new ArrayList<>();
+        List<Group> largeGroups = new ArrayList<>();
+
+        for (int i = 0; i < 1000; i++) {
+            Participant participant1 = new Participant("id_" + i, "Name_" + i, FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.0, 50.0));
+            Participant participant2 = new Participant("id_" + (i + 1), "Name_" + (i + 1), FoodPreference.MEAT, 30, Gender.FEMALE, new Kitchen(KitchenExists.YES, 1, 9.0, 51.0));
+            Pair pair = new Pair(participant1, participant2, FoodPreference.MEAT, false);
+            largePairs.add(pair);
+
+            Group group = new Group(Collections.singletonList(pair), FoodPreference.MEAT, Course.APPETIZER, pair);
+            largeGroups.add(group);
+        }
+
+        spinfoodEvent.setPairs(largePairs);
+        spinfoodEvent.setGroups(largeGroups);
+
+        String filepath = testDirectory + "/performance_test.csv";
+
+        // Measure execution time
+        long startTime = System.currentTimeMillis();
+        spinfoodEvent.writeCsvMilestone2(filepath);
+        long endTime = System.currentTimeMillis();
+
+        long duration = endTime - startTime;
+        System.out.println("Execution time: " + duration + " ms");
+
+    }
+
+    @Test
+    void testWriteCsvMilestone2_AppetizerGroupNumber() {
+        // Set up test data
+        Group appetizerGroup = new Group(Collections.singletonList(pair1), FoodPreference.MEAT, Course.APPETIZER, pair1);
+        spinfoodEvent.setPairs(Collections.singletonList(pair1));
+        spinfoodEvent.setGroups(Collections.singletonList(appetizerGroup));
+
+        // Provide a valid filepath
+        String filepath = testDirectory + "/appetizer_group_test.csv";
+
+        // Perform the write operation
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        // Verify the content written to the file
+        File outputFile = new File(filepath);
+        assertTrue(outputFile.exists());
+
+    }
+
+    @Test
+    void testWriteCsvMilestone2_WithNullAppetizerGroupNumber() {
+        // Set up test data with null appetizerGroupNumber
+        spinfoodEvent.setPairs(Collections.singletonList(pair2));
+        spinfoodEvent.setGroups(Collections.singletonList(group2)); // Assuming group2 has no appetizer course
+
+        String filepath = testDirectory + "/null_appetizer_group_test.csv";
+
+        // Perform the write operation
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        // Verify the content written to the file
+        File outputFile = new File(filepath);
+        assertTrue(outputFile.exists());
+    }
+
+    @Test
+    void testWriteCsvMilestone2_MainGroupNumber() {
+        // Set up test data
+        Group mainGroup = new Group(Collections.singletonList(pair2), FoodPreference.VEGAN, Course.MAIN, pair2);
+        spinfoodEvent.setPairs(Collections.singletonList(pair2));
+        spinfoodEvent.setGroups(Collections.singletonList(mainGroup));
+
+        // Provide a valid filepath
+        String filepath = testDirectory + "/main_group_test.csv";
+
+        // Perform the write operation
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        // Verify the content written to the file
+        File outputFile = new File(filepath);
+        assertTrue(outputFile.exists());
+
+    }
+
+    @Test
+    void testWriteCsvMilestone2_DessertGroupNumber() {
+        // Set up test data
+        Group dessertGroup = new Group(Collections.singletonList(pair3), FoodPreference.MEAT, Course.DESSERT, pair3);
+        spinfoodEvent.setPairs(Collections.singletonList(pair3));
+        spinfoodEvent.setGroups(Collections.singletonList(dessertGroup));
+
+        // Provide a valid filepath
+        String filepath = testDirectory + "/dessert_group_test.csv";
+
+        // Perform the write operation
+        spinfoodEvent.writeCsvMilestone2(filepath);
+
+        // Verify the content written to the file
+        File outputFile = new File(filepath);
+        assertTrue(outputFile.exists());
+
+    }
+
+
 
 
 

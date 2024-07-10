@@ -161,6 +161,7 @@ public class SpinfoodEvent {
     }
 
 
+
     /**
      * Calculates the air distance between two locations.
      * @param location1 first given location
@@ -307,6 +308,7 @@ public class SpinfoodEvent {
             throw new RuntimeException("IO Exception.");
         }
     }
+
 
     /**
      * Numbers each group sequentially starting from 1.
