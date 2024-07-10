@@ -35,7 +35,7 @@ public class GroupAlgorithm {
         for (Pair pair : eventPairs) {
             boolean found = false;
             for (Group group : eventGroups) {
-                if ((group.getGroupPairs().contains(pair))){
+                if (group.getGroupPairs() != null && group.getGroupPairs().contains(pair)){
                     found = true;
                 }
             }
@@ -553,6 +553,29 @@ public class GroupAlgorithm {
                 }
             }
         }
+    }
+
+    public static List<Group> findGroupsCluster(Group group, List<Group> eventGroups) {
+        List<Group> result = new ArrayList<>();
+        List<Pair> list = group.getGroupPairs();
+        List<Pair> list2 = new ArrayList<>();
+        for(Pair p : list) {
+            for(Group g : eventGroups) {
+                if(g.getGroupPairs().contains(p)) {
+                    if(!result.contains(g)) result.add(g);
+                    list2.addAll(g.getGroupPairs());
+                }
+            }
+        }
+        for(Pair p : list2) {
+            for(Group g : eventGroups) {
+                if(g.getGroupPairs().contains(p)) {
+                    if(!result.contains(g)) result.add(g);
+                }
+            }
+        }
+
+        return result;
     }
 
 }

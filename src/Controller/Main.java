@@ -1,8 +1,6 @@
 package Controller;
 
-import Model.Kitchen;
-import Model.Location;
-import Model.SpinfoodEvent;
+import Model.*;
 import View.GUI;
 
 import java.io.*;
@@ -38,6 +36,9 @@ public class Main {
             throw new RuntimeException("IO Exception.");
         }
         return output;
+    }
+    public static List<Group> getGroupsCluster(Group group, List<Group> eventGroups) {
+        return GroupAlgorithm.findGroupsCluster(group, eventGroups);
     }
 
     /**
