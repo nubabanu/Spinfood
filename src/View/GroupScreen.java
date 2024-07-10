@@ -1,13 +1,8 @@
 package View;
 
-import Model.Group;
-import Model.Pair;
-import Model.SpinfoodEvent;
-import Model.GroupAlgorithm;
 import Model.*;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.undo.AbstractUndoableEdit;
 import javax.swing.undo.UndoManager;
 import java.awt.*;
@@ -18,8 +13,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import static Model.SpinfoodEvent.findDistance;
-import static Model.GroupAlgorithm.*;
-import static Model.GroupAlgorithm.findGroupFoodPreference;
 
 
 /**
@@ -33,15 +26,13 @@ public class GroupScreen {
     private SpinfoodEvent tempNewEvent;
     private List<List<String>> inputParticipantsList;
     private UndoManager undoManager;
-    private JTable successorsTable;
-
 
     /**
      * Constructs a GroupScreen with the specified parameters.
      *
-     * @param frame                 the JFrame used to display the screen
-     * @param language              the language selected by the user
-     * @param event1                the current SpinfoodEvent containing the groups
+     * @param frame the JFrame used to display the screen
+     * @param language the language selected by the user
+     * @param event1 the current SpinfoodEvent containing the groups
      * @param inputParticipantsList the list of input participants
      */
     public GroupScreen(JFrame frame, String language, SpinfoodEvent event1, List<List<String>> inputParticipantsList) {
@@ -272,31 +263,32 @@ public class GroupScreen {
     }
 
     /**
-     * Displays the screen for manually adjusting the groups.
+     * Displays a message indicating that the manual adjustment screen for groups is not yet implemented.
      */
-    protected void showGroupManualAdjustmentScreen() {
+    private void showGroupManualAdjustmentScreen() {
+        //JOptionPane.showMessageDialog(frame, "Manual adjustment screen for groups is not yet implemented.");
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
-        JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Manuelle Anpassung der Gruppenliste" : "Manual Adjustment of Groups List", SwingConstants.CENTER);
+        JLabel titleLabel = new JLabel(language.equals("Deutsch") ? "Manuelle Anpassung der Gruppenliste" : "Manual Adjustment of Grouping List", SwingConstants.CENTER);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(titleLabel);
 
         JLabel instructionLabel = new JLabel(language.equals("Deutsch") ?
-                "<html>Zum Entfernen: Bitte wählen Sie eine Gruppe und \"Gruppe entfernen\" drücken.<br>" +
-                        "Zum Erstellen: Bitte wählen Sie 3 Pärchen und \"Gruppe bilden\" drücken.<br>" +
+                "<html>Zum Entfernen: Bitte wählen Sie ein Group und \"Group entfernen\" drücken.<br>" +
+                        "Zum Erstellen: Bitte wählen Sie 3 Nachrückende und \"Group bilden\" drücken.<br>" +
                         "Zum Rückgängigmachen(Undo): Bitte drücken Sie \"Rückgängig\".<br>" +
                         "Zum Wiederholen(Redo): Bitte drücken Sie \"Wiederholen\".</html>" :
-                "<html>To remove: Please choose a group and click \"Remove group\".<br>" +
-                        "To create: Please choose 3 successors and click \"Create group\".<br>" +
+                "<html>To remove: Please choose a group and click \"Remove Group\".<br>" +
+                        "To create: Please choose 3 successors and click \"Create Group\".<br>" +
                         "To undo: Please click \"Undo\".<br>" +
                         "To redo: Please click \"Redo\".</html>", SwingConstants.CENTER);
         instructionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         instructionLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(instructionLabel);
 
-        JLabel numberOfGroupsLabel = new JLabel(language.equals("Deutsch") ? "Anzahl der Gruppen : " + event1.getGroups().size() : "Number of Groups: " + event1.getGroups().size(), SwingConstants.CENTER);
+        JLabel numberOfGroupsLabel = new JLabel(language.equals("Deutsch") ? "Anzahl der Gruppen: " + event1.getGroups().size() : "Number of Groups: " + event1.getGroups().size(), SwingConstants.CENTER);
         numberOfGroupsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         numberOfGroupsLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         panel.add(numberOfGroupsLabel);
@@ -307,7 +299,7 @@ public class GroupScreen {
         panel.add(successorsScrollPane);
 
         JTable groupsListTable = (JTable) tableScrollPane.getViewport().getView();
-        groupsListTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        groupsListTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         groupsListTable.setRowSelectionAllowed(true);
         JTable successorsTable = (JTable) successorsScrollPane.getViewport().getView();
         successorsTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
@@ -342,9 +334,9 @@ public class GroupScreen {
             }
         });
 
-        JButton removeButton = new JButton(language.equals("Deutsch") ? "Gruppe entfernen" : "Remove Group");
+        JButton removeButton = new JButton(language.equals("Deutsch") ? "Group entfernen" : "Remove Group");
         removeButton.addActionListener(e -> removeGroup(groupsListTable));
-        JButton addButton = new JButton(language.equals("Deutsch") ? "Gruppe bilden" : "Create Group");
+        JButton addButton = new JButton(language.equals("Deutsch") ? "Group bilden" : "Create Group");
         addButton.addActionListener(e -> addGroup(successorsTable));
 
         JPanel controlPanel = new JPanel();
@@ -367,33 +359,31 @@ public class GroupScreen {
     }
 
     /**
-     * Removes a group from the list based on the selection in the table.
+     * Removes a Group from the list based on the selection in the table.
      *
      * @param groupsListTable the JTable containing the list of groups
      */
     private void removeGroup(JTable groupsListTable) {
         int selectedRow = groupsListTable.getSelectedRow();
-        if (selectedRow != -1) {
+        if (selectedRow != -1) { // Check if a row is selected
             Group groupToRemove = event1.getGroups().get(selectedRow);
 
-            // Add each pair in the removed group to the successors list
-            List<Pair> removedPairs = new ArrayList<>(groupToRemove.getGroupPairs());
-            for (Pair pair : removedPairs) {
-                event1.getSuccessorPairs().add(pair);
-            }
+            List<Pair> groupPairs = groupToRemove.getGroupPairs();
+            FoodPreference foodPreference = groupToRemove.getFoodPreference();
+            Course course = groupToRemove.getCourse();
+            Pair kitchenOwner = groupToRemove.getKitchenOwner();
+            int groupNumber = groupToRemove.getNumber();
 
-            // Remove the group from the groups list
             event1.getGroups().remove(groupToRemove);
 
             undoManager.addEdit(new AbstractUndoableEdit() {
-                private final Group removedGroup = groupToRemove;
-                private final List<Pair> pairsToRemove = new ArrayList<>(removedGroup.getGroupPairs());
+                private final Group removedGroup = new Group(groupPairs, foodPreference, course, kitchenOwner);
 
                 @Override
                 public void undo() {
                     super.undo();
+                    removedGroup.setNumber(groupNumber);
                     event1.getGroups().add(removedGroup);
-                    event1.getSuccessorPairs().removeAll(pairsToRemove);
                     showGroupManualAdjustmentScreen();
                 }
 
@@ -401,20 +391,19 @@ public class GroupScreen {
                 public void redo() {
                     super.redo();
                     event1.getGroups().remove(removedGroup);
-                    event1.getSuccessorPairs().addAll(pairsToRemove);
                     showGroupManualAdjustmentScreen();
                 }
 
                 @Override
                 public String getPresentationName() {
-                    return language.equals("Deutsch") ? "Gruppe entfernen" : "Remove Group";
+                    return language.equals("Deutsch") ? "Group entfernen" : "Remove Group";
                 }
             });
 
             showGroupManualAdjustmentScreen();
         } else {
             JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Bitte wählen Sie eine Gruppe zum Entfernen aus!" : "Please select a group to remove!",
+                    language.equals("Deutsch") ? "Bitte wählen Sie ein Group zum Entfernen aus!" : "Please select a group to remove!",
                     language.equals("Deutsch") ? "Fehler" : "Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -422,9 +411,9 @@ public class GroupScreen {
     }
 
     /**
-     * Adds a group to the list based on the selection in the pairs table.
+     * Adds a Group to the list based on the selection in the successors table.
      *
-     * @param successorsTable the JTable containing the list of pairs
+     * @param successorsTable the JTable containing the list of successors
      */
     private void addGroup(JTable successorsTable) {
         int[] selectedRows = successorsTable.getSelectedRows();
@@ -438,72 +427,53 @@ public class GroupScreen {
             return;
         }
 
-        Pair pair1 = event1.getSuccessorPairs().get(selectedRows[0]);
-        Pair pair2 = event1.getSuccessorPairs().get(selectedRows[1]);
-        Pair pair3 = event1.getSuccessorPairs().get(selectedRows[2]);
+        Pair pair1 = event1.getPairs().get(selectedRows[0]);
+        Pair pair2 = event1.getPairs().get(selectedRows[0]);
+        Pair pair3 = event1.getPairs().get(selectedRows[0]);
 
-        // Create a new group
-        List<Pair> groupPairs = Arrays.asList(pair1, pair2, pair3);
-        Group newGroup = new Group(groupPairs, GroupAlgorithm.findGroupFoodPreference(pair1, pair2, pair3), null, null);
-        newGroup.setGroupPairs(groupPairs);
+        FoodPreference foodPreference1 = pair1.getFoodPreference();
+        FoodPreference foodPreference2 = pair1.getFoodPreference();
+        FoodPreference foodPreference3 = pair1.getFoodPreference();
 
-        // Check if the group's food preferences are compatible
-        if (!isGroupFoodPreferenceCompatible(newGroup)) {
+        List<FoodPreference> f = new ArrayList<>();
+        f.add(foodPreference1);
+        f.add(foodPreference2);
+        f.add(foodPreference3);
+
+        int mn = 0;
+        int vv = 0;
+        for(FoodPreference foodPreference : f) {
+            if(foodPreference.equals(FoodPreference.MEAT) || foodPreference.equals(FoodPreference.NONE)) {
+                mn++;
+            }
+        }
+        for(FoodPreference foodPreference : f) {
+            if(foodPreference.equals(FoodPreference.VEGAN) || foodPreference.equals(FoodPreference.VEGGIE)) {
+                vv++;
+            }
+        }
+
+        if (mn > vv) {
             JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Essenpräferenzen der Gruppe sind nicht kompatibel!" : "Group food preferences are not compatible!",
+                    language.equals("Deutsch") ? "Essenpräferenzen passen nicht!" : "Food preferences are not compatible!",
+                    language.equals("Deutsch") ? "Fehler" : "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+        if (pair1.getKitchen().getLocation().equals(pair2.getKitchen().getLocation()) || pair3.getKitchen().getLocation().equals(pair1.getKitchen().getLocation()) || pair2.getKitchen().getLocation().equals(pair3.getKitchen().getLocation())) { // criteria 6.5 same address (kitchen) is not allowed
+            JOptionPane.showMessageDialog(frame,
+                    language.equals("Deutsch") ? "Die wohnen in derselben WG!" : "They live in the same shared apartment!",
                     language.equals("Deutsch") ? "Fehler" : "Error",
                     JOptionPane.ERROR_MESSAGE
             );
             return;
         }
 
-        // Check for gender diversity
-        if (!isGenderDiverse(newGroup)) {
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Die Gruppe erfüllt nicht die Geschlechterdiversität!" : "The group does not meet gender diversity requirements!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        // Check kitchen utilization
-        if (!isKitchenUtilizationAcceptable(newGroup)) {
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Eine Küche darf höchstens von 3 Pärchen genutzt werden!" : "A kitchen can be used by at most 3 pairs!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        // Check path length
-        if (!isPathLengthAcceptable(newGroup)) {
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Die Weglänge ist zu groß!" : "The path length is too long!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        // Ensure that each pair dines with different pairs in all three courses
-        if (!arePairsDiningWithDifferentPairs(newGroup)) {
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Jedes Pärchen muss in allen drei Gängen mit unterschiedlichen Pärchen speisen!" : "Each pair must dine with different pairs in all three courses!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
+        // Create a new Group
+        Group newGroup = new Group(Arrays.asList(pair1, pair2, pair3), GroupAlgorithm.findGroupFoodPreference(pair1, pair2, pair3), null,null);
         newGroup.setNumber(getNextGroupNumber());
         event1.getGroups().add(newGroup);
-
-        // Remove added pairs from successor list
-        event1.getSuccessorPairs().remove(pair1);
-        event1.getSuccessorPairs().remove(pair2);
-        event1.getSuccessorPairs().remove(pair3);
 
         undoManager.addEdit(new AbstractUndoableEdit() {
             private final Group addedGroup = newGroup;
@@ -512,9 +482,6 @@ public class GroupScreen {
             public void undo() {
                 super.undo();
                 event1.getGroups().remove(addedGroup);
-                event1.getSuccessorPairs().add(pair1);
-                event1.getSuccessorPairs().add(pair2);
-                event1.getSuccessorPairs().add(pair3);
                 showGroupManualAdjustmentScreen();
             }
 
@@ -522,93 +489,28 @@ public class GroupScreen {
             public void redo() {
                 super.redo();
                 event1.getGroups().add(addedGroup);
-                event1.getSuccessorPairs().remove(pair1);
-                event1.getSuccessorPairs().remove(pair2);
-                event1.getSuccessorPairs().remove(pair3);
                 showGroupManualAdjustmentScreen();
             }
 
             @Override
             public String getPresentationName() {
-                return language.equals("Deutsch") ? "Gruppe hinzufügen" : "Add Group";
+                return language.equals("Deutsch") ? "Group hinzufügen" : "Add Group";
             }
         });
 
         showGroupManualAdjustmentScreen();
     }
-
     /**
-     * Checks if the group's food preferences are compatible.
-     */
-    private boolean isGroupFoodPreferenceCompatible(Group group) {
-        // Implement your logic to check group food preference compatibility
-        // You may need to add a method in GroupAlgorithm to handle this check
-        return true;
-    }
-
-    /**
-     * Checks if the group meets gender diversity requirements.
-     */
-    private boolean isGenderDiverse(Group group) {
-        // Implement your logic to check gender diversity in the group
-        // You may need to add a method in GroupAlgorithm to handle this check
-        return true;
-    }
-
-    /**
-     * Checks if the kitchen utilization is acceptable.
-     * A kitchen can be used by at most 3 pairs.
-     */
-    private boolean isKitchenUtilizationAcceptable(Group group) {
-        for (Pair pair : group.getGroupPairs()) {
-            if (GroupAlgorithm.getKitchenUsage(pair.getKitchen(), event1.getPairs()) >= 3) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Checks if the path length for the group is acceptable.
-     * This ensures that the travel distance for participants is within a reasonable limit.
-     */
-    private boolean isPathLengthAcceptable(Group group) {
-        List<Pair> currentPairs = group.getGroupPairs();
-        double score = GroupAlgorithm.getPathLengthScore(currentPairs, currentPairs, event1.getAfterDinnerPartyLocation());
-        if (score < 0.5) { // Example threshold, adjust as needed
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * Ensures that each pair dines with different pairs in all three courses.
-     * This method checks that no pair dines with the same pair more than once.
+     * Gets the next group number.
      *
-     * @param newGroup The new group to check.
-     * @return true if each pair dines with different pairs in all three courses, false otherwise.
+     * @return the next group number
      */
-    private boolean arePairsDiningWithDifferentPairs(Group newGroup) {
-        List<Pair> pairsInNewGroup = newGroup.getGroupPairs();
-        for (Pair pair : pairsInNewGroup) {
-            for (Group existingGroup : event1.getGroups()) {
-                List<Pair> pairsInExistingGroup = existingGroup.getGroupPairs();
-                if (pairsInExistingGroup.contains(pair)) {
-                    long commonPairsCount = pairsInNewGroup.stream().filter(pairsInExistingGroup::contains).count();
-                    if (commonPairsCount > 1) {
-                        return false; // Each pair must dine with different pairs in all three courses
-                    }
-                }
-            }
-        }
-        return true;
-    }
-
     private int getNextGroupNumber() {
         return event1.getGroups().stream()
                 .mapToInt(Group::getNumber)
                 .max()
                 .orElse(0) + 1;
     }
+
 
 }
