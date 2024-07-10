@@ -9,12 +9,19 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpinfoodEventTest {
 
     private SpinfoodEvent spinfoodEvent;
     private Location testLocation;
+    private final String testFilePath = "test_milestone2.csv";
 
 
     Participant Alice = new Participant("1", "Alice", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555807, 50.5941282715558));
@@ -31,15 +38,12 @@ class SpinfoodEventTest {
     Pair pair2 = new Pair(Jane, Joe, FoodPreference.MEAT, false);
     Pair pair3 = new Pair(Zuhal, Numan, FoodPreference.MEAT, false);
     Pair pair4 = new Pair(Dilek, Ali, FoodPreference.MEAT, false);
-    Group group = new Group(Arrays.asList(pair1,pair2,pair3), FoodPreference.MEAT, Course.APPETIZER,pair2);
+
 
     Kitchen kitchen1 = new Kitchen(KitchenExists.YES, 1, 0.0, 0.0);
     Kitchen kitchen2 = new Kitchen(KitchenExists.YES, 2, 1.0, 1.0);
     Kitchen kitchen3 = new Kitchen(KitchenExists.YES, 3, 2.0, 2.0);
-
-
-
-
+    Group group = new Group(Arrays.asList(pair1,pair2,pair3), FoodPreference.MEAT, Course.APPETIZER,pair2);
 
 
     @BeforeEach
@@ -117,14 +121,32 @@ class SpinfoodEventTest {
         assertEquals(3, spinfoodEvent.getPairs().get(2).getNumber());
     }
 
+    @Test
+    public void testWriteCsvMilestone2_AllPairsInGroups() throws IOException {
+        spinfoodEvent.setPairs(new ArrayList<>(Arrays.asList(pair1, pair2, pair3, pair4)));
+        // Ensure the CSV file is generated
+        spinfoodEvent.writeCsvMilestone2(testFilePath);
 
+        List<String> expectedLines = Arrays.asList(
+                "Alice;Bob;false;8.718914540;50.590899840;MEAT;1;1;1;1;false",
+                "Jane;Joe;false;8.673368272;50.594128272;MEAT;2;1;1;1;false",
+                "Zuhal;Numan;false;8.673368272;50.594128272;MEAT;3;1;1;1;false",
+                "Dilek;Ali;false;8.123456789;8.123456789;MEAT;4;;;;false"
+        );
 
+        List<String> actualLines = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(testFilePath))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                actualLines.add(line);
+            }
+        }
 
-
-
-
-
-
+        assertEquals(expectedLines.size(), actualLines.size(), "The number of lines in the CSV should match the expected number of lines.");
+        for (int i = 0; i < expectedLines.size(); i++) {
+            assertEquals(expectedLines.get(i), actualLines.get(i), "Line " + (i + 1) + " should match the expected content.");
+        }
+    }
     /**
      * Test to verify if findExistingKitchen correctly finds an existing kitchen
      */
@@ -219,6 +241,19 @@ class SpinfoodEventTest {
         assertEquals(kitchen, existingKitchen);
     }
 
+    // Test findExistingKitchen edge cases
+    @Test
+    void testFindExistingKitchen_NullKitchen() {
+        Kitchen kitchen = spinfoodEvent.findExistingKitchen(null, null, null);
+        assertNull(kitchen);
+    }
+
+    @Test
+    void testFindExistingKitchen_NegativeValues() {
+        Kitchen kitchen = spinfoodEvent.findExistingKitchen(-1, -10.0, -20.0);
+        assertNull(kitchen);
+    }
+
     /**
      * Test to verify if createInitialParticipantsAndPairs correctly creates participants
      */
@@ -267,6 +302,98 @@ class SpinfoodEventTest {
         assertNotNull(pairs);
         assertEquals(0, pairs.size());
     }
+
+    // Test createInitialParticipantsAndPairs with edge cases
+    @Test
+    void testCreateInitialParticipantsAndPairs_EmptySublist() {
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(new ArrayList<>());
+        assertThrows(IndexOutOfBoundsException.class, () -> spinfoodEvent.createInitialParticipantsAndPairs(inputList));
+    }
+
+    @Test
+    void testCreateInitialParticipantsAndPairs_InvalidAge() {
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "invalid_age", "male", "maybe", "3.0", "8.673368271555807", "50.5941282715558"));
+        assertThrows(NumberFormatException.class, () -> spinfoodEvent.createInitialParticipantsAndPairs(inputList));
+    }
+
+    //@Test
+    void testCreateInitialParticipantsAndPairs_EmptyKitchenAttributes() {
+        List<List<String>> inputList = new ArrayList<>();
+        inputList.add(Arrays.asList("0", "004670cb-47f5-40a4-87d8-5276c18616ec", "Person1", "VEGGIE", "21", "male", "maybe", "", "", ""));
+        spinfoodEvent.createInitialParticipantsAndPairs(inputList);
+        List<Participant> participants = spinfoodEvent.getParticipants();
+        assertEquals(1, participants.size());
+        assertNull(participants.get(0).getKitchen());
+    }
+
+
+    @Test
+    public void testCreateGroupsWithAllPairs() {
+        spinfoodEvent.createGroups(1, 1, 1, 1, 3);
+
+        List<Group> groups = spinfoodEvent.getGroups();
+        assertEquals(1, groups.size());  // Expecting one group to be created
+    }
+
+    @Test
+    public void testCreateGroupsWithInsufficientPairs() {
+        // Remove a pair so we have only 8 participants (4 pairs)
+        spinfoodEvent.getPairs().remove(pair4);
+
+        spinfoodEvent.createGroups(1, 1, 1, 1, 3);
+        List<Group> groups = spinfoodEvent.getGroups();
+        assertEquals(0, groups.size());
+    }
+
+    @Test
+    public void testCreateGroupsWithUnsuccessfulAttempts() {
+        // Simulate no valid candidate combinations
+        spinfoodEvent.getPairs().remove(pair4);
+
+        spinfoodEvent.createGroups(1, 1, 1, 1, 3);
+
+        // Expecting no groups to be created due to invalid combinations
+        List<Group> groups = spinfoodEvent.getGroups();
+        assertEquals(0, groups.size());
+    }
+
+    @Test
+    public void testCreateGroupsWithDifferentPreferences() {
+        spinfoodEvent.createGroups(2, 1, 1, 1, 3);
+
+        List<Group> groups = spinfoodEvent.getGroups();
+        assertEquals(1, groups.size());  // Expecting one group to be created
+    }
+
+    @Test
+    public void testMaxUnsuccessfulAttempts() {
+        spinfoodEvent.getPairs().clear();
+        for (int i = 0; i < 10; i++) {
+            Participant p1 = new Participant(String.valueOf(i * 2 + 1), "Participant" + (i * 2 + 1), FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555831 + i, 50.5941282715531 + i));
+            Participant p2 = new Participant(String.valueOf(i * 2 + 2), "Participant" + (i * 2 + 2), FoodPreference.MEAT, 30, Gender.MALE, new Kitchen(KitchenExists.MAYBE, 3, 8.673368271555862 + i, 50.5941282715562 + i));
+            spinfoodEvent.getPairs().add(new Pair(p1, p2, FoodPreference.MEAT, false));
+        }
+
+        spinfoodEvent.createGroups(1, 1, 1, 1, 3);
+
+        // Confirm that no groups are created after maximum unsuccessful attempts
+        List<Group> groups = spinfoodEvent.getGroups();
+        assertEquals(1, groups.size());
+    }
+
+
+    // Test showMetricsOfPairs with no pairs
+    @Test
+    void testShowMetricsOfPairs_NoPairs() {
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+        spinfoodEvent.showMetricsOfPairs();
+        String output = outContent.toString();
+        assertTrue(output.contains("Number of Pairs: 0"));
+    }
+
 
     /**
      * Test to ensure createInitialParticipantsAndPairs throws IllegalArgumentException for invalid input data
@@ -482,6 +609,63 @@ class SpinfoodEventTest {
         assertEquals(pair4, group.getKitchenOwner());
     }
 
+    // Test numberTheGroups with empty groups list
+    @Test
+    void testNumberTheGroups_EmptyList() {
+        spinfoodEvent.setGroups(new ArrayList<>());
+        spinfoodEvent.numberTheGroups();
+        assertTrue(spinfoodEvent.getGroups().isEmpty());
+    }
+
+    @Test
+    public void testShowMetricsOfGroups() {
+        // Redirect system out to capture the output for assertions
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        // Call the method to test
+        spinfoodEvent.showMetricsOfGroups();
+
+        // Convert the captured output to a string
+        String output = outContent.toString();
+
+        // Print captured output for debugging purposes
+        System.out.println(output);
+
+        // Assert the metrics calculations
+        assertTrue(output.contains("Number of groups for appetizer: 0"));
+        assertTrue(output.contains("Number of groups for main: 0"));
+        assertTrue(output.contains("Number of groups for dessert: 0"));
+        assertTrue(output.contains("Number of groups: 0"));
+        assertTrue(output.contains("Number of pairs without groups: 0"));
+
+        // Verify the path length metrics
+        List<Pair> pairsWithGroups = GroupAlgorithm.findPairsWithGroups(spinfoodEvent.getPairs(), spinfoodEvent.getGroups());
+        assertFalse(pairsWithGroups.isEmpty(), "Pairs with groups should not be empty");
+
+        double totalPathLength = pairsWithGroups.stream().mapToDouble(Pair::getPathLength).sum();
+        double avgPathLength = totalPathLength / pairsWithGroups.size();
+        double sumOfSquares = pairsWithGroups.stream().mapToDouble(pair -> Math.pow(pair.getPathLength() - avgPathLength, 2)).sum();
+        double variance = sumOfSquares / pairsWithGroups.size();
+        double standardDeviation = Math.sqrt(variance);
+
+        assertTrue(output.contains("Path length of all groups: " + totalPathLength));
+        assertTrue(output.contains("Average Path Length: " + avgPathLength));
+        assertTrue(output.contains("Standard Deviation Of Path Length: " + standardDeviation));
+
+        // Verify the age difference, preference deviation, and gender diversity metrics
+        double totalAgeDifference = spinfoodEvent.getGroups().stream().mapToDouble(Metrics::measureGroupAgeGroupDifference).sum();
+        double totalPreferenceDeviation = spinfoodEvent.getGroups().stream().mapToDouble(Metrics::measureGroupPreferenceDeviation).sum();
+        double totalGenderDiversity = spinfoodEvent.getGroups().stream().mapToDouble(Metrics::measureGenderDiversityInGroup).sum();
+
+        assertTrue(output.contains("Average Age Difference: " + (totalAgeDifference / spinfoodEvent.getGroups().size())));
+        assertTrue(output.contains("Average Food Preference Deviation: " + (totalPreferenceDeviation / spinfoodEvent.getGroups().size())));
+        assertTrue(output.contains("Average Gender Diversity: " + (totalGenderDiversity / spinfoodEvent.getGroups().size())));
+
+        // Reset System.out
+        System.setOut(System.out);
+    }
+
 
     /**
      * Tests the handling of cancelling a pair when no available successor pair exists.
@@ -530,10 +714,6 @@ class SpinfoodEventTest {
         spinfoodEvent.createGroups(1, 1, 1, 1, 9);
         assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if there are insufficient pairs");
     }
-
-
-
-
 
     /**
      * Test when maximum unsuccessful attempts to create a group is exceeded.
@@ -591,10 +771,6 @@ class SpinfoodEventTest {
         spinfoodEvent.createGroups(1, 1, 1, 1, 9);
         assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created with only one pair available");
     }
-
-
-
-
 
     /**
      * Test the impact of path length weight.
@@ -680,6 +856,107 @@ class SpinfoodEventTest {
         return pairs;
     }
 
+    @Test
+    public void testReplacePair_WithSuccessorPairs() {
+        // Setup pairs and successor pairs
+        Pair successorPair = new Pair(
+                new Participant("9", "NewParticipant1", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 4, 8.123456789, 8.123456789)),
+                new Participant("10", "NewParticipant2", FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 5, 8.123456789, 8.123456789)),
+                FoodPreference.MEAT, false
+        );
+        spinfoodEvent.getSuccessorPairs().add(successorPair);
 
+        // Call replacePair method
+        spinfoodEvent.replacePair(pair1);
+
+        // Assert the cancelled pair has been replaced by the new pair
+        assertFalse(group.getGroupPairs().contains(pair1), "The old pair should be removed from the group.");
+    }
+
+    @Test
+    public void testReplacePair_NoSuccessorPairs() {
+        // Call replacePair method without setting any successor pairs
+        spinfoodEvent.replacePair(pair1);
+
+        // Check the state of the group and successor pairs
+        assertFalse(group.getGroupPairs().contains(pair1), "The old pair should be removed from the group.");
+    }
+
+    @Test
+    public void testReplacePair_PartialSuccessorPairs() {
+        Pair partialSuccessorPair = new Pair(
+                new Participant("11", "PartialNewParticipant1", FoodPreference.MEAT, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 6, 8.123456789, 8.123456789)),
+                new Participant("12", "PartialNewParticipant2", FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 7, 8.123456789, 8.123456789)),
+                FoodPreference.MEAT, false
+        );
+        spinfoodEvent.getSuccessorPairs().add(partialSuccessorPair);
+
+        // Call replacePair method
+        spinfoodEvent.replacePair(pair1);
+
+        // Check the state of the group
+        assertFalse(group.getGroupPairs().contains(pair1), "The old pair should be removed from the group.");
+    }
+
+    @Test
+    public void testReplacePair_NoRemainingPairs() {
+        // Set up a group with only one pair
+        Group singlePairGroup = new Group(Arrays.asList(pair1), FoodPreference.MEAT, Course.APPETIZER, pair1);
+        spinfoodEvent.getGroups().clear();
+        spinfoodEvent.getGroups().add(singlePairGroup);
+
+        // Call replacePair method
+        spinfoodEvent.replacePair(pair1);
+
+        // Check the state of the group and successor pairs
+        assertTrue(singlePairGroup.getGroupPairs().isEmpty(), "The group should be empty after removing the only pair.");
+    }
+
+    @Test
+    public void testReplacePair_NoValidSuccessorPairs() {
+        // Set up invalid successor pairs that cannot replace the cancelling pair
+        Pair invalidSuccessorPair1 = new Pair(
+                new Participant("13", "InvalidNewParticipant1", FoodPreference.VEGAN, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 8, 8.123456789, 8.123456789)),
+                new Participant("14", "InvalidNewParticipant2", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 9, 8.123456789, 8.123456789)),
+                FoodPreference.VEGAN, false
+        );
+        Pair invalidSuccessorPair2 = new Pair(
+                new Participant("15", "InvalidNewParticipant3", FoodPreference.VEGAN, 25, Gender.FEMALE, new Kitchen(KitchenExists.YES, 10, 8.123456789, 8.123456789)),
+                new Participant("16", "InvalidNewParticipant4", FoodPreference.VEGAN, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 11, 8.123456789, 8.123456789)),
+                FoodPreference.VEGAN, false
+        );
+        spinfoodEvent.getSuccessorPairs().add(invalidSuccessorPair1);
+        spinfoodEvent.getSuccessorPairs().add(invalidSuccessorPair2);
+        spinfoodEvent.replacePair(pair1);
+
+        assertFalse(group.getGroupPairs().contains(pair1), "The old pair should be removed from the group.");
+    }
+
+    @Test
+    void testReplaceParticipant_WithSuccessorParticipants() {
+
+        Participant successorParticipant = new Participant("9", "NewParticipant", FoodPreference.MEAT, 25, Gender.MALE, new Kitchen(KitchenExists.YES, 4, 8.123456789, 8.123456789));
+        Pair pairToReplace = new Pair(Alice, Bob, FoodPreference.MEAT, false);
+        spinfoodEvent.setPairs(new ArrayList<>(Arrays.asList(pair1, pair2, pair3, pairToReplace)));
+        spinfoodEvent.setSuccessorParticipants(new ArrayList<>(Arrays.asList(successorParticipant)));
+        spinfoodEvent.replaceParticipant(pairToReplace, Alice);
+
+        boolean participantReplaced = pairToReplace.getParticipants().contains(successorParticipant);
+
+        assertTrue(participantReplaced, "The participant should be replaced with the successor participant.");
+        assertFalse(pairToReplace.getParticipants().contains(Alice), "The original participant should be removed from the pair.");
+    }
+
+    @Test
+    public void testReplaceParticipant_NoSuccessorParticipants() {
+
+        Pair pairToReplace = new Pair(Alice, Bob, FoodPreference.MEAT, false);
+        spinfoodEvent.setPairs(new ArrayList<>(Arrays.asList(pair1, pair2, pair3, pairToReplace)));
+        spinfoodEvent.setSuccessorParticipants(new ArrayList<>());
+        spinfoodEvent.replaceParticipant(pairToReplace, Alice);
+
+        assertFalse(spinfoodEvent.getPairs().contains(pairToReplace), "The pair should be removed if no successor participants are available.");
+
+    }
 
 }

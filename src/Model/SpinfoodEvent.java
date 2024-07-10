@@ -527,7 +527,7 @@ public class SpinfoodEvent {
      *
      * @param cancellingPair The pair that needs to be replaced due to cancellation.
      */
-    private void replacePair(Pair cancellingPair) {
+    public void replacePair(Pair cancellingPair) {
         boolean solved = false;
         List<Pair> toRemovePair = new ArrayList<>();
         List<Group> toRemoveGroup = new ArrayList<>();
@@ -575,6 +575,7 @@ public class SpinfoodEvent {
             groups.removeAll(toRemoveGroup);
             successorPairs.addAll(remainingPairs);
         }
+
     }
 
     /**
@@ -586,7 +587,7 @@ public class SpinfoodEvent {
      * @param pair The pair containing the participant to be replaced.
      * @param cancellingPar The participant within the pair that is cancelling.
      */
-    private void replaceParticipant(Pair pair, Participant cancellingPar) {
+    public void replaceParticipant(Pair pair, Participant cancellingPar) {
         boolean remainingParIsFirstPar = false;
         Participant remainingPar;
         Participant newParticipant;
