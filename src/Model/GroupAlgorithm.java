@@ -240,7 +240,7 @@ public class GroupAlgorithm {
      * @param eventGroups A list of all existing groups, used to verify kitchen availability.
      */
 
-    protected static void handleCreateGroup(List<Group> result, Map<Pair, Course> pairCourseMap, Pair p1, Pair p2, Pair p3, Course course, List<Pair> eventPairs, List<Group> eventGroups) {
+    public static void handleCreateGroup(List<Group> result, Map<Pair, Course> pairCourseMap, Pair p1, Pair p2, Pair p3, Course course, List<Pair> eventPairs, List<Group> eventGroups) {
         Group group = new Group(null, null, course, null);
         group.getGroupPairs().add(p1);
         group.getGroupPairs().add(p2);
@@ -270,7 +270,7 @@ public class GroupAlgorithm {
      * @param sortedPairs A list of pairs sorted according to some criteria.
      * @return A map linking each pair to a course, or null if there are fewer than nine pairs.
      */
-    protected static Map<Pair, Course> assignCourses(List<Pair> sortedPairs) {
+    public static Map<Pair, Course> assignCourses(List<Pair> sortedPairs) {
         Map<Pair, Course> pairCourseMap = new HashMap<>();
         if(sortedPairs.size() >= 9) {
             pairCourseMap.put(sortedPairs.get(0), Course.DESSERT);

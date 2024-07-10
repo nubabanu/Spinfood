@@ -18,8 +18,8 @@ public class SpinfoodEvent {
     private List<Pair> pairs;
     private List<Group> groups;
     private final Location afterDinnerPartyLocation;
-    private List<Pair> successorPairs = new ArrayList<>();
-    private List<Participant> successorParticipants = new ArrayList<>();
+    private List<Pair> successorPairs;
+    private List<Participant> successorParticipants;
 
     public SpinfoodEvent(Location location) {
         this.participants = new ArrayList<>();
@@ -27,6 +27,8 @@ public class SpinfoodEvent {
         this.pairs = new ArrayList<>();
         this.groups = new ArrayList<>();
         this.afterDinnerPartyLocation = location;
+        this.successorPairs = new ArrayList<>();
+        this.successorParticipants = new ArrayList<>();
     }
 
 

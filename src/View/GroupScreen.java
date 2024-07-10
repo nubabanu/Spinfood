@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static Model.SpinfoodEvent.findDistance;
 
@@ -340,7 +341,7 @@ public class GroupScreen {
         JButton removeButton = new JButton(language.equals("Deutsch") ? "Gruppe entfernen" : "Remove Group");
         removeButton.addActionListener(e -> removeGroup(groupsListTable));
         JButton addButton = new JButton(language.equals("Deutsch") ? "Gruppe bilden" : "Create Group");
-        addButton.addActionListener(e -> addGroup(successorsTable));
+        addButton.addActionListener(e -> addCluster(successorsTable));
 
         JPanel controlPanel = new JPanel();
         controlPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
@@ -367,62 +368,82 @@ public class GroupScreen {
      * @param groupsListTable the JTable containing the list of groups
      */
     private void removeGroup(JTable groupsListTable) {
-        int selectedRow = groupsListTable.getSelectedRow();
-        if (selectedRow != -1 && !event1.getGroups().isEmpty()) { // Check if a row is selected
-            Group groupToRemove = event1.getGroups().get(selectedRow);
-            List<Group> clusterToRemove = Main.getGroupsCluster(groupToRemove, event1.getGroups());
-            List<Group> removedCluster = new ArrayList<>();
-            Map<Group, Integer> groupNumberMap = new HashMap<>();
-            Map<Group, List<Pair>> groupPairsMap = new HashMap<>();
+        // Define the options
+        Object[] options = {
+                language.equals("Deutsch") ? "Fortsetzen" : "Continue",
+                language.equals("Deutsch") ? "Abbrechen" : "Abort"
+        };
 
-            for(Group g : clusterToRemove) {
-                List<Pair> groupPairs = g.getGroupPairs();
-                groupPairsMap.put(g, groupPairs);
-                g.setGroupPairs(groupPairs);
-                int groupNumber = g.getNumber();
-                groupNumberMap.put(g,groupNumber);
-                event1.getGroups().remove(g);
-                event1.getSuccessorPairs().addAll(g.getGroupPairs());
-                removedCluster.add(g);
+        int response = JOptionPane.showOptionDialog(
+                frame,
+                language.equals("Deutsch") ? "Es werden 9 Gruppen gelöscht werden!" : "This action will remove 9 groups",
+                language.equals("Deutsch") ? "Warnung" : "Warning",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.ERROR_MESSAGE,
+                null,
+                options,
+                options[1]  // Default option (Abort)
+        );
+
+        if (response == JOptionPane.YES_OPTION) {
+            int selectedRow = groupsListTable.getSelectedRow();
+            if (selectedRow != -1 && !event1.getGroups().isEmpty()) { // Check if a row is selected
+                Group groupToRemove = event1.getGroups().get(selectedRow);
+                List<Group> clusterToRemove = Main.getGroupsCluster(groupToRemove, event1.getGroups());
+                List<Group> removedCluster = new ArrayList<>();
+                Map<Group, Integer> groupNumberMap = new HashMap<>();
+                Map<Group, List<Pair>> groupPairsMap = new HashMap<>();
+
+                for(Group g : clusterToRemove) {
+                    List<Pair> groupPairs = g.getGroupPairs();
+                    groupPairsMap.put(g, groupPairs);
+                    g.setGroupPairs(groupPairs);
+                    int groupNumber = g.getNumber();
+                    groupNumberMap.put(g,groupNumber);
+                    event1.getGroups().remove(g);
+                    event1.getSuccessorPairs().addAll(g.getGroupPairs());
+                    removedCluster.add(g);
+                }
+                undoManager.addEdit(new AbstractUndoableEdit() {
+                    @Override
+                    public void undo() {
+                        super.undo();
+                        for(Group g : removedCluster) {
+                            g.setNumber(groupNumberMap.get(g));
+                            g.setGroupPairs(groupPairsMap.get(g));
+                            event1.getGroups().add(g);
+                        }
+                        showGroupManualAdjustmentScreen();
+                    }
+
+                    @Override
+                    public void redo() {
+                        super.redo();
+                        for(Group g : removedCluster) {
+                            event1.getGroups().remove(g);
+                        }
+                        showGroupManualAdjustmentScreen();
+                    }
+
+                    @Override
+                    public String getPresentationName() {
+                        return language.equals("Deutsch") ? "Gruppe entfernen" : "Remove Group";
+                    }
+                });
+
+
+
+
+                showGroupManualAdjustmentScreen();
+            } else {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Bitte wählen Sie eine Gruppe zum Entfernen aus!" : "Please select a group to remove!",
+                        language.equals("Deutsch") ? "Fehler" : "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
             }
-            undoManager.addEdit(new AbstractUndoableEdit() {
-                @Override
-                public void undo() {
-                    super.undo();
-                    for(Group g : removedCluster) {
-                        g.setNumber(groupNumberMap.get(g));
-                        g.setGroupPairs(groupPairsMap.get(g));
-                        event1.getGroups().add(g);
-                    }
-                    showGroupManualAdjustmentScreen();
-                }
+        } else showGroupManualAdjustmentScreen();
 
-                @Override
-                public void redo() {
-                    super.redo();
-                    for(Group g : removedCluster) {
-                        event1.getGroups().remove(g);
-                    }
-                    showGroupManualAdjustmentScreen();
-                }
-
-                @Override
-                public String getPresentationName() {
-                    return language.equals("Deutsch") ? "Gruppe entfernen" : "Remove Group";
-                }
-            });
-
-
-
-
-            showGroupManualAdjustmentScreen();
-        } else {
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Bitte wählen Sie eine Gruppe zum Entfernen aus!" : "Please select a group to remove!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
     }
 
     /**
@@ -430,86 +451,77 @@ public class GroupScreen {
      *
      * @param successorsTable the JTable containing the list of successors
      */
-    private void addGroup(JTable successorsTable) {
+    private void addCluster(JTable successorsTable) {
         int[] selectedRows = successorsTable.getSelectedRows();
-
-        if (selectedRows.length != 3) {
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Bitte wählen Sie genau 3 Pärchen aus!" : "Please select exactly 3 pairs!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        Pair pair1 = event1.getPairs().get(selectedRows[0]);
-        Pair pair2 = event1.getPairs().get(selectedRows[1]);
-        Pair pair3 = event1.getPairs().get(selectedRows[2]);
-
-        FoodPreference foodPreference1 = pair1.getFoodPreference();
-        FoodPreference foodPreference2 = pair2.getFoodPreference();
-        FoodPreference foodPreference3 = pair3.getFoodPreference();
-
+        List<Pair> cluster = new ArrayList<>();
         List<FoodPreference> f = new ArrayList<>();
-        f.add(foodPreference1);
-        f.add(foodPreference2);
-        f.add(foodPreference3);
+        List<Group> result = new ArrayList<>();
 
-        int mn = 0;
-        int vv = 0;
-        for(FoodPreference foodPreference : f) {
-           if(foodPreference.equals(FoodPreference.MEAT) || foodPreference.equals(FoodPreference.NONE)) {
-               mn++;
-           }
+        if (selectedRows.length != 9) {
+            JOptionPane.showMessageDialog(frame,
+                    language.equals("Deutsch") ? "Bitte wählen Sie genau 9 Pärchen aus!" : "Please select exactly 9 pairs!",
+                    language.equals("Deutsch") ? "Fehler" : "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
         }
-        for(FoodPreference foodPreference : f) {
-            if(foodPreference.equals(FoodPreference.VEGAN) || foodPreference.equals(FoodPreference.VEGGIE)) {
-                vv++;
+        for(int i = 0; i < 9; i++) {
+            Pair p = event1.getPairs().get(selectedRows[i]);
+            cluster.add(p);
+            FoodPreference foodPreference = p.getFoodPreference();
+            f.add(foodPreference);
+        }
+        List<Pair> sortedPairs = cluster.stream()
+                .sorted(Comparator.comparing(pair -> findDistance(pair.getKitchenLocation(), event1.getAfterDinnerPartyLocation())))
+                .collect(Collectors.toList());
+        Map<Pair, Course> pairCourseMap = GroupAlgorithm.assignCourses(sortedPairs);
+
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(6), sortedPairs.get(0), sortedPairs.get(3), Course.APPETIZER, event1.getPairs() , event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(7), sortedPairs.get(1), sortedPairs.get(4), Course.APPETIZER, event1.getPairs(), event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(8), sortedPairs.get(2), sortedPairs.get(5), Course.APPETIZER, event1.getPairs(), event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(3), sortedPairs.get(1), sortedPairs.get(8), Course.MAIN, event1.getPairs(), event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(4), sortedPairs.get(2), sortedPairs.get(6), Course.MAIN, event1.getPairs(), event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(5), sortedPairs.get(0), sortedPairs.get(7), Course.MAIN, event1.getPairs(), event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(0), sortedPairs.get(4), sortedPairs.get(8), Course.DESSERT, event1.getPairs(), event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(1), sortedPairs.get(6), sortedPairs.get(5), Course.DESSERT, event1.getPairs(), event1.getGroups());
+        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(2), sortedPairs.get(3), sortedPairs.get(7), Course.DESSERT, event1.getPairs(), event1.getGroups());
+
+        for(Group g : result) {
+            if(g.getKitchenOwner() == null) {
+                JOptionPane.showMessageDialog(frame,
+                        language.equals("Deutsch") ? "Sie haben kein gültiges Kochpaar!" : "Not enough kitchen owners!",
+                        language.equals("Deutsch") ? "Fehler" : "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
             }
+            g.setNumber(getNextGroupNumber());
+            event1.getGroups().add(g);
         }
-
-        if (mn > vv) {
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Essenpräferenzen passen nicht!" : "Food preferences are not compatible!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-        if (pair1.getKitchen().equals(pair2.getKitchen()) || pair3.getKitchen().equals(pair1.getKitchen()) || pair2.getKitchen().equals(pair3.getKitchen())) { // criteria 6.5 same address (kitchen) is not allowed
-            JOptionPane.showMessageDialog(frame,
-                    language.equals("Deutsch") ? "Die wohnen in derselben WG!" : "They live in the same shared apartment!",
-                    language.equals("Deutsch") ? "Fehler" : "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        // Create a new Group
-        Group newGroup = new Group(Arrays.asList(pair1, pair2, pair3), GroupAlgorithm.findGroupFoodPreference(pair1, pair2, pair3), null,null);
-        newGroup.setNumber(getNextGroupNumber());
-        event1.getGroups().add(newGroup);
 
         undoManager.addEdit(new AbstractUndoableEdit() {
-            private final Group addedGroup = newGroup;
 
             @Override
             public void undo() {
                 super.undo();
-                event1.getGroups().remove(addedGroup);
+                for(Group g : result) {
+                    event1.getGroups().remove(g);
+                }
                 showGroupManualAdjustmentScreen();
             }
 
             @Override
             public void redo() {
                 super.redo();
-                event1.getGroups().add(addedGroup);
+                for(Group g : result) {
+                    event1.getGroups().add(g);
+                }
                 showGroupManualAdjustmentScreen();
             }
 
             @Override
             public String getPresentationName() {
-                return language.equals("Deutsch") ? "Gruppe hinzufügen" : "Add Group";
+                return language.equals("Deutsch") ? "Cluster hinzufügen" : "Add Cluster";
             }
         });
 
