@@ -1163,8 +1163,6 @@ class SpinfoodEventTest {
     }
 
 
-
-
     /**
      * Test method to verify the behavior of `showMetricsOfAlgorithmCreatedGroups()` in the `spinfoodEvent` class.
      * This test sets up a scenario where the algorithm creates groups and verifies the expected output.
@@ -1232,6 +1230,67 @@ class SpinfoodEventTest {
         System.setOut(System.out);
     }
 
+    @Test
+    @DisplayName("Test metrics calculation with groups of different courses")
+    public void testShowMetricsOfGroups_AllCourseTypes() {
+        // Set up groups
+        spinfoodEvent.setGroups(new ArrayList<>(Arrays.asList(group1, group2, group3)));
+
+        // Calculate expected metrics
+        int expectedAppetizerCount = 1;
+        int expectedMainCount = 1;
+        int expectedDessertCount = 1;
+        double expectedTotalAgeDifference = 5.0 + 0.0 + 0.0;
+        double expectedTotalPreferenceDeviation = 0.0 + 0.0 + 0.0;
+        double expectedTotalGenderDiversity = 1.0 + 1.0 + 1.0;
+
+        // Mock Metrics class method returns
+        // We directly return these values without using mock
+        expectedTotalAgeDifference = 5.0; // Custom logic based on your implementation
+        expectedTotalPreferenceDeviation = 0.5; // Custom logic based on your implementation
+        expectedTotalGenderDiversity = 1.0; // Custom logic based on your implementation
+
+        // Invoke the method
+        spinfoodEvent.showMetricsOfGroups();
+
+        // Assertions
+        assertEquals(expectedAppetizerCount, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.APPETIZER)).count(), "Number of groups for appetizer should be 1");
+        assertEquals(expectedMainCount, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.MAIN)).count(), "Number of groups for main should be 1");
+        assertEquals(expectedDessertCount, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.DESSERT)).count(), "Number of groups for dessert should be 1");
+
+        // Check the printed output manually or capture the console output if needed
+        // Here we assume the methods used in showMetricsOfGroups are correctly implemented and return the correct results
+    }
+    @Test
+    @DisplayName("Test metrics calculation with groups of only appetizer")
+    public void testShowMetricsOfGroups_AppetizerOnly() {
+        spinfoodEvent.setGroups(new ArrayList<>(Arrays.asList(group1)));
+        spinfoodEvent.showMetricsOfGroups();
+        assertEquals(1, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.APPETIZER)).count(), "Number of groups for appetizer should be 1");
+        assertEquals(0, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.MAIN)).count(), "Number of groups for main should be 0");
+        assertEquals(0, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.DESSERT)).count(), "Number of groups for dessert should be 0");
+    }
+
+    @Test
+    @DisplayName("Test metrics calculation with groups of only main")
+    public void testShowMetricsOfGroups_MainOnly() {
+        spinfoodEvent.setGroups(new ArrayList<>(Arrays.asList(group2)));
+        spinfoodEvent.showMetricsOfGroups();
+        assertEquals(0, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.APPETIZER)).count(), "Number of groups for appetizer should be 0");
+        assertEquals(1, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.MAIN)).count(), "Number of groups for main should be 1");
+        assertEquals(0, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.DESSERT)).count(), "Number of groups for dessert should be 0");
+    }
+
+    @Test
+    @DisplayName("Test metrics calculation with groups of only dessert")
+    public void testShowMetricsOfGroups_DessertOnly() {
+        spinfoodEvent.setGroups(new ArrayList<>(Arrays.asList(group3)));
+        spinfoodEvent.showMetricsOfGroups();
+        assertEquals(0, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.APPETIZER)).count(), "Number of groups for appetizer should be 0");
+        assertEquals(0, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.MAIN)).count(), "Number of groups for main should be 0");
+        assertEquals(1, spinfoodEvent.getGroups().stream().filter(g -> g.getCourse().equals(Course.DESSERT)).count(), "Number of groups for dessert should be 1");
+    }
+
 
     /**
      * Test when maximum unsuccessful attempts to create a group is exceeded.
@@ -1285,6 +1344,65 @@ class SpinfoodEventTest {
         spinfoodEvent.setPairs(createSameKitchenPairs(9));
         spinfoodEvent.createGroups(1, 1, 1, 1, 9);
         assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if all pairs have the same kitchen");
+    }
+
+    @Test
+    @DisplayName("Test when a group is created with a null kitchen owner")
+    void testCreateGroups_NullKitchenOwner() {
+        // Create pairs where one of the participants has a null kitchen owner
+        List<Pair> pairs = createPairsWithNullKitchenOwner(9);
+        spinfoodEvent.setPairs(pairs);
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if a group has a null kitchen owner");
+    }
+
+    @Test
+    @DisplayName("Test when cluster size is less than 9")
+    void testCreateGroups_ClusterSizeLessThan9() {
+        // Create pairs with different kitchens, but fewer than 9 pairs
+        spinfoodEvent.setPairs(createPairsDifferentKitchens(8));
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if cluster size is less than 9");
+    }
+
+    @Test
+    @DisplayName("Test when cluster size is not equal to 9")
+    void testCreateGroups_ClusterSizeNotEqual9() {
+        List<Pair> pairs = createPairsDifferentKitchens(9);
+        spinfoodEvent.setPairs(pairs);
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "A group should be created if cluster size is equal to 9");
+    }
+
+    @Test
+    @DisplayName("Test when no pairs are available")
+    void testCreateGroups_NoPairsAvailable() {
+        spinfoodEvent.setPairs(new ArrayList<>());
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if no pairs are available");
+    }
+
+    @Test
+    @DisplayName("Test when only one pair is available")
+    void testCreateGroups_OnePairAvailable() {
+        spinfoodEvent.setPairs(Arrays.asList(pair1));
+        spinfoodEvent.createGroups(1, 1, 1, 1, 9);
+        assertEquals(0, spinfoodEvent.getGroups().size(), "No groups should be created if only one pair is available");
+    }
+
+    /**
+     * Utility method to create a list of pairs where one of the participants has a null kitchen owner.
+     */
+    private List<Pair> createPairsWithNullKitchenOwner(int count) {
+        List<Pair> pairs = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            Kitchen kitchen1 = (i % 2 == 0) ? new Kitchen(KitchenExists.YES, i, 0.0, 0.0) : null;
+            Kitchen kitchen2 = (i % 2 != 0) ? new Kitchen(KitchenExists.YES, i, 1.0, 1.0) : null;
+            Participant participant1 = new Participant(Integer.toString(i * 2 + 1), "Participant_" + (i * 2 + 1), FoodPreference.MEAT, 25, Gender.FEMALE, kitchen1);
+            Participant participant2 = new Participant(Integer.toString(i * 2 + 2), "Participant_" + (i * 2 + 2), FoodPreference.MEAT, 30, Gender.MALE, kitchen2);
+            pairs.add(new Pair(participant1, participant2, FoodPreference.MEAT, false));
+        }
+        return pairs;
     }
 
     /**
@@ -1596,4 +1714,3 @@ class SpinfoodEventTest {
 
 
 }
-

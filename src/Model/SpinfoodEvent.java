@@ -70,7 +70,8 @@ public class SpinfoodEvent {
     public void setSuccessorParticipants(List<Participant> successorParticipants) { this.successorParticipants = successorParticipants; }
 
     public List<Pair> getSuccessorPairs() { return GroupAlgorithm.findPairsWithoutGroups(this.pairs, this.groups); }
-    public void setSuccessorPairs(List<Pair> successorPairs) { this.successorPairs = successorPairs; }
+    public void setSuccessorPairs(List<Pair> successorPairs) {this.successorPairs = successorPairs;}
+
 
     /**
      * This function takes in parameters of a potential new kitchen and compares with the existing kitchens list.
