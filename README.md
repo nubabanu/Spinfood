@@ -17,4 +17,4 @@ Group formation, kitchen usage, path length and the group metrics, the handling 
 
 ## Run it
 
-Open the project in IntelliJ IDEA with Java 16 or later and start `src/Controller/Main.java`.
+Open the project in IntelliJ IDEA with Java 21 or later and start `src/Controller/Main.java`.
