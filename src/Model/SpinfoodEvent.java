@@ -366,29 +366,15 @@ public class SpinfoodEvent {
             // find pairs for the cluster
             GroupAlgorithm.findPairsForCluster(validCandidates, cluster, availablePairs, this.pairs, foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements, this.afterDinnerPartyLocation);
 
-            List<Group> result = new ArrayList<>();
-            boolean successful = true;
-            if (cluster.size() != 9)
-                successful = false;
-            else {
+            List<Group> result = null;
+            boolean successful = cluster.size() == 9;
+            if (successful) {
                 List<Pair> sortedPairs = cluster.stream()
                         .sorted(Comparator.comparing(pair -> findDistance(pair.getKitchenLocation(), afterDinnerPartyLocation)))
                         .collect(Collectors.toList());
                 Map<Pair, Course> pairCourseMap = GroupAlgorithm.assignCourses(sortedPairs);
-
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(6), sortedPairs.get(0), sortedPairs.get(3), Course.APPETIZER, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(7), sortedPairs.get(1), sortedPairs.get(4), Course.APPETIZER, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(8), sortedPairs.get(2), sortedPairs.get(5), Course.APPETIZER, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(3), sortedPairs.get(1), sortedPairs.get(8), Course.MAIN, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(4), sortedPairs.get(2), sortedPairs.get(6), Course.MAIN, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(5), sortedPairs.get(0), sortedPairs.get(7), Course.MAIN, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(0), sortedPairs.get(4), sortedPairs.get(8), Course.DESSERT, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(1), sortedPairs.get(6), sortedPairs.get(5), Course.DESSERT, this.pairs, this.groups);
-                GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(2), sortedPairs.get(3), sortedPairs.get(7), Course.DESSERT, this.pairs, this.groups);
-
-                for (Group group : result)
-                    if (group.getKitchenOwner() == null)
-                        successful = false;
+                result = GroupAlgorithm.createCourseGroups(sortedPairs, pairCourseMap, this.pairs, this.groups);
+                successful = result != null;
             }
 
             if (successful) {
@@ -396,14 +382,9 @@ public class SpinfoodEvent {
                 this.groups.addAll(result);
                 countUnsuccessful = 0;
             } else {
-                // A rejected cluster must not burn these pairs. handleCreateGroup marks a host
-                // as having cooked before the cluster is accepted, and the seed was removed
-                // from the pool above. Either one drops pairs that can still join a later group.
-                for (Group group : result) {
-                    if (group.getKitchenOwner() != null) {
-                        group.getKitchenOwner().setHasCooked(false);
-                    }
-                }
+                // The seed was removed from the pool above. Put it back so a later
+                // cluster can still use it. createCourseGroups clears cooked flags
+                // when it rejects a cluster.
                 availablePairs.add(p);
                 countUnsuccessful++;
             }

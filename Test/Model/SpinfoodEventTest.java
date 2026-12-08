@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class SpinfoodEventTest {
 
     private SpinfoodEvent spinfoodEvent;
-    private Location testLocation;
     private final String testDirectory = System.getProperty("java.io.tmpdir");
 
 
