@@ -395,6 +395,15 @@ public class SpinfoodEvent {
                 this.groups.addAll(result);
                 countUnsuccessful = 0;
             } else {
+                // A rejected cluster must not burn these pairs. handleCreateGroup marks a host
+                // as having cooked before the cluster is accepted, and the seed was removed
+                // from the pool above. Either one drops pairs that can still join a later group.
+                for (Group group : result) {
+                    if (group.getKitchenOwner() != null) {
+                        group.getKitchenOwner().setHasCooked(false);
+                    }
+                }
+                availablePairs.add(p);
                 countUnsuccessful++;
             }
         }
