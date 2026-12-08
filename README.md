@@ -18,3 +18,23 @@ Group formation, kitchen usage, path length and the group metrics, the handling 
 ## Run it
 
 Open the project in IntelliJ IDEA with Java 21 or later and start `src/Controller/Main.java`.
+
+## Tests
+
+JDK 21 or newer. `JAVA_HOME` must point at that JDK. `List.getFirst()` is used in `SpinfoodEvent.java`, so JDK 17 does not compile this tree. `Test/View/GUITest.java` is entirely commented out and is not part of the run.
+
+Windows:
+
+```powershell
+$env:JAVA_HOME = 'C:\path\to\jdk-21'
+.\run-tests.ps1
+```
+
+macOS or Linux:
+
+```sh
+export JAVA_HOME=/path/to/jdk-21
+sh run-tests.sh
+```
+
+The script downloads the JUnit 5 console jar into `.junit/` on the first run, compiles `src` and `Test`, and runs the suite. `out/` and `*.jar` are gitignored.

@@ -12,6 +12,7 @@
 ## IntelliJ
 ##############################
 out/
+.junit/
 .idea/
 .idea_modules/
 *.iml
