@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 import static Model.PairAlgorithm.findParticipantsWithPartner;
 import static Model.PairAlgorithm.findParticipantsWithoutPartner;
@@ -16,16 +15,9 @@ public class PairAlgorithmTest {
     private SpinfoodEvent spinfoodEvent;
     private PairAlgorithm pairAlgorithm;
     private Participant Alice, Bob, Jane, Joe, Zuhal, Numan, Dilek, Ali, Ziyan, Zoe, Eman;
-    private Pair pair1, pair2, pair3, pair4, pair5, pair6, pair7, pair8, pair9, pair10;
-    private Group group1, group2;
     List<Pair> pairs = new ArrayList<>();
     List<Group> groups = new ArrayList<>();
-    private Map<Pair, Course> pairCourseMap;
-    private Map<Pair, Course> courseAssignments;
-    private Location partyLocation;
-    private List<Pair> validCandidates, cluster, availablePairs, eventPairs;
-    private List<Group> eventGroups;
-    private int foodPreference, ageDifference, genderDiversity, pathLength, numberOfElements;
+    private int foodPreference, ageDifference, genderDiversity;
 
     @BeforeEach
     public void setUp() {
@@ -42,17 +34,6 @@ public class PairAlgorithmTest {
         Zoe = new Participant("10", "Zoe", FoodPreference.MEAT, 35, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 6.54321, 6.54321));
         Eman = new Participant("11", "Eman", FoodPreference.VEGGIE, 35, Gender.FEMALE, new Kitchen(KitchenExists.MAYBE, 3, 5.5, 5.5));
 
-
-        pair1 = new Pair(Alice, Bob, FoodPreference.MEAT, false);
-        pair2 = new Pair(Jane, Joe, FoodPreference.VEGAN, false);
-        pair3 = new Pair(Numan, Zuhal, FoodPreference.MEAT, false);
-        pair4 = new Pair(Dilek, Ali, FoodPreference.MEAT, false);
-        pair5 = new Pair(Bob, Joe, FoodPreference.MEAT, false);
-        pair6 = new Pair(Joe, Bob, FoodPreference.MEAT, false);
-        pair7 = new Pair(Eman, Ziyan, FoodPreference.MEAT, false);
-        pair8 = new Pair(Zuhal, Eman, FoodPreference.MEAT, false);
-        pair9 = new Pair(Ziyan, Zuhal, FoodPreference.MEAT, false);
-        pair10 = new Pair(Zoe, Eman, FoodPreference.MEAT, false);
 
         pairAlgorithm = new PairAlgorithm();
     }

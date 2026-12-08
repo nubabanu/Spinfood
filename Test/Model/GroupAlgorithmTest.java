@@ -54,9 +54,8 @@ public class GroupAlgorithmTest {
 
         group1 = new Group(Arrays.asList(pair1, pair2, pair3), FoodPreference.MEAT, Course.APPETIZER, pair2);
         group2 = new Group(Arrays.asList(pair1, pair2, pair4), FoodPreference.MEAT, Course.APPETIZER, pair4);
-
-        group1.setGroupPairs(Arrays.asList(pair1, pair2, pair3));
-        group2.setGroupPairs(Arrays.asList(pair1, pair2, pair4));
+        assertEquals(Arrays.asList(pair1, pair2, pair3), group1.getGroupPairs());
+        assertEquals(Arrays.asList(pair1, pair2, pair4), group2.getGroupPairs());
 
         pairs = spinfoodEvent.getPairs();
         groups = spinfoodEvent.getGroups();
@@ -984,7 +983,6 @@ public class GroupAlgorithmTest {
      */
     @Test
     public void testCalculatePairScore_GenderDiversityImprovement() {
-        Pair newPair = new Pair(Alice, Jane, FoodPreference.MEAT, false); // Improves gender diversity
         double score = groupAlgorithm.calculatePairScore(pair1, Arrays.asList(pair1, pair2), 0, 0, 1, 0, 0, partyLocation);
         assertTrue(score > 0.5, "Score should be higher due to improved gender diversity.");
     }
@@ -1050,6 +1048,33 @@ public class GroupAlgorithmTest {
                 foodPreference, ageDifference, genderDiversity,
                 pathLength, numberOfElements, partyLocation);
         assertEquals(9, cluster.size());
+    }
+
+    @Test
+    public void constructorStoresGroupPairsWithoutAFollowingSetter() {
+        List<Pair> members = Arrays.asList(pair1, pair2, pair3);
+        Group group = new Group(members, FoodPreference.MEAT, Course.APPETIZER, pair2);
+        assertEquals(members, group.getGroupPairs());
+    }
+
+    @Test
+    public void rejectedCourseClusterClearsCookedHosts() {
+        pair3.setHasCooked(true);
+        pair4.setHasCooked(true);
+        pair8.setHasCooked(true);
+        List<Pair> sorted = Arrays.asList(pair1, pair2, pair3, pair4, pair5, pair6, pair7, pair8, pair9);
+        Map<Pair, Course> courses = GroupAlgorithm.assignCourses(sorted);
+        List<Group> formed = GroupAlgorithm.createCourseGroups(sorted, courses, eventPairs, new ArrayList<>());
+        assertNull(formed);
+        assertFalse(pair1.hasCooked());
+        assertFalse(pair2.hasCooked());
+        assertTrue(pair3.hasCooked());
+        assertTrue(pair4.hasCooked());
+        assertFalse(pair5.hasCooked());
+        assertFalse(pair6.hasCooked());
+        assertFalse(pair7.hasCooked());
+        assertTrue(pair8.hasCooked());
+        assertFalse(pair9.hasCooked());
     }
 
 

@@ -263,6 +263,37 @@ public class GroupAlgorithm {
     }
 
     /**
+     * Builds the three appetizer, three main, and three dessert groups for one
+     * cluster of nine sorted pairs. handleCreateGroup marks a host as having
+     * cooked before the cluster is accepted. When any group has no kitchen
+     * owner the cluster is rejected, those cooked flags are cleared here, and
+     * this returns null so both callers drop the cluster.
+     */
+    public static List<Group> createCourseGroups(List<Pair> sortedPairs, Map<Pair, Course> pairCourseMap, List<Pair> eventPairs, List<Group> eventGroups) {
+        List<Group> result = new ArrayList<>();
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(6), sortedPairs.get(0), sortedPairs.get(3), Course.APPETIZER, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(7), sortedPairs.get(1), sortedPairs.get(4), Course.APPETIZER, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(8), sortedPairs.get(2), sortedPairs.get(5), Course.APPETIZER, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(3), sortedPairs.get(1), sortedPairs.get(8), Course.MAIN, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(4), sortedPairs.get(2), sortedPairs.get(6), Course.MAIN, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(5), sortedPairs.get(0), sortedPairs.get(7), Course.MAIN, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(0), sortedPairs.get(4), sortedPairs.get(8), Course.DESSERT, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(1), sortedPairs.get(6), sortedPairs.get(5), Course.DESSERT, eventPairs, eventGroups);
+        handleCreateGroup(result, pairCourseMap, sortedPairs.get(2), sortedPairs.get(3), sortedPairs.get(7), Course.DESSERT, eventPairs, eventGroups);
+        for (Group group : result) {
+            if (group.getKitchenOwner() == null) {
+                for (Group rejected : result) {
+                    if (rejected.getKitchenOwner() != null) {
+                        rejected.getKitchenOwner().setHasCooked(false);
+                    }
+                }
+                return null;
+            }
+        }
+        return result;
+    }
+
+    /**
      * Assigns courses to pairs based on their order in the list, assuming the list is already sorted
      * by some criteria like food preferences or age. The method is designed to work with at least nine
      * pairs, assigning them to three courses: Dessert, Main, and Appetizer, in that order.

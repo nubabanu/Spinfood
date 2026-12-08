@@ -18,7 +18,7 @@ public class Group {
     private double genderDiversity;
 
     public Group(List<Pair> groupPairs, FoodPreference foodPreference, Course course, Pair kitchenOwner) {
-        this.groupPairs = new ArrayList<>(3);
+        this.groupPairs = groupPairs == null ? new ArrayList<>(3) : groupPairs;
         this.foodPreference = foodPreference;
         this.course = course;
         this.kitchenOwner = kitchenOwner;

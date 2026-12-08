@@ -465,8 +465,6 @@ public class GroupScreen {
     private void addCluster(JTable successorsTable) {
         int[] selectedRows = successorsTable.getSelectedRows();
         List<Pair> cluster = new ArrayList<>();
-        List<FoodPreference> f = new ArrayList<>();
-        List<Group> result = new ArrayList<>();
 
         if (selectedRows.length != 9) {
             JOptionPane.showMessageDialog(frame,
@@ -476,36 +474,24 @@ public class GroupScreen {
             );
             return;
         }
-        for(int i = 0; i < 9; i++) {
-            Pair p = event1.getPairs().get(selectedRows[i]);
-            cluster.add(p);
-            FoodPreference foodPreference = p.getFoodPreference();
-            f.add(foodPreference);
+        for (int i = 0; i < 9; i++) {
+            cluster.add(event1.getPairs().get(selectedRows[i]));
         }
         List<Pair> sortedPairs = cluster.stream()
                 .sorted(Comparator.comparing(pair -> findDistance(pair.getKitchenLocation(), event1.getAfterDinnerPartyLocation())))
                 .collect(Collectors.toList());
         Map<Pair, Course> pairCourseMap = GroupAlgorithm.assignCourses(sortedPairs);
+        List<Group> result = GroupAlgorithm.createCourseGroups(sortedPairs, pairCourseMap, event1.getPairs(), event1.getGroups());
+        if (result == null) {
+            JOptionPane.showMessageDialog(frame,
+                    language.equals("Deutsch") ? "Sie haben kein gültiges Kochpaar!" : "Not enough kitchen owners!",
+                    language.equals("Deutsch") ? "Fehler" : "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
 
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(6), sortedPairs.get(0), sortedPairs.get(3), Course.APPETIZER, event1.getPairs() , event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(7), sortedPairs.get(1), sortedPairs.get(4), Course.APPETIZER, event1.getPairs(), event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(8), sortedPairs.get(2), sortedPairs.get(5), Course.APPETIZER, event1.getPairs(), event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(3), sortedPairs.get(1), sortedPairs.get(8), Course.MAIN, event1.getPairs(), event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(4), sortedPairs.get(2), sortedPairs.get(6), Course.MAIN, event1.getPairs(), event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(5), sortedPairs.get(0), sortedPairs.get(7), Course.MAIN, event1.getPairs(), event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(0), sortedPairs.get(4), sortedPairs.get(8), Course.DESSERT, event1.getPairs(), event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(1), sortedPairs.get(6), sortedPairs.get(5), Course.DESSERT, event1.getPairs(), event1.getGroups());
-        GroupAlgorithm.handleCreateGroup(result, pairCourseMap, sortedPairs.get(2), sortedPairs.get(3), sortedPairs.get(7), Course.DESSERT, event1.getPairs(), event1.getGroups());
-
-        for(Group g : result) {
-            if(g.getKitchenOwner() == null) {
-                JOptionPane.showMessageDialog(frame,
-                        language.equals("Deutsch") ? "Sie haben kein gültiges Kochpaar!" : "Not enough kitchen owners!",
-                        language.equals("Deutsch") ? "Fehler" : "Error",
-                        JOptionPane.ERROR_MESSAGE
-                );
-                return;
-            }
+        for (Group g : result) {
             g.setNumber(getNextGroupNumber());
             event1.getGroups().add(g);
         }

@@ -63,12 +63,6 @@ public class Metrics {
     }
 
     protected static void measurePathLength(Pair pair, List<Group> eventGroups, Location afterDinnerPartyLocation) {
-        double pathLength = 0.0;
-
-        double length1 = 0.0;
-        double length2 = 0.0;
-        double length3 = 0.0;
-
         Location loc1 = null;
         Location loc2 = null;
         Location loc3 = null;
@@ -89,12 +83,9 @@ public class Metrics {
                 }
             }
         }
-        length1 = findDistance(loc1, loc2);
-        length2 = findDistance(loc2, loc3);
-        length3 = findDistance(loc3, afterDinnerPartyLocation);
-
-        pathLength = length1 + length2 + length3;
-
-        pair.setPathLength(pathLength);
+        double length1 = findDistance(loc1, loc2);
+        double length2 = findDistance(loc2, loc3);
+        double length3 = findDistance(loc3, afterDinnerPartyLocation);
+        pair.setPathLength(length1 + length2 + length3);
     }
 }

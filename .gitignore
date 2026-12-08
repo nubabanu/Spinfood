@@ -13,6 +13,7 @@
 ##############################
 out/
 .junit/
+.tools/
 .idea/
 .idea_modules/
 *.iml

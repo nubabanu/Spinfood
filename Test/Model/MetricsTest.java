@@ -18,9 +18,7 @@ class MetricsTest {
 
     private static Group makeGroup(Course course, Pair host, Pair guest1, Pair guest2) {
         List<Pair> members = Arrays.asList(host, guest1, guest2);
-        Group group = new Group(members, FoodPreference.MEAT, course, host);
-        group.setGroupPairs(members);
-        return group;
+        return new Group(members, FoodPreference.MEAT, course, host);
     }
 
     @Test
