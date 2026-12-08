@@ -12,13 +12,20 @@ java=$JAVA_HOME/bin/java
 jar=$root/.junit/junit-platform-console-standalone-1.11.4.jar
 mkdir -p "$root/.junit"
 if [ ! -f "$jar" ]; then
-  curl -fsSL -o "$jar" 'https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar'
+  tmp_jar="$jar.tmp.$$"
+  trap 'rm -f "$tmp_jar"' EXIT
+  trap 'rm -f "$tmp_jar"; exit 130' INT
+  trap 'rm -f "$tmp_jar"; exit 143' TERM
+  trap 'rm -f "$tmp_jar"; exit 129' HUP
+  curl -fsSL -o "$tmp_jar" 'https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar'
+  mv -f "$tmp_jar" "$jar"
+  trap - EXIT HUP INT TERM
 fi
-rm -rf "$root/out"
-mkdir -p "$root/out/main" "$root/out/test"
-find "$root/src" -name '*.java' > "$root/out/sources.txt"
-"$javac" --release 21 -encoding UTF-8 -d "$root/out/main" @"$root/out/sources.txt"
-find "$root/Test" -name '*.java' ! -name 'GUITest.java' > "$root/out/tests.txt"
-"$javac" --release 21 -encoding UTF-8 -cp "$root/out/main:$jar" -d "$root/out/test" @"$root/out/tests.txt"
 cd "$root"
-"$java" -jar "$jar" -cp "$root/out/main:$root/out/test" --scan-class-path "$root/out/test"
+rm -rf out
+mkdir -p out/main out/test
+find src -name '*.java' -print | sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$/"/' > out/sources.txt
+"$javac" --release 21 -encoding UTF-8 -d out/main @out/sources.txt
+find Test -name '*.java' ! -name 'GUITest.java' -print | sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$/"/' > out/tests.txt
+"$javac" --release 21 -encoding UTF-8 -cp "out/main:$jar" -d out/test @out/tests.txt
+"$java" -jar "$jar" -cp "out/main:out/test" --scan-class-path out/test

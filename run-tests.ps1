@@ -10,8 +10,14 @@ if (-not (Test-Path $javac)) { throw "javac not found at $javac" }
 $jar = Join-Path $root '.junit\junit-platform-console-standalone-1.11.4.jar'
 if (-not (Test-Path $jar)) {
     New-Item -ItemType Directory -Force -Path (Split-Path $jar) | Out-Null
-    curl.exe -fsSL -o $jar 'https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar'
-    if ($LASTEXITCODE -ne 0) { throw 'Could not download the JUnit console.' }
+    $tmpJar = "$jar.tmp.$PID"
+    try {
+        curl.exe -fsSL -o $tmpJar 'https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar'
+        if ($LASTEXITCODE -ne 0) { throw 'Could not download the JUnit console.' }
+        Move-Item -Force -Path $tmpJar -Destination $jar
+    } finally {
+        if (Test-Path $tmpJar) { Remove-Item -Force $tmpJar }
+    }
 }
 
 $main = Join-Path $root 'out\main'
