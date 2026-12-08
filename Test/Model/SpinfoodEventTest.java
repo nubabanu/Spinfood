@@ -926,6 +926,7 @@ class SpinfoodEventTest {
     @Test
     public void testHandleCancellingSingleParticipant_AvailableSuccessor() {
         spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getParticipants().add(Jane);
         List<Participant> cancelling = new ArrayList<>();
         List<Participant> list = new ArrayList<>();
         list.add(Jane);
@@ -946,6 +947,7 @@ class SpinfoodEventTest {
     @Test
     public void testHandleCancellingSingleParticipant_NoAvailableSuccessor() {
         spinfoodEvent.getPairs().add(pair1);
+        spinfoodEvent.getParticipants().add(Joe);
         List<Participant> cancelling = new ArrayList<>();
         List<Participant> list = new ArrayList<>();
         list.add(Joe);
@@ -1089,7 +1091,6 @@ class SpinfoodEventTest {
         spinfoodEvent.getPairs().add(pair1);
         spinfoodEvent.getPairs().add(pair2);
         spinfoodEvent.getPairs().add(pair3);
-        spinfoodEvent.getPairs().add(pair4);
         spinfoodEvent.getGroups().add(group);
 
         List<Pair> list = new ArrayList<>();

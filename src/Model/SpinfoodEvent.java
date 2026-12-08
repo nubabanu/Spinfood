@@ -539,6 +539,10 @@ public class SpinfoodEvent {
         List<Pair> remainingPairs = new ArrayList<>();
         List<Group> remainingGroups = new ArrayList<>();
         Pair newPair;
+        // Snapshot before the pair is taken out of its groups. Afterwards the getter
+        // would treat the cancelling pair itself as a waiting pair.
+        List<Pair> waitingPairs = new ArrayList<>(getSuccessorPairs());
+        waitingPairs.remove(cancellingPair);
         for (Group group : groups) {
             if (group.getGroupPairs().contains(cancellingPair)) {
                 group.getGroupPairs().remove(cancellingPair);
@@ -547,10 +551,21 @@ public class SpinfoodEvent {
             }
         }
 
-        if(!successorPairs.isEmpty()) {
-            List<Pair> candidatePairs = GroupAlgorithm.findValidCandidatesForGroups(remainingPairs.getFirst(), successorPairs, this.pairs);
+        if(!waitingPairs.isEmpty() && !remainingPairs.isEmpty()) {
+            List<Pair> candidatePairs = GroupAlgorithm.findValidCandidatesForGroups(remainingPairs.getFirst(), waitingPairs, this.pairs);
             for (Pair pair : remainingPairs) {
-                candidatePairs.retainAll(GroupAlgorithm.findValidCandidatesForGroups(pair, successorPairs, this.pairs));
+                candidatePairs.retainAll(GroupAlgorithm.findValidCandidatesForGroups(pair, waitingPairs, this.pairs));
+            }
+            // Pairs still without a group often share a kitchen with more than two
+            // registrations, so the check above rejects every one of them. Leaving
+            // the seat empty deletes the nine groups of the cluster. A food-compatible
+            // waiting pair still fills it.
+            if (candidatePairs.isEmpty()) {
+                for (Pair candidate : waitingPairs) {
+                    if (canStandInForCancelledPair(candidate, remainingPairs)) {
+                        candidatePairs.add(candidate);
+                    }
+                }
             }
             if (!candidatePairs.isEmpty()) {
                 newPair = candidatePairs.getFirst();
@@ -595,6 +610,11 @@ public class SpinfoodEvent {
         boolean remainingParIsFirstPar = false;
         Participant remainingPar;
         Participant newParticipant;
+        // Read the waiting list before this pair is opened. Once the cancelling
+        // guest is removed they have no partner, and the getter would offer them
+        // back as their own replacement.
+        List<Participant> waitingParticipants = new ArrayList<>(getSuccessorParticipants());
+        waitingParticipants.remove(cancellingPar);
         if (!pair.getParticipant1().equals(cancellingPar)) {
             remainingPar = pair.getParticipant1();
             pair.setParticipant2(null);
@@ -605,7 +625,7 @@ public class SpinfoodEvent {
         }
 
 
-        List<Participant> availableSuccPar = PairAlgorithm.findValidCandidates(remainingPar, successorParticipants);
+        List<Participant> availableSuccPar = PairAlgorithm.findValidCandidates(remainingPar, waitingParticipants);
 
         if (!availableSuccPar.isEmpty()) {
             newParticipant = availableSuccPar.getFirst();
@@ -621,6 +641,43 @@ public class SpinfoodEvent {
             replacePair(pair);
         }
 
+    }
+
+    /**
+     * A waiting pair may share its kitchen with more than two registrations, which
+     * {@code findValidCandidatesForGroups} treats as disqualifying. Cancellation
+     * still uses such a pair when the food rules and the pairs that remain in the
+     * group allow it, and when that kitchen has not already cooked more than twice.
+     */
+    private boolean canStandInForCancelledPair(Pair candidate, List<Pair> remainingPairs) {
+        if (candidate.getKitchen() == null || candidate.getKitchenLocation() == null) {
+            return false;
+        }
+        if (GroupAlgorithm.getKitchenUsage(candidate.getKitchen(), this.pairs) > 2) {
+            return false;
+        }
+        for (Pair pair : remainingPairs) {
+            if (pair.equals(candidate)) {
+                return false;
+            }
+            if (meatClashes(pair.getFoodPreference(), candidate.getFoodPreference())) {
+                return false;
+            }
+            if (pair.getKitchen() != null && pair.getKitchen().equals(candidate.getKitchen())) {
+                return false;
+            }
+            if (pair.getKitchenLocation() != null && pair.getKitchenLocation().equals(candidate.getKitchenLocation())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean meatClashes(FoodPreference left, FoodPreference right) {
+        return (left.equals(FoodPreference.MEAT)
+                && (right.equals(FoodPreference.VEGAN) || right.equals(FoodPreference.VEGGIE)))
+                || (right.equals(FoodPreference.MEAT)
+                && (left.equals(FoodPreference.VEGAN) || left.equals(FoodPreference.VEGGIE)));
     }
 
 
