@@ -400,10 +400,13 @@ public class GroupScreen {
                     g.setGroupPairs(groupPairs);
                     int groupNumber = g.getNumber();
                     groupNumberMap.put(g,groupNumber);
+                    if (g.getKitchenOwner() != null) {
+                        g.getKitchenOwner().setHasCooked(false);
+                    }
                     event1.getGroups().remove(g);
-                    event1.getSuccessorPairs().addAll(g.getGroupPairs());
                     removedCluster.add(g);
                 }
+                event1.setSuccessorPairs(event1.getSuccessorPairs());
                 undoManager.addEdit(new AbstractUndoableEdit() {
                     @Override
                     public void undo() {
@@ -411,8 +414,12 @@ public class GroupScreen {
                         for(Group g : removedCluster) {
                             g.setNumber(groupNumberMap.get(g));
                             g.setGroupPairs(groupPairsMap.get(g));
+                            if (g.getKitchenOwner() != null) {
+                                g.getKitchenOwner().setHasCooked(true);
+                            }
                             event1.getGroups().add(g);
                         }
+                        event1.setSuccessorPairs(event1.getSuccessorPairs());
                         showGroupManualAdjustmentScreen();
                     }
 
@@ -420,8 +427,12 @@ public class GroupScreen {
                     public void redo() {
                         super.redo();
                         for(Group g : removedCluster) {
+                            if (g.getKitchenOwner() != null) {
+                                g.getKitchenOwner().setHasCooked(false);
+                            }
                             event1.getGroups().remove(g);
                         }
+                        event1.setSuccessorPairs(event1.getSuccessorPairs());
                         showGroupManualAdjustmentScreen();
                     }
 
@@ -498,6 +509,7 @@ public class GroupScreen {
             g.setNumber(getNextGroupNumber());
             event1.getGroups().add(g);
         }
+        event1.setSuccessorPairs(event1.getSuccessorPairs());
 
         undoManager.addEdit(new AbstractUndoableEdit() {
 
@@ -505,8 +517,12 @@ public class GroupScreen {
             public void undo() {
                 super.undo();
                 for(Group g : result) {
+                    if (g.getKitchenOwner() != null) {
+                        g.getKitchenOwner().setHasCooked(false);
+                    }
                     event1.getGroups().remove(g);
                 }
+                event1.setSuccessorPairs(event1.getSuccessorPairs());
                 showGroupManualAdjustmentScreen();
             }
 
@@ -514,8 +530,12 @@ public class GroupScreen {
             public void redo() {
                 super.redo();
                 for(Group g : result) {
+                    if (g.getKitchenOwner() != null) {
+                        g.getKitchenOwner().setHasCooked(true);
+                    }
                     event1.getGroups().add(g);
                 }
+                event1.setSuccessorPairs(event1.getSuccessorPairs());
                 showGroupManualAdjustmentScreen();
             }
 
